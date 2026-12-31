@@ -1,0 +1,64 @@
+name: Release APK
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate tag and test
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          chmod +x gradlew
+          ./gradlew assembleDebug testDebugUnitTest
+      - name: Sign APK
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export KEYSTORE_PATH="$RUNNER_TEMP/cubeflow.jks"
+          trap 'rm -f "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          unset KEYSTORE_BASE64
+          test -s "$KEYSTORE_PATH"
+          export CF_OWNER="$GITHUB_REPOSITORY_OWNER"
+          export CF_REPO="${GITHUB_REPOSITORY#*/}"
+          export CF_VERSION="${GITHUB_REF_NAME#v}"
+          export CF_CODE="$GITHUB_RUN_NUMBER"
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "CubeFlow-$GITHUB_REF_NAME.apk"
+          apk="CubeFlow-$GITHUB_REF_NAME.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          metadata=$(head -n 1 < <("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk"))
+          [[ "$metadata" == "package: name='vn.cubeflow' versionCode='$CF_CODE' versionName='$CF_VERSION'"* ]]
+          sha256sum "$apk" > "$apk.sha256"
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="CubeFlow-$GITHUB_REF_NAME.apk"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --verify-tag --generate-notes \
+            --title "CubeFlow $GITHUB_REF_NAME" \
+            --notes "Cài $apk trên Android 8 trở lên. Mở Cài đặt → Kiểm tra cập nhật để tìm bản mới."
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" \
+            | jq -e --arg apk "$apk" --argjson size "$(stat -c%s "$apk")" \
+              '.draft == false and .prerelease == false and any(.assets[]; .name == $apk and .state == "uploaded" and .size == $size)'

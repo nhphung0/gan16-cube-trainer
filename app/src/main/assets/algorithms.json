@@ -1,0 +1,2218 @@
+[
+  {
+    "id": "LBL-1",
+    "category": "LBL",
+    "name": "Dấu cộng tầng 1",
+    "english": "First cross",
+    "moves": "F2",
+    "triggers": [
+      "F2"
+    ],
+    "setupMoves": "F2",
+    "tip": "Cạnh DF đang ở UF. Căn màu bên trùng tâm F rồi xoay nửa vòng.",
+    "tipEn": "Match the UF side sticker to the front center, then turn twice."
+  },
+  {
+    "id": "LBL-2",
+    "category": "LBL",
+    "name": "Góc tầng 1",
+    "english": "First corner",
+    "moves": "R U R' U'",
+    "triggers": [
+      "R U R' U'"
+    ],
+    "setupMoves": "U R U' R'",
+    "tip": "Tìm góc có đủ ba màu của ô DFR. Đặt nó trên khe trước phải.",
+    "tipEn": "Locate the DFR corner above the front-right slot."
+  },
+  {
+    "id": "LBL-3",
+    "category": "LBL",
+    "name": "Cạnh tầng 2",
+    "english": "Middle edge",
+    "moves": "U R U' R' U' F' U F",
+    "triggers": [
+      "U",
+      "R U' R'",
+      "U'",
+      "F' U F"
+    ],
+    "setupMoves": "F' U' F U R U R' U'",
+    "tip": "Cạnh UF không có màu U và cần đi sang phải.",
+    "tipEn": "The UF edge has no U sticker and belongs on the right."
+  },
+  {
+    "id": "LBL-4",
+    "category": "LBL",
+    "name": "Dấu cộng vàng",
+    "english": "Yellow cross",
+    "moves": "F R U R' U' F'",
+    "triggers": [
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F'",
+    "tip": "Giữ đường ngang trên mặt U. Cầm tâm vàng ở trên nếu tập mặt vàng.",
+    "tipEn": "Hold the U line horizontally with yellow on top."
+  },
+  {
+    "id": "LBL-5",
+    "category": "LBL",
+    "name": "Mặt vàng",
+    "english": "Yellow face",
+    "moves": "R U R' U R U2 R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' U' R U' R'",
+    "tip": "Đặt góc có màu U hướng lên ở trước trái.",
+    "tipEn": "Place the oriented corner at front left."
+  },
+  {
+    "id": "LBL-6",
+    "category": "LBL",
+    "name": "Hoán vị góc",
+    "english": "Permute corners",
+    "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R'",
+    "tip": "Tìm cặp góc cùng màu ở bên trái.",
+    "tipEn": "Find the matching headlights on the left."
+  },
+  {
+    "id": "LBL-7",
+    "category": "LBL",
+    "name": "Hoán vị cạnh",
+    "english": "Permute edges",
+    "moves": "R U' R U R U R U' R' U' R2",
+    "triggers": [
+      "R U' R",
+      "U R U",
+      "R U' R'",
+      "U' R2"
+    ],
+    "setupMoves": "R2 U R U R' U' R' U' R' U R'",
+    "tip": "Giữ hàng cùng màu ở phía sau. Ba cạnh còn lại cần đổi chỗ.",
+    "tipEn": "Hold the solved bar at the back. Cycle the remaining edges."
+  },
+  {
+    "id": "F2L-1",
+    "category": "F2L",
+    "name": "F2L · 01",
+    "english": "F2L · 01",
+    "moves": "F' U' F",
+    "triggers": [
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → F, nhãn F của cạnh ở UL → L.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → F, F sticker of edge at UL → L."
+  },
+  {
+    "id": "F2L-2",
+    "category": "F2L",
+    "name": "F2L · 02",
+    "english": "F2L · 02",
+    "moves": "F' U F",
+    "triggers": [
+      "F' U F"
+    ],
+    "setupMoves": "F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URB → B, nhãn F của cạnh ở UR → R.",
+    "tipEn": "Front-right slot. D sticker of corner at URB → B, F sticker of edge at UR → R."
+  },
+  {
+    "id": "F2L-3",
+    "category": "F2L",
+    "name": "F2L · 03",
+    "english": "F2L · 03",
+    "moves": "R U' R'",
+    "triggers": [
+      "R U' R'"
+    ],
+    "setupMoves": "R U R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở UF → U.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at UF → U."
+  },
+  {
+    "id": "F2L-4",
+    "category": "F2L",
+    "name": "F2L · 04",
+    "english": "F2L · 04",
+    "moves": "R U R'",
+    "triggers": [
+      "R U R'"
+    ],
+    "setupMoves": "R U' R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → R, nhãn F của cạnh ở UB → U.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → R, F sticker of edge at UB → U."
+  },
+  {
+    "id": "F2L-5",
+    "category": "F2L",
+    "name": "F2L · 05",
+    "english": "F2L · 05",
+    "moves": "R U' R' F' U' F",
+    "triggers": [
+      "R U' R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở UB → B.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at UB → B."
+  },
+  {
+    "id": "F2L-6",
+    "category": "F2L",
+    "name": "F2L · 06",
+    "english": "F2L · 06",
+    "moves": "R U R' F' U' F",
+    "triggers": [
+      "R U R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U' R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở ULB → U, nhãn F của cạnh ở UF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at ULB → U, F sticker of edge at UF → F."
+  },
+  {
+    "id": "F2L-7",
+    "category": "F2L",
+    "name": "F2L · 07",
+    "english": "F2L · 07",
+    "moves": "R U2 R' F' U' F",
+    "triggers": [
+      "R U2 R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → U, nhãn F của cạnh ở RF → R.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → U, F sticker of edge at RF → R."
+  },
+  {
+    "id": "F2L-8",
+    "category": "F2L",
+    "name": "F2L · 08",
+    "english": "F2L · 08",
+    "moves": "R U2 R' F' U2 F",
+    "triggers": [
+      "R U2 R'",
+      "F' U2 F"
+    ],
+    "setupMoves": "F' U2 F R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở UF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at UF → F."
+  },
+  {
+    "id": "F2L-9",
+    "category": "F2L",
+    "name": "F2L · 09",
+    "english": "F2L · 09",
+    "moves": "F' U' F R U R'",
+    "triggers": [
+      "F' U' F",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở ULB → U, nhãn F của cạnh ở UR → U.",
+    "tipEn": "Front-right slot. D sticker of corner at ULB → U, F sticker of edge at UR → U."
+  },
+  {
+    "id": "F2L-10",
+    "category": "F2L",
+    "name": "F2L · 10",
+    "english": "F2L · 10",
+    "moves": "F' U F R U R'",
+    "triggers": [
+      "F' U F",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở UL → U.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at UL → U."
+  },
+  {
+    "id": "F2L-11",
+    "category": "F2L",
+    "name": "F2L · 11",
+    "english": "F2L · 11",
+    "moves": "F' U2 F R U2 R'",
+    "triggers": [
+      "F' U2 F",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở UR → U.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at UR → U."
+  },
+  {
+    "id": "F2L-12",
+    "category": "F2L",
+    "name": "F2L · 12",
+    "english": "F2L · 12",
+    "moves": "F' U' F U' F' U' F",
+    "triggers": [
+      "F' U' F",
+      "U'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở UR → R.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at UR → R."
+  },
+  {
+    "id": "F2L-13",
+    "category": "F2L",
+    "name": "F2L · 13",
+    "english": "F2L · 13",
+    "moves": "F' U F U' F' U' F",
+    "triggers": [
+      "F' U F",
+      "U'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở UL → L.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at UL → L."
+  },
+  {
+    "id": "F2L-14",
+    "category": "F2L",
+    "name": "F2L · 14",
+    "english": "F2L · 14",
+    "moves": "F' U2 F U' F' U' F",
+    "triggers": [
+      "F' U2 F",
+      "U'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở RF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at RF → F."
+  },
+  {
+    "id": "F2L-15",
+    "category": "F2L",
+    "name": "F2L · 15",
+    "english": "F2L · 15",
+    "moves": "R U' R' U' F' U' F",
+    "triggers": [
+      "R U' R'",
+      "U'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U R U R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở ULB → B, nhãn F của cạnh ở RF → R.",
+    "tipEn": "Front-right slot. D sticker of corner at ULB → B, F sticker of edge at RF → R."
+  },
+  {
+    "id": "F2L-16",
+    "category": "F2L",
+    "name": "F2L · 16",
+    "english": "F2L · 16",
+    "moves": "R U R' U' F' U' F",
+    "triggers": [
+      "R U R' U'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U R U' R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → D, nhãn F của cạnh ở UL → L.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → D, F sticker of edge at UL → L."
+  },
+  {
+    "id": "F2L-17",
+    "category": "F2L",
+    "name": "F2L · 17",
+    "english": "F2L · 17",
+    "moves": "F' U2 F U F' U' F",
+    "triggers": [
+      "F' U2 F",
+      "U",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U' F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở UF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at UF → F."
+  },
+  {
+    "id": "F2L-18",
+    "category": "F2L",
+    "name": "F2L · 18",
+    "english": "F2L · 18",
+    "moves": "R U2 R' U F' U' F",
+    "triggers": [
+      "R U2 R'",
+      "U",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U' R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URB → R, nhãn F của cạnh ở UB → B.",
+    "tipEn": "Front-right slot. D sticker of corner at URB → R, F sticker of edge at UB → B."
+  },
+  {
+    "id": "F2L-19",
+    "category": "F2L",
+    "name": "F2L · 19",
+    "english": "F2L · 19",
+    "moves": "R U' R' U2 F' U' F",
+    "triggers": [
+      "R U' R'",
+      "U2",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U2 R U R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → R, nhãn F của cạnh ở UR → R.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → R, F sticker of edge at UR → R."
+  },
+  {
+    "id": "F2L-20",
+    "category": "F2L",
+    "name": "F2L · 20",
+    "english": "F2L · 20",
+    "moves": "F' U2 F U' F' U F",
+    "triggers": [
+      "F' U2 F",
+      "U'",
+      "F' U F"
+    ],
+    "setupMoves": "F' U' F U F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URB → U, nhãn F của cạnh ở UF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at URB → U, F sticker of edge at UF → F."
+  },
+  {
+    "id": "F2L-21",
+    "category": "F2L",
+    "name": "F2L · 21",
+    "english": "F2L · 21",
+    "moves": "F' U' F U2 F' U F",
+    "triggers": [
+      "F' U' F",
+      "U2",
+      "F' U F"
+    ],
+    "setupMoves": "F' U' F U2 F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UB → B.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UB → B."
+  },
+  {
+    "id": "F2L-22",
+    "category": "F2L",
+    "name": "F2L · 22",
+    "english": "F2L · 22",
+    "moves": "F' U F U2 F' U F",
+    "triggers": [
+      "F' U F",
+      "U2",
+      "F' U F"
+    ],
+    "setupMoves": "F' U' F U2 F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở RF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at RF → F."
+  },
+  {
+    "id": "F2L-23",
+    "category": "F2L",
+    "name": "F2L · 23",
+    "english": "F2L · 23",
+    "moves": "F' U2 F U2 F' U F",
+    "triggers": [
+      "F' U2 F",
+      "U2",
+      "F' U F"
+    ],
+    "setupMoves": "F' U' F U2 F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UR → R.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UR → R."
+  },
+  {
+    "id": "F2L-24",
+    "category": "F2L",
+    "name": "F2L · 24",
+    "english": "F2L · 24",
+    "moves": "F' U' F U R U' R'",
+    "triggers": [
+      "F' U' F",
+      "U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở ULB → L, nhãn F của cạnh ở RF → R.",
+    "tipEn": "Front-right slot. D sticker of corner at ULB → L, F sticker of edge at RF → R."
+  },
+  {
+    "id": "F2L-25",
+    "category": "F2L",
+    "name": "F2L · 25",
+    "english": "F2L · 25",
+    "moves": "F' U F U R U' R'",
+    "triggers": [
+      "F' U F",
+      "U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → D, nhãn F của cạnh ở UB → U.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → D, F sticker of edge at UB → U."
+  },
+  {
+    "id": "F2L-26",
+    "category": "F2L",
+    "name": "F2L · 26",
+    "english": "F2L · 26",
+    "moves": "R U2 R' U R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → U, nhãn F của cạnh ở UR → U.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → U, F sticker of edge at UR → U."
+  },
+  {
+    "id": "F2L-27",
+    "category": "F2L",
+    "name": "F2L · 27",
+    "english": "F2L · 27",
+    "moves": "R U R' U2 R U' R'",
+    "triggers": [
+      "R U R'",
+      "U2",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U2 R U' R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URB → R, nhãn F của cạnh ở UL → U.",
+    "tipEn": "Front-right slot. D sticker of corner at URB → R, F sticker of edge at UL → U."
+  },
+  {
+    "id": "F2L-28",
+    "category": "F2L",
+    "name": "F2L · 28",
+    "english": "F2L · 28",
+    "moves": "R U2 R' U2 R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U2",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U2 R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URB → R, nhãn F của cạnh ở UF → U.",
+    "tipEn": "Front-right slot. D sticker of corner at URB → R, F sticker of edge at UF → U."
+  },
+  {
+    "id": "F2L-29",
+    "category": "F2L",
+    "name": "F2L · 29",
+    "english": "F2L · 29",
+    "moves": "F' U F U' R U R'",
+    "triggers": [
+      "F' U F",
+      "U'",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' U F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UB → U.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UB → U."
+  },
+  {
+    "id": "F2L-30",
+    "category": "F2L",
+    "name": "F2L · 30",
+    "english": "F2L · 30",
+    "moves": "F' U2 F U' R U R'",
+    "triggers": [
+      "F' U2 F",
+      "U'",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' U F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UL → U.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UL → U."
+  },
+  {
+    "id": "F2L-31",
+    "category": "F2L",
+    "name": "F2L · 31",
+    "english": "F2L · 31",
+    "moves": "R U2 R' U' R U R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' U R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở UR → U.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at UR → U."
+  },
+  {
+    "id": "F2L-32",
+    "category": "F2L",
+    "name": "F2L · 32",
+    "english": "F2L · 32",
+    "moves": "R U' R' U R U R'",
+    "triggers": [
+      "R U' R'",
+      "U",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' U' R U R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở URB → B, nhãn F của cạnh ở UB → U.",
+    "tipEn": "Front-right slot. D sticker of corner at URB → B, F sticker of edge at UB → U."
+  },
+  {
+    "id": "F2L-33",
+    "category": "F2L",
+    "name": "F2L · 33",
+    "english": "F2L · 33",
+    "moves": "F' U F U2 R U R'",
+    "triggers": [
+      "F' U F",
+      "U2",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' U2 F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → F, nhãn F của cạnh ở UF → U.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → F, F sticker of edge at UF → U."
+  },
+  {
+    "id": "F2L-34",
+    "category": "F2L",
+    "name": "F2L · 34",
+    "english": "F2L · 34",
+    "moves": "F' U' F R U' R' F' U' F",
+    "triggers": [
+      "F' U' F",
+      "R U' R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U R' F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở UR → R.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at UR → R."
+  },
+  {
+    "id": "F2L-35",
+    "category": "F2L",
+    "name": "F2L · 35",
+    "english": "F2L · 35",
+    "moves": "F' U' F R U2 R' F' U' F",
+    "triggers": [
+      "F' U' F",
+      "R U2 R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U2 R' F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở UFL → U, nhãn F của cạnh ở UL → U.",
+    "tipEn": "Front-right slot. D sticker of corner at UFL → U, F sticker of edge at UL → U."
+  },
+  {
+    "id": "F2L-36",
+    "category": "F2L",
+    "name": "F2L · 36",
+    "english": "F2L · 36",
+    "moves": "F' U' F U' R U' R' F' U' F",
+    "triggers": [
+      "F' U' F",
+      "U'",
+      "R U' R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U R' U F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở RF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at RF → F."
+  },
+  {
+    "id": "F2L-37",
+    "category": "F2L",
+    "name": "F2L · 37",
+    "english": "F2L · 37",
+    "moves": "R U' R' U2 R U R' F' U' F",
+    "triggers": [
+      "R U' R'",
+      "U2",
+      "R U R'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F R U' R' U2 R U R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở RF → R.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at RF → R."
+  },
+  {
+    "id": "F2L-38",
+    "category": "F2L",
+    "name": "F2L · 38",
+    "english": "F2L · 38",
+    "moves": "F' U F U2 F' U' F R U R'",
+    "triggers": [
+      "F' U F",
+      "U2",
+      "F' U' F",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' F' U F U2 F' U' F",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở RF → R.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at RF → R."
+  },
+  {
+    "id": "F2L-39",
+    "category": "F2L",
+    "name": "F2L · 39",
+    "english": "F2L · 39",
+    "moves": "F' U2 F U' F' U F U' F' U' F",
+    "triggers": [
+      "F' U2 F",
+      "U'",
+      "F' U F",
+      "U'",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U F' U' F U F' U2 F",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở RF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at RF → F."
+  },
+  {
+    "id": "F2L-40",
+    "category": "F2L",
+    "name": "F2L · 40",
+    "english": "F2L · 40",
+    "moves": "F' U' F U F' U2 F U F' U' F",
+    "triggers": [
+      "F' U' F",
+      "U F' U2",
+      "F U",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U' F' U2 F U' F' U F",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở RF → F.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at RF → F."
+  },
+  {
+    "id": "F2L-41",
+    "category": "F2L",
+    "name": "F2L · 41",
+    "english": "F2L · 41",
+    "moves": "R U2 R' U R U2 R' U F' U' F",
+    "triggers": [
+      "R U2 R'",
+      "U",
+      "R U2 R'",
+      "U",
+      "F' U' F"
+    ],
+    "setupMoves": "F' U F U' R U2 R' U' R U2 R'",
+    "tip": "Khe trước phải. Nhãn D của góc ở RFD → D, nhãn F của cạnh ở RF → R.",
+    "tipEn": "Front-right slot. D sticker of corner at RFD → D, F sticker of edge at RF → R."
+  },
+  {
+    "id": "2-OLL-1",
+    "category": "2-OLL",
+    "name": "OLL 45",
+    "english": "OLL 45",
+    "moves": "F R U R' U' F'",
+    "triggers": [
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:2 L:13",
+    "tipEn": "U stickers by row  ··● / ●●● / ··●  ·  Sides from left to right  F:2 B:2 L:13"
+  },
+  {
+    "id": "2-OLL-2",
+    "category": "2-OLL",
+    "name": "OLL 44",
+    "english": "OLL 44",
+    "moves": "F U R U' R' F'",
+    "triggers": [
+      "F U",
+      "R U' R'",
+      "F'"
+    ],
+    "setupMoves": "F R U R' U' F'",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:123",
+    "tipEn": "U stickers by row  ●●· / ●●· / ●··  ·  Sides from left to right  F:2 R:123"
+  },
+  {
+    "id": "2-OLL-3",
+    "category": "2-OLL",
+    "name": "OLL 02",
+    "english": "OLL 02",
+    "moves": "F R U R' U' F' f R U R' U' f'",
+    "triggers": [
+      "F R U R' U' F'",
+      "f",
+      "R U R' U'",
+      "f'"
+    ],
+    "setupMoves": "f U R U' R' f' F U R U' R' F'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:12 L:123",
+    "tipEn": "U stickers by row  ··· / ·●· / ···  ·  Sides from left to right  F:23 R:2 B:12 L:123"
+  },
+  {
+    "id": "2-OLL-4",
+    "category": "2-OLL",
+    "name": "OLL 21",
+    "english": "OLL 21",
+    "moves": "R U2 R' U' R U R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U R' U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U' R' U R U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13 B:13",
+    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:13 B:13"
+  },
+  {
+    "id": "2-OLL-5",
+    "category": "2-OLL",
+    "name": "OLL 22",
+    "english": "OLL 22",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R"
+    ],
+    "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 B:1 L:13",
+    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:3 B:1 L:13"
+  },
+  {
+    "id": "2-OLL-6",
+    "category": "2-OLL",
+    "name": "OLL 23",
+    "english": "OLL 23",
+    "moves": "R2 D R' U2 R D' R' U2 R'",
+    "triggers": [
+      "R2 D R'",
+      "U2 R D'",
+      "R' U2 R'"
+    ],
+    "setupMoves": "R U2 R D R' U2 R D' R2",
+    "tip": "Nhãn màu U từ trên xuống  ●●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13",
+    "tipEn": "U stickers by row  ●●● / ●●● / ·●·  ·  Sides from left to right  F:13"
+  },
+  {
+    "id": "2-OLL-7",
+    "category": "2-OLL",
+    "name": "OLL 24",
+    "english": "OLL 24",
+    "moves": "r U R' U' r' F R F'",
+    "triggers": [
+      "r U R'",
+      "U' r' F",
+      "R F'"
+    ],
+    "setupMoves": "F R' F' r U R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  F:1 B:3",
+    "tipEn": "U stickers by row  ·●● / ●●● / ·●●  ·  Sides from left to right  F:1 B:3"
+  },
+  {
+    "id": "2-OLL-8",
+    "category": "2-OLL",
+    "name": "OLL 25",
+    "english": "OLL 25",
+    "moves": "F' r U R' U' r' F R",
+    "triggers": [
+      "F' r U",
+      "R' U' r'",
+      "F R"
+    ],
+    "setupMoves": "R' F' r U R U' r' F",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 L:1",
+    "tipEn": "U stickers by row  ·●● / ●●● / ●●·  ·  Sides from left to right  F:3 L:1"
+  },
+  {
+    "id": "2-OLL-9",
+    "category": "2-OLL",
+    "name": "OLL 26",
+    "english": "OLL 26",
+    "moves": "R U2 R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:1 L:1",
+    "tipEn": "U stickers by row  ·●● / ●●● / ·●·  ·  Sides from left to right  F:1 R:1 L:1"
+  },
+  {
+    "id": "2-OLL-10",
+    "category": "2-OLL",
+    "name": "OLL 27",
+    "english": "OLL 27",
+    "moves": "R U R' U R U2 R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 R:3 B:3",
+    "tipEn": "U stickers by row  ·●· / ●●● / ●●·  ·  Sides from left to right  F:3 R:3 B:3"
+  },
+  {
+    "id": "2-PLL-1",
+    "category": "2-PLL",
+    "name": "PLL T",
+    "english": "PLL T",
+    "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFR · R BLF · B RBB · L LRL",
+    "tipEn": "Match top rows to center colors  F FFR · R BLF · B RBB · L LRL"
+  },
+  {
+    "id": "2-PLL-2",
+    "category": "2-PLL",
+    "name": "PLL Y",
+    "english": "PLL Y",
+    "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+    "triggers": [
+      "F",
+      "R U' R'",
+      "U'",
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFB · R LRR · B BLF · L RBL",
+    "tipEn": "Match top rows to center colors  F FFB · R LRR · B BLF · L RBL"
+  },
+  {
+    "id": "2-PLL-3",
+    "category": "2-PLL",
+    "name": "PLL Ua",
+    "english": "PLL Ua",
+    "moves": "R U' R U R U R U' R' U' R2",
+    "triggers": [
+      "R U' R",
+      "U R U",
+      "R U' R'",
+      "U' R2"
+    ],
+    "setupMoves": "R2 U R U R' U' R' U' R' U R'",
+    "tip": "So hàng trên với màu tâm các mặt  F FRF · R RLR · B BBB · L LFL",
+    "tipEn": "Match top rows to center colors  F FRF · R RLR · B BBB · L LFL"
+  },
+  {
+    "id": "2-PLL-4",
+    "category": "2-PLL",
+    "name": "PLL Ub",
+    "english": "PLL Ub",
+    "moves": "R2 U R U R' U' R' U' R' U R'",
+    "triggers": [
+      "R2 U",
+      "R U R' U'",
+      "R' U' R'",
+      "U R'"
+    ],
+    "setupMoves": "R U' R U R U R U' R' U' R2",
+    "tip": "So hàng trên với màu tâm các mặt  F FLF · R RFR · B BBB · L LRL",
+    "tipEn": "Match top rows to center colors  F FLF · R RFR · B BBB · L LRL"
+  },
+  {
+    "id": "2-PLL-5",
+    "category": "2-PLL",
+    "name": "PLL H",
+    "english": "PLL H",
+    "moves": "M2 U M2 U2 M2 U M2",
+    "triggers": [
+      "M2 U M2",
+      "U2 M2 U",
+      "M2"
+    ],
+    "setupMoves": "M2 U' M2 U2 M2 U' M2",
+    "tip": "So hàng trên với màu tâm các mặt  F FBF · R RLR · B BFB · L LRL",
+    "tipEn": "Match top rows to center colors  F FBF · R RLR · B BFB · L LRL"
+  },
+  {
+    "id": "2-PLL-6",
+    "category": "2-PLL",
+    "name": "PLL Z",
+    "english": "PLL Z",
+    "moves": "M' U M2 U M2 U M' U2 M2",
+    "triggers": [
+      "M' U M2",
+      "U M2 U",
+      "M' U2 M2"
+    ],
+    "setupMoves": "M2 U2 M U' M2 U' M2 U' M",
+    "tip": "So hàng trên với màu tâm các mặt  F LBL · R FRF · B RFR · L BLB",
+    "tipEn": "Match top rows to center colors  F LBL · R FRF · B RFR · L BLB"
+  },
+  {
+    "id": "OLL-1",
+    "category": "OLL",
+    "name": "OLL 01",
+    "english": "OLL 01",
+    "moves": "R U2 R2 F R F' U2 R' F R F'",
+    "triggers": [
+      "R U2 R2",
+      "F R F'",
+      "U2",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U2 F R' F' R2 U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:123 B:2 L:123",
+    "tipEn": "U stickers by row  ··· / ·●· / ···  ·  Sides from left to right  F:2 R:123 B:2 L:123"
+  },
+  {
+    "id": "OLL-2",
+    "category": "OLL",
+    "name": "OLL 02",
+    "english": "OLL 02",
+    "moves": "F R U R' U' F' f R U R' U' f'",
+    "triggers": [
+      "F R U R' U' F'",
+      "f",
+      "R U R' U'",
+      "f'"
+    ],
+    "setupMoves": "f U R U' R' f' F U R U' R' F'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:12 L:123",
+    "tipEn": "U stickers by row  ··· / ·●· / ···  ·  Sides from left to right  F:23 R:2 B:12 L:123"
+  },
+  {
+    "id": "OLL-3",
+    "category": "OLL",
+    "name": "OLL 03",
+    "english": "OLL 03",
+    "moves": "f R U R' U' f' U' F R U R' U' F'",
+    "triggers": [
+      "f",
+      "R U R' U'",
+      "f' U'",
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F' U f U R U' R' f'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:23 B:23 L:23",
+    "tipEn": "U stickers by row  ··· / ·●· / ··●  ·  Sides from left to right  F:2 R:23 B:23 L:23"
+  },
+  {
+    "id": "OLL-4",
+    "category": "OLL",
+    "name": "OLL 04",
+    "english": "OLL 04",
+    "moves": "f R U R' U' f' U F R U R' U' F'",
+    "triggers": [
+      "f",
+      "R U R' U'",
+      "f' U",
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F' U' f U R U' R' f'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:12 B:2 L:12",
+    "tipEn": "U stickers by row  ··● / ·●· / ···  ·  Sides from left to right  F:12 R:12 B:2 L:12"
+  },
+  {
+    "id": "OLL-5",
+    "category": "OLL",
+    "name": "OLL 05",
+    "english": "OLL 05",
+    "moves": "r' U2 R U R' U r",
+    "triggers": [
+      "r' U2",
+      "R U R'",
+      "U r"
+    ],
+    "setupMoves": "r' U' R U' R' U2 r",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  R:3 B:23 L:23",
+    "tipEn": "U stickers by row  ··· / ·●● / ·●●  ·  Sides from left to right  R:3 B:23 L:23"
+  },
+  {
+    "id": "OLL-6",
+    "category": "OLL",
+    "name": "OLL 06",
+    "english": "OLL 06",
+    "moves": "r U2 R' U' R U' r'",
+    "triggers": [
+      "r U2",
+      "R' U' R",
+      "U' r'"
+    ],
+    "setupMoves": "r U R' U R U2 r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:1 L:12",
+    "tipEn": "U stickers by row  ·●● / ·●● / ···  ·  Sides from left to right  F:12 R:1 L:12"
+  },
+  {
+    "id": "OLL-7",
+    "category": "OLL",
+    "name": "OLL 07",
+    "english": "OLL 07",
+    "moves": "r U R' U R U2 r'",
+    "triggers": [
+      "r U R'",
+      "U R U2",
+      "r'"
+    ],
+    "setupMoves": "r U2 R' U' R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:23 B:3",
+    "tipEn": "U stickers by row  ·●· / ●●· / ●··  ·  Sides from left to right  F:23 R:23 B:3"
+  },
+  {
+    "id": "OLL-8",
+    "category": "OLL",
+    "name": "OLL 08",
+    "english": "OLL 08",
+    "moves": "r' U' R U' R' U2 r",
+    "triggers": [
+      "r' U'",
+      "R U' R'",
+      "U2 r"
+    ],
+    "setupMoves": "r' U2 R U R' U r",
+    "tip": "Nhãn màu U từ trên xuống  ●·· / ●●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:12 B:12",
+    "tipEn": "U stickers by row  ●·· / ●●· / ·●·  ·  Sides from left to right  F:1 R:12 B:12"
+  },
+  {
+    "id": "OLL-9",
+    "category": "OLL",
+    "name": "OLL 09",
+    "english": "OLL 09",
+    "moves": "R U R' U' R' F R2 U R' U' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U R' U'",
+      "F'"
+    ],
+    "setupMoves": "F U R U' R2 F' R U R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:2 B:1 L:1",
+    "tipEn": "U stickers by row  ·●· / ●●· / ··●  ·  Sides from left to right  F:12 R:2 B:1 L:1"
+  },
+  {
+    "id": "OLL-10",
+    "category": "OLL",
+    "name": "OLL 10",
+    "english": "OLL 10",
+    "moves": "R U R' U R' F R F' R U2 R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R' F R F'",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' F R' F' R U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ●●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 R:2 B:23 L:3",
+    "tipEn": "U stickers by row  ··● / ●●· / ·●·  ·  Sides from left to right  F:3 R:2 B:23 L:3"
+  },
+  {
+    "id": "OLL-11",
+    "category": "OLL",
+    "name": "OLL 11",
+    "english": "OLL 11",
+    "moves": "r U R' U R' F R F' R U2 r'",
+    "triggers": [
+      "r U R'",
+      "U",
+      "R' F R F'",
+      "R U2 r'"
+    ],
+    "setupMoves": "r U2 R' F R' F' R U' R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:3 L:3",
+    "tipEn": "U stickers by row  ·●● / ●●· / ···  ·  Sides from left to right  F:23 R:2 B:3 L:3"
+  },
+  {
+    "id": "OLL-12",
+    "category": "OLL",
+    "name": "OLL 12",
+    "english": "OLL 12",
+    "moves": "M' R' U' R U' R' U2 R U' R r'",
+    "triggers": [
+      "M'",
+      "R' U' R",
+      "U' R' U2",
+      "R U' R",
+      "r'"
+    ],
+    "setupMoves": "r R' U R' U2 R U R' U R M",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:1 B:1 L:2",
+    "tipEn": "U stickers by row  ●●· / ·●● / ···  ·  Sides from left to right  F:12 R:1 B:1 L:2"
+  },
+  {
+    "id": "OLL-13",
+    "category": "OLL",
+    "name": "OLL 13",
+    "english": "OLL 13",
+    "moves": "F U R U' R2 F' R U R U' R'",
+    "triggers": [
+      "F U R",
+      "U' R2 F'",
+      "R U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' R' F R2 U R' U' F'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:3 B:23",
+    "tipEn": "U stickers by row  ··· / ●●● / ●··  ·  Sides from left to right  F:23 R:3 B:23"
+  },
+  {
+    "id": "OLL-14",
+    "category": "OLL",
+    "name": "OLL 14",
+    "english": "OLL 14",
+    "moves": "R' F R U R' F' R F U' F'",
+    "triggers": [
+      "R' F",
+      "R U R'",
+      "F' R F",
+      "U' F'"
+    ],
+    "setupMoves": "F U F' R' F R U' R' F' R",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 B:12 L:1",
+    "tipEn": "U stickers by row  ··· / ●●● / ··●  ·  Sides from left to right  F:12 B:12 L:1"
+  },
+  {
+    "id": "OLL-15",
+    "category": "OLL",
+    "name": "OLL 15",
+    "english": "OLL 15",
+    "moves": "r' U' r R' U' R U r' U r",
+    "triggers": [
+      "r' U' r",
+      "R' U' R",
+      "U r' U",
+      "r"
+    ],
+    "setupMoves": "r' U' r U' R' U R r' U r",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:3 B:23 L:3",
+    "tipEn": "U stickers by row  ··· / ●●● / ··●  ·  Sides from left to right  F:2 R:3 B:23 L:3"
+  },
+  {
+    "id": "OLL-16",
+    "category": "OLL",
+    "name": "OLL 16",
+    "english": "OLL 16",
+    "moves": "r U r' R U R' U' r U' r'",
+    "triggers": [
+      "r U r'",
+      "R U R' U'",
+      "r U' r'"
+    ],
+    "setupMoves": "r U r' U R U' R' r U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:1 B:2 L:1",
+    "tipEn": "U stickers by row  ··● / ●●● / ···  ·  Sides from left to right  F:12 R:1 B:2 L:1"
+  },
+  {
+    "id": "OLL-17",
+    "category": "OLL",
+    "name": "OLL 17",
+    "english": "OLL 17",
+    "moves": "R U R' U R' F R F' U2 R' F R F'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R' F R F'",
+      "U2",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U2 F R' F' R U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ●·· / ·●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2 B:12 L:23",
+    "tipEn": "U stickers by row  ●·· / ·●· / ··●  ·  Sides from left to right  F:2 R:2 B:12 L:23"
+  },
+  {
+    "id": "OLL-18",
+    "category": "OLL",
+    "name": "OLL 18",
+    "english": "OLL 18",
+    "moves": "r U R' U R U2 r2 U' R U' R' U2 r",
+    "triggers": [
+      "r U R'",
+      "U R U2",
+      "r2 U'",
+      "R U' R'",
+      "U2 r"
+    ],
+    "setupMoves": "r' U2 R U R' U r2 U2 R' U' R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ●·● / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:123 R:2 B:2 L:2",
+    "tipEn": "U stickers by row  ●·● / ·●· / ···  ·  Sides from left to right  F:123 R:2 B:2 L:2"
+  },
+  {
+    "id": "OLL-19",
+    "category": "OLL",
+    "name": "OLL 19",
+    "english": "OLL 19",
+    "moves": "r' R U R U R' U' r R2 F R F'",
+    "triggers": [
+      "r' R U",
+      "R U R' U'",
+      "r R2 F",
+      "R F'"
+    ],
+    "setupMoves": "F R' F' R2 r' U R U' R' U' R' r",
+    "tip": "Nhãn màu U từ trên xuống  ●·● / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:12 B:2 L:23",
+    "tipEn": "U stickers by row  ●·● / ·●· / ···  ·  Sides from left to right  F:2 R:12 B:2 L:23"
+  },
+  {
+    "id": "OLL-20",
+    "category": "OLL",
+    "name": "OLL 20",
+    "english": "OLL 20",
+    "moves": "r U R' U' M2 U R U' R' U' M'",
+    "triggers": [
+      "r U R'",
+      "U' M2 U",
+      "R U' R'",
+      "U' M'"
+    ],
+    "setupMoves": "M U R U R' U' M2 U R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ●·● / ·●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2 B:2 L:2",
+    "tipEn": "U stickers by row  ●·● / ·●· / ●·●  ·  Sides from left to right  F:2 R:2 B:2 L:2"
+  },
+  {
+    "id": "OLL-21",
+    "category": "OLL",
+    "name": "OLL 21",
+    "english": "OLL 21",
+    "moves": "R U2 R' U' R U R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U R' U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U' R' U R U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13 B:13",
+    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:13 B:13"
+  },
+  {
+    "id": "OLL-22",
+    "category": "OLL",
+    "name": "OLL 22",
+    "english": "OLL 22",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R"
+    ],
+    "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 B:1 L:13",
+    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:3 B:1 L:13"
+  },
+  {
+    "id": "OLL-23",
+    "category": "OLL",
+    "name": "OLL 23",
+    "english": "OLL 23",
+    "moves": "R2 D R' U2 R D' R' U2 R'",
+    "triggers": [
+      "R2 D R'",
+      "U2 R D'",
+      "R' U2 R'"
+    ],
+    "setupMoves": "R U2 R D R' U2 R D' R2",
+    "tip": "Nhãn màu U từ trên xuống  ●●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13",
+    "tipEn": "U stickers by row  ●●● / ●●● / ·●·  ·  Sides from left to right  F:13"
+  },
+  {
+    "id": "OLL-24",
+    "category": "OLL",
+    "name": "OLL 24",
+    "english": "OLL 24",
+    "moves": "r U R' U' r' F R F'",
+    "triggers": [
+      "r U R'",
+      "U' r' F",
+      "R F'"
+    ],
+    "setupMoves": "F R' F' r U R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  F:1 B:3",
+    "tipEn": "U stickers by row  ·●● / ●●● / ·●●  ·  Sides from left to right  F:1 B:3"
+  },
+  {
+    "id": "OLL-25",
+    "category": "OLL",
+    "name": "OLL 25",
+    "english": "OLL 25",
+    "moves": "F' r U R' U' r' F R",
+    "triggers": [
+      "F' r U",
+      "R' U' r'",
+      "F R"
+    ],
+    "setupMoves": "R' F' r U R U' r' F",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 L:1",
+    "tipEn": "U stickers by row  ·●● / ●●● / ●●·  ·  Sides from left to right  F:3 L:1"
+  },
+  {
+    "id": "OLL-26",
+    "category": "OLL",
+    "name": "OLL 26",
+    "english": "OLL 26",
+    "moves": "R U2 R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:1 L:1",
+    "tipEn": "U stickers by row  ·●● / ●●● / ·●·  ·  Sides from left to right  F:1 R:1 L:1"
+  },
+  {
+    "id": "OLL-27",
+    "category": "OLL",
+    "name": "OLL 27",
+    "english": "OLL 27",
+    "moves": "R U R' U R U2 R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 R:3 B:3",
+    "tipEn": "U stickers by row  ·●· / ●●● / ●●·  ·  Sides from left to right  F:3 R:3 B:3"
+  },
+  {
+    "id": "OLL-28",
+    "category": "OLL",
+    "name": "OLL 28",
+    "english": "OLL 28",
+    "moves": "r U R' U' r' R U R U' R'",
+    "triggers": [
+      "r U R'",
+      "U' r' R",
+      "U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' R' r U R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ●●● / ●●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2",
+    "tipEn": "U stickers by row  ●●● / ●●· / ●·●  ·  Sides from left to right  F:2 R:2"
+  },
+  {
+    "id": "OLL-29",
+    "category": "OLL",
+    "name": "OLL 29",
+    "english": "OLL 29",
+    "moves": "R U R' U' R U' R' F' U' F R U R'",
+    "triggers": [
+      "R U R' U'",
+      "R U' R'",
+      "F' U' F",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' F' U F R U R' U R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:2 B:3",
+    "tipEn": "U stickers by row  ·●● / ●●· / ··●  ·  Sides from left to right  F:12 R:2 B:3"
+  },
+  {
+    "id": "OLL-30",
+    "category": "OLL",
+    "name": "OLL 30",
+    "english": "OLL 30",
+    "moves": "F R' F R2 U' R' U' R U R' F2",
+    "triggers": [
+      "F R' F",
+      "R2 U'",
+      "R' U' R",
+      "U R' F2"
+    ],
+    "setupMoves": "F2 R U' R' U R U R2 F' R F'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:23 L:1",
+    "tipEn": "U stickers by row  ·●· / ●●· / ●·●  ·  Sides from left to right  F:2 R:23 L:1"
+  },
+  {
+    "id": "OLL-31",
+    "category": "OLL",
+    "name": "OLL 31",
+    "english": "OLL 31",
+    "moves": "R' U' F U R U' R' F' R",
+    "triggers": [
+      "R' U' F",
+      "U",
+      "R U' R'",
+      "F' R"
+    ],
+    "setupMoves": "R' F R U R' U' F' U R",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ·●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 B:3 L:2",
+    "tipEn": "U stickers by row  ·●● / ·●● / ··●  ·  Sides from left to right  F:12 B:3 L:2"
+  },
+  {
+    "id": "OLL-32",
+    "category": "OLL",
+    "name": "OLL 32",
+    "english": "OLL 32",
+    "moves": "L U F' U' L' U L F L'",
+    "triggers": [
+      "L U F'",
+      "U' L' U",
+      "L F L'"
+    ],
+    "setupMoves": "L F' L' U' L U F U' L'",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:1",
+    "tipEn": "U stickers by row  ●●· / ●●· / ●··  ·  Sides from left to right  F:23 R:2 B:1"
+  },
+  {
+    "id": "OLL-33",
+    "category": "OLL",
+    "name": "OLL 33",
+    "english": "OLL 33",
+    "moves": "R U R' U' R' F R F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 B:23",
+    "tipEn": "U stickers by row  ··● / ●●● / ··●  ·  Sides from left to right  F:12 B:23"
+  },
+  {
+    "id": "OLL-34",
+    "category": "OLL",
+    "name": "OLL 34",
+    "english": "OLL 34",
+    "moves": "R U R2 U' R' F R U R U' F'",
+    "triggers": [
+      "R U R2",
+      "U' R' F",
+      "R U R",
+      "U' F'"
+    ],
+    "setupMoves": "F U R' U' R' F' R U R2 U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:3 B:2 L:1",
+    "tipEn": "U stickers by row  ··· / ●●● / ●·●  ·  Sides from left to right  F:2 R:3 B:2 L:1"
+  },
+  {
+    "id": "OLL-35",
+    "category": "OLL",
+    "name": "OLL 35",
+    "english": "OLL 35",
+    "moves": "R U2 R2 F R F' R U2 R'",
+    "triggers": [
+      "R U2 R2",
+      "F R F'",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' F R' F' R2 U2 R'",
+    "tip": "Nhãn màu U từ trên xuống  ●·· / ·●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:3 B:2 L:2",
+    "tipEn": "U stickers by row  ●·· / ·●● / ·●●  ·  Sides from left to right  F:1 R:3 B:2 L:2"
+  },
+  {
+    "id": "OLL-36",
+    "category": "OLL",
+    "name": "OLL 36",
+    "english": "OLL 36",
+    "moves": "L' U' L U' L' U L U L F' L' F",
+    "triggers": [
+      "L' U' L",
+      "U' L' U",
+      "L U L",
+      "F' L' F"
+    ],
+    "setupMoves": "F' L F L' U' L' U' L U L' U L",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ·●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:1 L:23",
+    "tipEn": "U stickers by row  ●●· / ·●● / ··●  ·  Sides from left to right  F:2 B:1 L:23"
+  },
+  {
+    "id": "OLL-37",
+    "category": "OLL",
+    "name": "OLL 37",
+    "english": "OLL 37",
+    "moves": "F R' F' R U R U' R'",
+    "triggers": [
+      "F R' F'",
+      "R U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' R' F R F'",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:23",
+    "tipEn": "U stickers by row  ●●· / ●●· / ··●  ·  Sides from left to right  F:12 R:23"
+  },
+  {
+    "id": "OLL-38",
+    "category": "OLL",
+    "name": "OLL 38",
+    "english": "OLL 38",
+    "moves": "R U R' U R U' R' U' R' F R F'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U' R'",
+      "U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U R' U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:12 B:3",
+    "tipEn": "U stickers by row  ·●● / ●●· / ●··  ·  Sides from left to right  F:2 R:12 B:3"
+  },
+  {
+    "id": "OLL-39",
+    "category": "OLL",
+    "name": "OLL 39",
+    "english": "OLL 39",
+    "moves": "L F' L' U' L U F U' L'",
+    "triggers": [
+      "L F' L'",
+      "U' L U",
+      "F U' L'"
+    ],
+    "setupMoves": "L U F' U' L' U L F L'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:1 B:23",
+    "tipEn": "U stickers by row  ··● / ●●● / ●··  ·  Sides from left to right  F:2 R:1 B:23"
+  },
+  {
+    "id": "OLL-40",
+    "category": "OLL",
+    "name": "OLL 40",
+    "english": "OLL 40",
+    "moves": "R' F R U R' U' F' U R",
+    "triggers": [
+      "R'",
+      "F R U R' U' F'",
+      "U R"
+    ],
+    "setupMoves": "R' U' F U R U' R' F' R",
+    "tip": "Nhãn màu U từ trên xuống  ●·· / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:12 L:3",
+    "tipEn": "U stickers by row  ●·· / ●●● / ··●  ·  Sides from left to right  F:2 B:12 L:3"
+  },
+  {
+    "id": "OLL-41",
+    "category": "OLL",
+    "name": "OLL 41",
+    "english": "OLL 41",
+    "moves": "R U R' U R U2 R' F R U R' U' F'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U2 R'",
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F' R U2 R' U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2 B:13",
+    "tipEn": "U stickers by row  ·●· / ●●· / ●·●  ·  Sides from left to right  F:2 R:2 B:13"
+  },
+  {
+    "id": "OLL-42",
+    "category": "OLL",
+    "name": "OLL 42",
+    "english": "OLL 42",
+    "moves": "R' U' R U' R' U2 R F R U R' U' F'",
+    "triggers": [
+      "R' U' R",
+      "U' R' U2",
+      "R",
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F' R' U2 R U R' U R",
+    "tip": "Nhãn màu U từ trên xuống  ●·● / ●●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13 R:2 B:2",
+    "tipEn": "U stickers by row  ●·● / ●●· / ·●·  ·  Sides from left to right  F:13 R:2 B:2"
+  },
+  {
+    "id": "OLL-43",
+    "category": "OLL",
+    "name": "OLL 43",
+    "english": "OLL 43",
+    "moves": "F' U' L' U L F",
+    "triggers": [
+      "F' U' L'",
+      "U L F"
+    ],
+    "setupMoves": "F' L' U' L U F",
+    "tip": "Nhãn màu U từ trên xuống  ·●● / ·●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 L:123",
+    "tipEn": "U stickers by row  ·●● / ·●● / ··●  ·  Sides from left to right  F:2 L:123"
+  },
+  {
+    "id": "OLL-44",
+    "category": "OLL",
+    "name": "OLL 44",
+    "english": "OLL 44",
+    "moves": "F U R U' R' F'",
+    "triggers": [
+      "F U",
+      "R U' R'",
+      "F'"
+    ],
+    "setupMoves": "F R U R' U' F'",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:123",
+    "tipEn": "U stickers by row  ●●· / ●●· / ●··  ·  Sides from left to right  F:2 R:123"
+  },
+  {
+    "id": "OLL-45",
+    "category": "OLL",
+    "name": "OLL 45",
+    "english": "OLL 45",
+    "moves": "F R U R' U' F'",
+    "triggers": [
+      "F R U R' U' F'"
+    ],
+    "setupMoves": "F U R U' R' F'",
+    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:2 L:13",
+    "tipEn": "U stickers by row  ··● / ●●● / ··●  ·  Sides from left to right  F:2 B:2 L:13"
+  },
+  {
+    "id": "OLL-46",
+    "category": "OLL",
+    "name": "OLL 46",
+    "english": "OLL 46",
+    "moves": "R' U' R' F R F' U R",
+    "triggers": [
+      "R' U'",
+      "R' F R F'",
+      "U R"
+    ],
+    "setupMoves": "R' U' F R' F' R U R",
+    "tip": "Nhãn màu U từ trên xuống  ●●· / ·●· / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  R:123 L:2",
+    "tipEn": "U stickers by row  ●●· / ·●· / ●●·  ·  Sides from left to right  R:123 L:2"
+  },
+  {
+    "id": "OLL-47",
+    "category": "OLL",
+    "name": "OLL 47",
+    "english": "OLL 47",
+    "moves": "F' L' U' L U L' U' L U F",
+    "triggers": [
+      "F' L' U'",
+      "L U L'",
+      "U' L U",
+      "F"
+    ],
+    "setupMoves": "F' U' L' U L U' L' U L F",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:13 B:3 L:2",
+    "tipEn": "U stickers by row  ·●· / ·●● / ···  ·  Sides from left to right  F:12 R:13 B:3 L:2"
+  },
+  {
+    "id": "OLL-48",
+    "category": "OLL",
+    "name": "OLL 48",
+    "english": "OLL 48",
+    "moves": "F R U R' U' R U R' U' F'",
+    "triggers": [
+      "F",
+      "R U R' U'",
+      "R U R' U'",
+      "F'"
+    ],
+    "setupMoves": "F U R U' R' U R U' R' F'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:1 L:13",
+    "tipEn": "U stickers by row  ·●· / ●●· / ···  ·  Sides from left to right  F:23 R:2 B:1 L:13"
+  },
+  {
+    "id": "OLL-49",
+    "category": "OLL",
+    "name": "OLL 49",
+    "english": "OLL 49",
+    "moves": "r U' r2 U r2 U r2 U' r",
+    "triggers": [
+      "r U' r2",
+      "U r2 U",
+      "r2 U' r"
+    ],
+    "setupMoves": "r' U r2 U' r2 U' r2 U r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 B:1 L:123",
+    "tipEn": "U stickers by row  ·●· / ·●● / ···  ·  Sides from left to right  F:23 B:1 L:123"
+  },
+  {
+    "id": "OLL-50",
+    "category": "OLL",
+    "name": "OLL 50",
+    "english": "OLL 50",
+    "moves": "r' U r2 U' r2 U' r2 U r'",
+    "triggers": [
+      "r' U r2",
+      "U' r2 U'",
+      "r2 U r'"
+    ],
+    "setupMoves": "r U' r2 U r2 U r2 U' r",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 B:12 L:123",
+    "tipEn": "U stickers by row  ··· / ·●● / ·●·  ·  Sides from left to right  F:3 B:12 L:123"
+  },
+  {
+    "id": "OLL-51",
+    "category": "OLL",
+    "name": "OLL 51",
+    "english": "OLL 51",
+    "moves": "f R U R' U' R U R' U' f'",
+    "triggers": [
+      "f",
+      "R U R' U'",
+      "R U R' U'",
+      "f'"
+    ],
+    "setupMoves": "f U R U' R' U R U' R' f'",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 B:12 L:13",
+    "tipEn": "U stickers by row  ··· / ●●● / ···  ·  Sides from left to right  F:23 B:12 L:13"
+  },
+  {
+    "id": "OLL-52",
+    "category": "OLL",
+    "name": "OLL 52",
+    "english": "OLL 52",
+    "moves": "R U R' U R U' B U' B' R'",
+    "triggers": [
+      "R U R'",
+      "U R U'",
+      "B U' B'",
+      "R'"
+    ],
+    "setupMoves": "R B U B' U R' U' R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:123 B:3 L:2",
+    "tipEn": "U stickers by row  ·●· / ·●· / ·●·  ·  Sides from left to right  F:1 R:123 B:3 L:2"
+  },
+  {
+    "id": "OLL-53",
+    "category": "OLL",
+    "name": "OLL 53",
+    "english": "OLL 53",
+    "moves": "r' U' R U' R' U R U' R' U2 r",
+    "triggers": [
+      "r' U'",
+      "R U' R'",
+      "U",
+      "R U' R'",
+      "U2 r"
+    ],
+    "setupMoves": "r' U2 R U R' U' R U R' U r",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ·●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  R:13 B:2 L:123",
+    "tipEn": "U stickers by row  ··· / ·●● / ·●·  ·  Sides from left to right  R:13 B:2 L:123"
+  },
+  {
+    "id": "OLL-54",
+    "category": "OLL",
+    "name": "OLL 54",
+    "english": "OLL 54",
+    "moves": "r U R' U R U' R' U R U2 r'",
+    "triggers": [
+      "r U R'",
+      "U",
+      "R U' R'",
+      "U R U2",
+      "r'"
+    ],
+    "setupMoves": "r U2 R' U' R U R' U' R U' r'",
+    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:13 L:123",
+    "tipEn": "U stickers by row  ·●· / ·●● / ···  ·  Sides from left to right  F:2 R:13 L:123"
+  },
+  {
+    "id": "OLL-55",
+    "category": "OLL",
+    "name": "OLL 55",
+    "english": "OLL 55",
+    "moves": "R' F R U R U' R2 F' R2 U' R' U R U R'",
+    "triggers": [
+      "R' F R",
+      "U R U'",
+      "R2 F' R2",
+      "U' R' U",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' U' R U R2 F R2 U R' U' R' F' R",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:123 B:123",
+    "tipEn": "U stickers by row  ··· / ●●● / ···  ·  Sides from left to right  F:123 B:123"
+  },
+  {
+    "id": "OLL-56",
+    "category": "OLL",
+    "name": "OLL 56",
+    "english": "OLL 56",
+    "moves": "r' U' r U' R' U R U' R' U R r' U r",
+    "triggers": [
+      "r' U' r",
+      "U' R' U",
+      "R U' R'",
+      "U R r'",
+      "U r"
+    ],
+    "setupMoves": "r' U' r R' U' R U R' U' R U r' U r",
+    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:13 B:2 L:13",
+    "tipEn": "U stickers by row  ··· / ●●● / ···  ·  Sides from left to right  F:2 R:13 B:2 L:13"
+  },
+  {
+    "id": "OLL-57",
+    "category": "OLL",
+    "name": "OLL 57",
+    "english": "OLL 57",
+    "moves": "R U R' U' M' U R U' r'",
+    "triggers": [
+      "R U R' U'",
+      "M' U R",
+      "U' r'"
+    ],
+    "setupMoves": "r U R' U' M U R U' R'",
+    "tip": "Nhãn màu U từ trên xuống  ●·● / ●●● / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:2",
+    "tipEn": "U stickers by row  ●·● / ●●● / ●·●  ·  Sides from left to right  F:2 B:2"
+  },
+  {
+    "id": "PLL-1",
+    "category": "PLL",
+    "name": "PLL Aa",
+    "english": "PLL Aa",
+    "moves": "x R' U R' D2 R U' R' D2 R2 x'",
+    "triggers": [
+      "x R' U",
+      "R' D2",
+      "R U' R'",
+      "D2 R2 x'"
+    ],
+    "setupMoves": "x R2 D2 R U R' D2 R U' R x'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFB · R LRF · B RBR · L BLL",
+    "tipEn": "Match top rows to center colors  F FFB · R LRF · B RBR · L BLL"
+  },
+  {
+    "id": "PLL-2",
+    "category": "PLL",
+    "name": "PLL Ab",
+    "english": "PLL Ab",
+    "moves": "x R2 D2 R U R' D2 R U' R x'",
+    "triggers": [
+      "x R2 D2",
+      "R U R'",
+      "D2 R U'",
+      "R x'"
+    ],
+    "setupMoves": "x R' U R' D2 R U' R' D2 R2 x'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFR · R BRB · B LBF · L RLL",
+    "tipEn": "Match top rows to center colors  F FFR · R BRB · B LBF · L RLL"
+  },
+  {
+    "id": "PLL-3",
+    "category": "PLL",
+    "name": "PLL E",
+    "english": "PLL E",
+    "moves": "x' R U' R' D R U R' D' R U R' D R U' R' D' x",
+    "triggers": [
+      "x'",
+      "R U' R'",
+      "D",
+      "R U R'",
+      "D'",
+      "R U R'",
+      "D",
+      "R U' R'",
+      "D' x"
+    ],
+    "setupMoves": "x' D R U R' D' R U' R' D R U' R' D' R U R' x",
+    "tip": "So hàng trên với màu tâm các mặt  F LFR · R BRF · B RBL · L FLB",
+    "tipEn": "Match top rows to center colors  F LFR · R BRF · B RBL · L FLB"
+  },
+  {
+    "id": "PLL-4",
+    "category": "PLL",
+    "name": "PLL F",
+    "english": "PLL F",
+    "moves": "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
+    "triggers": [
+      "R' U' F'",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' U",
+      "R"
+    ],
+    "setupMoves": "R' U' R U' R' U R U R2 F' R U R U' R' F U R",
+    "tip": "So hàng trên với màu tâm các mặt  F FBR · R BRF · B RFB · L LLL",
+    "tipEn": "Match top rows to center colors  F FBR · R BRF · B RFB · L LLL"
+  },
+  {
+    "id": "PLL-5",
+    "category": "PLL",
+    "name": "PLL Ga",
+    "english": "PLL Ga",
+    "moves": "R2 U R' U R' U' R U' R2 D U' R' U R D'",
+    "triggers": [
+      "R2 U R'",
+      "U",
+      "R' U' R",
+      "U' R2 D",
+      "U' R' U",
+      "R D'"
+    ],
+    "setupMoves": "D R' U' R U D' R2 U R' U R U' R U' R2",
+    "tip": "So hàng trên với màu tâm các mặt  F FRR · R BLF · B RFB · L LBL",
+    "tipEn": "Match top rows to center colors  F FRR · R BLF · B RFB · L LBL"
+  },
+  {
+    "id": "PLL-6",
+    "category": "PLL",
+    "name": "PLL Gb",
+    "english": "PLL Gb",
+    "moves": "R' U' R U D' R2 U R' U R U' R U' R2 D",
+    "triggers": [
+      "R' U' R",
+      "U D' R2",
+      "U R' U",
+      "R U' R",
+      "U' R2 D"
+    ],
+    "setupMoves": "D' R2 U R' U R' U' R U' R2 D U' R' U R",
+    "tip": "So hàng trên với màu tâm các mặt  F FBR · R BFF · B RLB · L LRL",
+    "tipEn": "Match top rows to center colors  F FBR · R BFF · B RLB · L LRL"
+  },
+  {
+    "id": "PLL-7",
+    "category": "PLL",
+    "name": "PLL Gc",
+    "english": "PLL Gc",
+    "moves": "R2 U' R U' R U R' U R2 D' U R U' R' D",
+    "triggers": [
+      "R2 U' R",
+      "U'",
+      "R U R'",
+      "U R2 D'",
+      "U",
+      "R U' R'",
+      "D"
+    ],
+    "setupMoves": "D' R U R' U' D R2 U' R U' R' U R' U R2",
+    "tip": "So hàng trên với màu tâm các mặt  F FBR · R BLF · B RRB · L LFL",
+    "tipEn": "Match top rows to center colors  F FBR · R BLF · B RRB · L LFL"
+  },
+  {
+    "id": "PLL-8",
+    "category": "PLL",
+    "name": "PLL Gd",
+    "english": "PLL Gd",
+    "moves": "R U R' U' D R2 U' R U' R' U R' U R2 D'",
+    "triggers": [
+      "R U R' U'",
+      "D R2 U'",
+      "R U' R'",
+      "U R' U",
+      "R2 D'"
+    ],
+    "setupMoves": "D R2 U' R U' R U R' U R2 D' U R U' R'",
+    "tip": "So hàng trên với màu tâm các mặt  F FLR · R BBF · B RFB · L LRL",
+    "tipEn": "Match top rows to center colors  F FLR · R BBF · B RFB · L LRL"
+  },
+  {
+    "id": "PLL-9",
+    "category": "PLL",
+    "name": "PLL H",
+    "english": "PLL H",
+    "moves": "M2 U M2 U2 M2 U M2",
+    "triggers": [
+      "M2 U M2",
+      "U2 M2 U",
+      "M2"
+    ],
+    "setupMoves": "M2 U' M2 U2 M2 U' M2",
+    "tip": "So hàng trên với màu tâm các mặt  F FBF · R RLR · B BFB · L LRL",
+    "tipEn": "Match top rows to center colors  F FBF · R RLR · B BFB · L LRL"
+  },
+  {
+    "id": "PLL-10",
+    "category": "PLL",
+    "name": "PLL Ja",
+    "english": "PLL Ja",
+    "moves": "x R2 F R F' R U2 r' U r U2 x'",
+    "triggers": [
+      "x R2 F",
+      "R F' R",
+      "U2 r' U",
+      "r U2 x'"
+    ],
+    "setupMoves": "x U2 r' U' r U2 R' F R' F' R2 x'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFR · R BBF · B RRB · L LLL",
+    "tipEn": "Match top rows to center colors  F FFR · R BBF · B RRB · L LLL"
+  },
+  {
+    "id": "PLL-11",
+    "category": "PLL",
+    "name": "PLL Jb",
+    "english": "PLL Jb",
+    "moves": "R U R' F' R U R' U' R' F R2 U' R' U'",
+    "triggers": [
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R2",
+      "U' R' U'"
+    ],
+    "setupMoves": "U R U R2 F' R U R U' R' F R U' R'",
+    "tip": "So hàng trên với màu tâm các mặt  F FRR · R BFF · B RBB · L LLL",
+    "tipEn": "Match top rows to center colors  F FRR · R BFF · B RBB · L LLL"
+  },
+  {
+    "id": "PLL-12",
+    "category": "PLL",
+    "name": "PLL Na",
+    "english": "PLL Na",
+    "moves": "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R2",
+      "U' R' U2",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U2 R U R2 F' R U R U' R' F R U' R' U' R U' R'",
+    "tip": "So hàng trên với màu tâm các mặt  F BFF · R RLL · B FBB · L LRR",
+    "tipEn": "Match top rows to center colors  F BFF · R RLL · B FBB · L LRR"
+  },
+  {
+    "id": "PLL-13",
+    "category": "PLL",
+    "name": "PLL Nb",
+    "english": "PLL Nb",
+    "moves": "R' U R U' R' F' U' F R U R' F R' F' R U' R",
+    "triggers": [
+      "R' U",
+      "R U' R'",
+      "F' U' F",
+      "R U R'",
+      "F R' F'",
+      "R U' R"
+    ],
+    "setupMoves": "R' U R' F R F' R U' R' F' U F R U R' U' R",
+    "tip": "So hàng trên với màu tâm các mặt  F FFB · R LLR · B BBF · L RRL",
+    "tipEn": "Match top rows to center colors  F FFB · R LLR · B BBF · L RRL"
+  },
+  {
+    "id": "PLL-14",
+    "category": "PLL",
+    "name": "PLL Ra",
+    "english": "PLL Ra",
+    "moves": "R U' R' U' R U R D R' U' R D' R' U2 R'",
+    "triggers": [
+      "R U' R'",
+      "U' R U",
+      "R D",
+      "R' U' R",
+      "D' R' U2",
+      "R'"
+    ],
+    "setupMoves": "R U2 R D R' U R D' R' U' R' U R U R'",
+    "tip": "So hàng trên với màu tâm các mặt  F LLF · R RFL · B FBR · L BRB",
+    "tipEn": "Match top rows to center colors  F LLF · R RFL · B FBR · L BRB"
+  },
+  {
+    "id": "PLL-15",
+    "category": "PLL",
+    "name": "PLL Rb",
+    "english": "PLL Rb",
+    "moves": "R2 F R U R U' R' F' R U2 R' U2 R",
+    "triggers": [
+      "R2 F R",
+      "U",
+      "R U' R'",
+      "F'",
+      "R U2 R'",
+      "U2 R"
+    ],
+    "setupMoves": "R' U2 R U2 R' F R U R' U' R' F' R2",
+    "tip": "So hàng trên với màu tâm các mặt  F RFB · R LBR · B BLL · L FRF",
+    "tipEn": "Match top rows to center colors  F RFB · R LBR · B BLL · L FRF"
+  },
+  {
+    "id": "PLL-16",
+    "category": "PLL",
+    "name": "PLL T",
+    "english": "PLL T",
+    "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFR · R BLF · B RBB · L LRL",
+    "tipEn": "Match top rows to center colors  F FFR · R BLF · B RBB · L LRL"
+  },
+  {
+    "id": "PLL-17",
+    "category": "PLL",
+    "name": "PLL Ua",
+    "english": "PLL Ua",
+    "moves": "R U' R U R U R U' R' U' R2",
+    "triggers": [
+      "R U' R",
+      "U R U",
+      "R U' R'",
+      "U' R2"
+    ],
+    "setupMoves": "R2 U R U R' U' R' U' R' U R'",
+    "tip": "So hàng trên với màu tâm các mặt  F FRF · R RLR · B BBB · L LFL",
+    "tipEn": "Match top rows to center colors  F FRF · R RLR · B BBB · L LFL"
+  },
+  {
+    "id": "PLL-18",
+    "category": "PLL",
+    "name": "PLL Ub",
+    "english": "PLL Ub",
+    "moves": "R2 U R U R' U' R' U' R' U R'",
+    "triggers": [
+      "R2 U",
+      "R U R' U'",
+      "R' U' R'",
+      "U R'"
+    ],
+    "setupMoves": "R U' R U R U R U' R' U' R2",
+    "tip": "So hàng trên với màu tâm các mặt  F FLF · R RFR · B BBB · L LRL",
+    "tipEn": "Match top rows to center colors  F FLF · R RFR · B BBB · L LRL"
+  },
+  {
+    "id": "PLL-19",
+    "category": "PLL",
+    "name": "PLL V",
+    "english": "PLL V",
+    "moves": "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
+    "triggers": [
+      "R' U",
+      "R' U' R",
+      "D' R' D",
+      "R' U D'",
+      "R2 U' R2",
+      "D R2"
+    ],
+    "setupMoves": "R2 D' R2 U R2 D U' R D' R D R' U R U' R",
+    "tip": "So hàng trên với màu tâm các mặt  F FFB · R LBR · B BRF · L RLL",
+    "tipEn": "Match top rows to center colors  F FFB · R LBR · B BRF · L RLL"
+  },
+  {
+    "id": "PLL-20",
+    "category": "PLL",
+    "name": "PLL Y",
+    "english": "PLL Y",
+    "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+    "triggers": [
+      "F",
+      "R U' R'",
+      "U'",
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+    "tip": "So hàng trên với màu tâm các mặt  F FFB · R LRR · B BLF · L RBL",
+    "tipEn": "Match top rows to center colors  F FFB · R LRR · B BLF · L RBL"
+  },
+  {
+    "id": "PLL-21",
+    "category": "PLL",
+    "name": "PLL Z",
+    "english": "PLL Z",
+    "moves": "M' U M2 U M2 U M' U2 M2",
+    "triggers": [
+      "M' U M2",
+      "U M2 U",
+      "M' U2 M2"
+    ],
+    "setupMoves": "M2 U2 M U' M2 U' M2 U' M",
+    "tip": "So hàng trên với màu tâm các mặt  F LBL · R FRF · B RFR · L BLB",
+    "tipEn": "Match top rows to center colors  F LBL · R FRF · B RFR · L BLB"
+  }
+]

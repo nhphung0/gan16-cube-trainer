@@ -1,0 +1,97 @@
+package vn.cubeflow
+
+import java.io.File
+import kotlinx.serialization.json.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class ProtocolTest {
+    private val fixture=File("docs/ble-reference/captures").listFiles()!!.first { "GAN16ui" in it.name }
+    private val doc=json.parseToJsonElement(fixture.readText()).jsonObject
+    private val cipher=GanCipher(doc.getValue("device").jsonObject.str("mac"))
+    private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
+    private fun packets()=doc.getValue("traffic").jsonArray.map { it.jsonObject }.filter { it.str("op")=="notify" }.map {
+        val bytes=it.str("data").chunked(2).map { b -> b.toInt(16).toByte() }.toByteArray()
+        val raw=cipher.decode(bytes)
+        assertArrayEquals(bytes,cipher.encode(raw))
+        raw
+    }
+    @Test fun replayGan16() {
+        val protocol=GanProtocol(4)
+        // Recorder starts collecting public events only after its connection probe.
+        val pre=doc.getValue("traffic").jsonArray.map { it.jsonObject }
+            .takeWhile { it["data"]?.jsonPrimitive?.content!="connected" }.count { it.str("op")=="notify" }
+        val decoded=packets().map { protocol.parse(it,0) }
+        assertEquals(solvedFaces,decoded.take(pre).flatten().filterIsInstance<Packet.State>().single().faces)
+        val result=decoded.drop(pre).flatten()
+        val events=doc.getValue("events").jsonArray.map { it.jsonObject.getValue("event").jsonObject }
+        fun eventsOf(type: String)=events.filter { it.str("type")==type }
+        val turns=result.filterIsInstance<Packet.Twist>().map { it.event }
+        assertEquals(eventsOf("MOVE").map { it.str("move") },turns.map { it.move.toString() })
+        assertEquals(eventsOf("MOVE").map { it.str("cubeTimestamp").toLong() },turns.map { it.time })
+        assertEquals(eventsOf("MOVE").map { it.str("serial").toInt() },turns.map { it.moveCnt })
+        assertEquals(eventsOf("BATTERY").map { it.str("batteryLevel").toInt() },result.filterIsInstance<Packet.Power>().map { it.level })
+        assertEquals(eventsOf("FACELETS").map { it.str("facelets") },result.filterIsInstance<Packet.State>().map { it.faces })
+        val gyro=result.filterIsInstance<Packet.Tilt>()
+        assertEquals(eventsOf("GYRO").size,gyro.size)
+        eventsOf("GYRO").forEachIndexed { i,evt ->
+            val q=json.decodeFromJsonElement<Quaternion>(evt.getValue("quaternion"))
+            assertEquals(q,gyro[i].q)
+        }
+    }
+    @Test fun replayGen2() {
+        val captures=requireNotNull(fixture.parentFile).listFiles()!!.filter { "gan-gen2" in it.name }
+        assertEquals(3,captures.size)
+        for(f in captures) {
+            val data=json.parseToJsonElement(f.readText()).jsonObject
+            val key=GanCipher(data.getValue("device").jsonObject.str("mac"))
+            val p=GanProtocol(2)
+            val actual=data.getValue("traffic").jsonArray.map { it.jsonObject }
+                .filter { it.str("op")=="notify" }
+                .flatMap {
+                    val decoded=key.decode(it.str("data").chunked(2).map { hex -> hex.toInt(16).toByte() }.toByteArray())
+                    p.parse(decoded,it.str("t").toLong())
+                }
+            val expected=data.getValue("events").jsonArray.map { it.jsonObject.getValue("event").jsonObject }
+            assertEquals(f.name,expected.filter { it.str("type")=="MOVE" }.map { it.str("move") },
+                actual.filterIsInstance<Packet.Twist>().map { it.event.move.toString() })
+            assertEquals(expected.first { it.str("type")=="FACELETS" }.str("facelets"),
+                actual.filterIsInstance<Packet.State>().first().faces)
+            assertEquals(expected.last { it.str("type")=="BATTERY" }.str("batteryLevel").toInt(),
+                actual.filterIsInstance<Packet.Power>().last().level)
+        }
+    }
+    @Test fun gen3ResetAndCounterWrap() {
+        val state=ByteArray(20)
+        fun setBits(at: Int,n: Int,value: Int) {
+            for(i in 0 until n) {
+                val index=(at+i)/8
+                val bit=(value shr (n-1-i)) and 1
+                state[index]=(state[index].toInt() or (bit shl (7-(at+i)%8))).toByte()
+            }
+        }
+        setBits(0,8,0x55)
+        setBits(8,8,2)
+        setBits(16,8,14)
+        setBits(24,8,255)
+        repeat(7) { setBits(40+it*3,3,it) }
+        repeat(11) { setBits(77+it*4,4,it) }
+        val p=GanProtocol(3)
+        assertEquals(Packet.State(solvedFaces,255),p.parse(state,0).single())
+        val turn=byteArrayOf(0x55,1,7,42,0,0,0,0,1,0x60).copyOf(20)
+        assertEquals(Packet.Twist(CubeMoveEvent(Move('R',3),42,256)),p.parse(turn,0).single())
+        assertEquals(16,command(3,Request.RESET).size)
+        assertEquals(20,command(4,Request.RESET).size)
+    }
+    @Test fun gapNeedsSnapshot() {
+        val protocol=GanProtocol(4)
+        val all=packets()
+        val initial=all.first { it[0]==0xed.toByte() }
+        val moves=all.filter { it[0]==1.toByte() }
+        protocol.parse(initial,0)
+        assertTrue(protocol.parse(moves[1],1).contains(Packet.Gap))
+        protocol.parse(initial,2)
+        assertTrue(protocol.parse(moves[0],3).first() is Packet.Twist)
+        assertTrue(protocol.parse(moves[0],4).isEmpty())
+    }
+}

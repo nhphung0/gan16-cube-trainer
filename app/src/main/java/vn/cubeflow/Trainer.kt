@@ -1,0 +1,95 @@
+package vn.cubeflow
+
+import kotlinx.serialization.Serializable
+import kotlin.math.roundToInt
+
+@Serializable
+data class Algorithm(val id: String, val category: String, val name: String, val english: String,
+    val moves: String,val triggers: List<String>,val setupMoves: String,val tip: String,val tipEn: String)
+
+// Smart cubes report only the six outer faces. Whole-cube components come from the gyro.
+fun Move.components(): List<Move> {
+    val base=when(face) {
+        'r' -> "L x"
+        'l' -> "R x'"
+        'u' -> "D y"
+        'd' -> "U y'"
+        'f' -> "B z"
+        'b' -> "F z'"
+        'M' -> "R L' x'"
+        'E' -> "U D' y'"
+        'S' -> "F' B z"
+        else -> return listOf(this)
+    }
+    return moves(base).map { it.copy(q=(q*it.q)%4) }
+}
+class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolean=false) {
+    var index=0
+        private set
+    private var part=0
+    private var partial: Move?=null
+    var mistakes=0
+        private set
+    var correct=0
+        private set
+    val undoStack=ArrayDeque<Move>()
+    val done get() = index==target.size
+    val wrong get() = undoStack.isNotEmpty()
+    val half get() = partial!=null
+    private val step get() = if(hardware) target[index].components() else listOf(target[index])
+    val next get() = undoStack.firstOrNull() ?: partial ?: if(done) null else step[part]
+    // Track the center colors in the new notation frame after a gyro rotation.
+    private var reference=CubeState()
+    fun inheritReference(previous: AlgorithmTrainerEngine) { reference=previous.reference }
+    fun toPhysical(m: Move): Move = if(m.face in FACES)
+        m.copy(face=reference.faces[FACES.indexOf(m.face)*9+4]) else m
+    fun fromPhysical(m: Move): Move = if(m.face in FACES)
+        m.copy(face=FACES.first { toPhysical(Move(it)).face==m.face }) else m
+
+    fun input(move: Move): Boolean {
+        val want=next ?: return false
+        if(wrong || (move!=want && !(want.q==2 && move.face==want.face))) {
+            val top=undoStack.firstOrNull()
+            val recovering=top!=null && move.face==top.face && (move==top || top.q==2)
+            val count=if(top?.face==move.face) undoStack.removeFirst().q else 0
+            val remaining=(count+4-move.q)%4
+            if(remaining!=0) undoStack.addFirst(Move(move.face,remaining))
+            if(!recovering) mistakes++
+            return recovering
+        }
+        correct++
+        if(hardware && move.face in "xyz") reference=reference.turn(move)
+        if(want.q==2 && move.q!=2) {
+            partial=move
+        } else {
+            partial=null
+            if(part+1<step.size) part++ else { part=0; index++ }
+        }
+        return true
+    }
+}
+fun Mastery.review(quality: Int,now: Long,ms: Long,errors: Int): Mastery {
+    require(quality in 0..5)
+    val n=if(quality<3) 0 else reps+1
+    val interval=when(n) { 0,1 -> 1; 2 -> 6; else -> (days*ease).roundToInt() }
+    val miss=5-quality
+    val nextEase=maxOf(1.3,ease+.1-miss*(.08+miss*.02))
+    return copy(reps=n,days=interval,ease=nextEase,due=now+interval*86400000L,elapsed=ms,mistakes=errors)
+}
+fun weakCases(cases: List<Algorithm>,stats: List<Mastery>,now: Long): List<Algorithm> {
+    val db=stats.associateBy { it.id }
+    return cases.sortedWith(compareBy<Algorithm> {
+        val m=db[it.id]
+        when { m==null -> 2; m.due<=now -> 0; m.mistakes>0 || m.elapsed>moves(it.moves).size*1200L -> 1; else -> 3 }
+    }.thenByDescending { db[it.id]?.mistakes ?: 0 }
+        .thenByDescending { (db[it.id]?.elapsed ?: 0L)/moves(it.moves).size })
+}
+data class Guidance(val steps: List<Move>,val index: Int,val hint: Move?,val wrong: Boolean,val half: Boolean,
+    val visible: Boolean=true, val setup: Boolean=false)
+fun AlgorithmTrainerEngine.guide(visible: Boolean=true,setup: Boolean=false) =
+    Guidance(target,index,if(visible || wrong) next else null,wrong,half,visible || wrong,setup)
+
+data class DrillResult(val recognition: Long,val execution: Long,val correct: Int,val errors: Int) {
+    val accuracy get() = 100*correct/maxOf(1,correct+errors)
+    val tps get() = if(execution<=0) 0.0 else correct*1000.0/execution
+}
