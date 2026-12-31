@@ -31,6 +31,18 @@ class GanCipher(mac: String) {
     }
 }
 
+// GAN puts its address in reverse order at the end of the first 9 advertisement bytes.
+internal fun ganAddress(company: Int,data: ByteArray): String? {
+    if(company and 255 != 1 || data.size<6) return null
+    val bytes=data.take(9).takeLast(6)
+    if(bytes.all { it==0.toByte() } || bytes.all { it==(-1).toByte() }) return null
+    return bytes.asReversed().joinToString(":") { "%02X".format(it.toInt() and 255) }
+}
+
+// Same coordinate frame as afedotov/gan-cube-sample. A zero packet has no orientation.
+internal fun Quaternion.ganToScene(): Quaternion? =
+    if(x*x+y*y+z*z+w*w < .00001f) null else Quaternion(x,z,-y,w).unit()
+
 enum class Request { STATE, BATTERY, RESET }
 fun command(gen: Int, cmd: Request): ByteArray {
     val hex=when(gen) {

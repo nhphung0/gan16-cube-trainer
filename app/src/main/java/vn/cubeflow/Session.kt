@@ -27,6 +27,7 @@ class Session(app: Application): AndroidViewModel(app) {
     val virtual get() = source===data.mock
     private var streams: Job?=null
     val ble=GanBleCubeConnection(data)
+    var bluetoothOpen by mutableStateOf(false)
     private var uCount=0
     private var lastU=0L
     private var requested=false
@@ -63,8 +64,11 @@ class Session(app: Application): AndroidViewModel(app) {
         requested=true
         ble.disconnect()
         data.edit { it.copy(mac="",offset=Quaternion()) }
+        race.stop()
         attach(data.mock)
         reset()
+        if(tab==0) practice(algorithm)
+        if(tab==1) race.start()
     }
     override fun onCleared() { ble.disconnect(); tone?.release() }
     private fun attach(connection: SmartCubeConnection) {
@@ -102,7 +106,8 @@ class Session(app: Application): AndroidViewModel(app) {
         if(ble.connectionState.value!=ConnectionState.CONNECTED) return
         val next=engine?.next ?: return
         if(next.face !in "xyz") return
-        val goal=Quaternion.angle(next.axis,-90f*next.q)*anchor
+        val basis=data.settings.value.offset
+        val goal=basis.inverse()*Quaternion.angle(next.axis,-90f*next.q)*basis*anchor
         if(q.similarity(goal)>.976f) {
             anchor=goal
             train(next,frame.state,null)
@@ -131,6 +136,7 @@ class Session(app: Application): AndroidViewModel(app) {
         else show(next,e.move)
     }
     fun calibrate() {
+        if(!virtual && !ble.gyroActive.value) return
         anchor=live
         val ref=live.inverse()
         data.edit { it.copy(offset=ref) }
@@ -167,7 +173,7 @@ class Session(app: Application): AndroidViewModel(app) {
     fun practice(a: Algorithm,queued: Boolean=false) {
         releaseGuide()
         if(!virtual && ble.connectionState.value!=ConnectionState.CONNECTED) {
-            switch(3)
+            bluetoothOpen=true
             return
         }
         if(!queued) weak.clear()

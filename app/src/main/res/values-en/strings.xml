@@ -84,4 +84,20 @@
     <string name="allow_install">Allow CubeFlow to install unknown apps, then return.</string>
     <string name="check_updates">Check for updates</string>
     <string name="install">Update now</string>
+    <string name="connect_gan">Connect GAN</string>
+    <string name="read_faces">Read all 6 faces</string>
+    <string name="face_status">6 faces ✓</string>
+    <string name="face_wait">Reading faces…</string>
+    <string name="gyro_on">Gyro ✓</string>
+    <string name="gyro_wait">Waiting for gyro</string>
+    <string name="power_label">Battery</string>
+    <string name="ble_off">Turn on Bluetooth and scan again.</string>
+    <string name="ble_missing">This phone has no Bluetooth LE support.</string>
+    <string name="location_off">Turn on Location to scan on Android 8–11.</string>
+    <string name="device_settings">Open system settings</string>
+    <string name="pair_steps">Turn on Bluetooth and disconnect from CubeStation. Turn a face to wake the cube, tap Scan and select your GAN.</string>
+    <string name="ble_failed">Offline · Retry</string>
+    <string name="ble_busy">Finish the solve before changing devices.</string>
+    <string name="gyro_help">Hold the cube in its home orientation and tap Center. Tilt it to check the gyroscope.</string>
+    <string name="scan_again">Scan again</string>
 </resources>

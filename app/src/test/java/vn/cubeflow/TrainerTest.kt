@@ -6,7 +6,7 @@ import java.io.File
 
 class TrainerTest {
     @Test fun fullCatalog() {
-        val list=json.decodeFromString<List<Algorithm>>(File("app/src/main/assets/algorithms.json").readText())
+        val list=json.decodeFromString<List<Algorithm>>(File(System.getProperty("cubeflow.root"), "app/src/main/assets/algorithms.json").readText())
         assertEquals(142,list.map { it.id }.distinct().size)
         list.forEach { a ->
             val seq=moves(a.moves)

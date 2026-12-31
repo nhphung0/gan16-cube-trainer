@@ -6,7 +6,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ProtocolTest {
-    private val fixture=File("docs/ble-reference/captures").listFiles()!!.first { "GAN16ui" in it.name }
+    private val fixture=File(System.getProperty("cubeflow.root"), "docs/ble-reference/captures").listFiles()!!.first { "GAN16ui" in it.name }
     private val doc=json.parseToJsonElement(fixture.readText()).jsonObject
     private val cipher=GanCipher(doc.getValue("device").jsonObject.str("mac"))
     private fun JsonObject.str(key: String) = getValue(key).jsonPrimitive.content
@@ -38,6 +38,41 @@ class ProtocolTest {
             val q=json.decodeFromJsonElement<Quaternion>(evt.getValue("quaternion"))
             assertEquals(q,gyro[i].q)
         }
+    }
+    @Test fun gan16FullFaceAndGyroSync() {
+        val protocol=GanProtocol(4)
+        var cube=CubeState()
+        var snapshots=0
+        var reference: Quaternion?=null
+        var poses=0
+        for(packet in packets().flatMap { protocol.parse(it,0) }) when(packet) {
+            is Packet.Twist -> cube=cube.turn(packet.event.move)
+            is Packet.State -> {
+                assertEquals(54,packet.faces.length)
+                assertEquals(cube.faces,packet.faces)
+                snapshots++
+            }
+            is Packet.Tilt -> {
+                val pose=requireNotNull(packet.q.ganToScene())
+                if(reference==null) reference=pose.inverse()
+                val calibrated=reference*pose
+                if(poses++==0) assertEquals(1f,calibrated.similarity(Quaternion()),.00001f)
+                assertEquals(1f,calibrated.similarity(calibrated),.00001f)
+            }
+            Packet.Gap -> fail("Unexpected gap")
+            else -> Unit
+        }
+        assertTrue(snapshots>=28 && poses>=271)
+        assertNull(Quaternion(0f,0f,0f,0f).ganToScene())
+        assertEquals(1f,Quaternion.angle(Z,90f).ganToScene()!!.similarity(Quaternion.angle(Y,90f)),.00001f)
+        assertEquals(1f,Quaternion.angle(Y,90f).ganToScene()!!.similarity(Quaternion.angle(Z,-90f)),.00001f)
+    }
+    @Test fun advertisedAddress() {
+        val bytes=byteArrayOf(1,2,3,6,5,4,3,2,1,7)
+        assertEquals("01:02:03:04:05:06",ganAddress(0x1201,bytes))
+        assertNull(ganAddress(2,bytes))
+        assertNull(ganAddress(1,ByteArray(6)))
+        assertNull(ganAddress(1,ByteArray(3)))
     }
     @Test fun replayGen2() {
         val captures=requireNotNull(fixture.parentFile).listFiles()!!.filter { "gan-gen2" in it.name }

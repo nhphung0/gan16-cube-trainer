@@ -1,7 +1,10 @@
 name: Release APK
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+concurrency:
+  group: cubeflow-release
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -10,6 +13,9 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -19,11 +25,16 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Validate tag and test
+      - name: Choose next version and test
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          latest=$(git tag --list | awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/' | sort -V | tail -n 1)
+          latest=${latest:-v1.0.0}
+          IFS=. read -r major minor patch <<< "${latest#v}"
+          tag="v$major.$minor.$((patch+1))"
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+          echo "Building CubeFlow $tag ($GITHUB_RUN_NUMBER)"
           chmod +x gradlew
           ./gradlew assembleDebug testDebugUnitTest
       - name: Sign APK
@@ -43,11 +54,11 @@ jobs:
           test -s "$KEYSTORE_PATH"
           export CF_OWNER="$GITHUB_REPOSITORY_OWNER"
           export CF_REPO="${GITHUB_REPOSITORY#*/}"
-          export CF_VERSION="${GITHUB_REF_NAME#v}"
+          export CF_VERSION="${RELEASE_TAG#v}"
           export CF_CODE="$GITHUB_RUN_NUMBER"
           ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk "CubeFlow-$GITHUB_REF_NAME.apk"
-          apk="CubeFlow-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "CubeFlow-$RELEASE_TAG.apk"
+          apk="CubeFlow-$RELEASE_TAG.apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
           metadata=$(head -n 1 < <("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk"))
           [[ "$metadata" == "package: name='vn.cubeflow' versionCode='$CF_CODE' versionName='$CF_VERSION'"* ]]
@@ -57,10 +68,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          apk="CubeFlow-$GITHUB_REF_NAME.apk"
-          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --verify-tag --generate-notes \
-            --title "CubeFlow $GITHUB_REF_NAME" \
+          # Do not publish a stale run or publish the same commit twice.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]] || git tag --points-at HEAD | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Skipping superseded or already tagged commit"
+            exit 0
+          fi
+          apk="CubeFlow-$RELEASE_TAG.apk"
+          gh release create "$RELEASE_TAG" "$apk" "$apk.sha256" --target "$GITHUB_SHA" --generate-notes \
+            --title "CubeFlow $RELEASE_TAG" \
             --notes "Cài $apk trên Android 8 trở lên. Mở Cài đặt → Kiểm tra cập nhật để tìm bản mới."
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" \
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
             | jq -e --arg apk "$apk" --argjson size "$(stat -c%s "$apk")" \
               '.draft == false and .prerelease == false and any(.assets[]; .name == $apk and .state == "uploaded" and .size == $size)'

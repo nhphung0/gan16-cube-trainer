@@ -84,4 +84,20 @@
     <string name="allow_install">Hãy bật quyền cài đặt ứng dụng không xác định cho CubeFlow rồi quay lại.</string>
     <string name="check_updates">Kiểm tra cập nhật</string>
     <string name="install">Cập nhật ngay</string>
+    <string name="connect_gan">Kết nối GAN</string>
+    <string name="read_faces">Đọc lại 6 mặt</string>
+    <string name="face_status">6 mặt ✓</string>
+    <string name="face_wait">Đang đọc 6 mặt…</string>
+    <string name="gyro_on">Gyro ✓</string>
+    <string name="gyro_wait">Chờ gyro</string>
+    <string name="power_label">Pin</string>
+    <string name="ble_off">Hãy bật Bluetooth rồi quét lại.</string>
+    <string name="ble_missing">Điện thoại không hỗ trợ Bluetooth LE.</string>
+    <string name="location_off">Bật Vị trí để quét Bluetooth trên Android 8–11.</string>
+    <string name="device_settings">Mở cài đặt hệ thống</string>
+    <string name="pair_steps">Bật Bluetooth và ngắt kết nối trong CubeStation. Xoay một mặt để đánh thức Rubik, nhấn Quét thiết bị rồi chọn tên GAN của bạn.</string>
+    <string name="ble_failed">Mất kết nối · Thử lại</string>
+    <string name="ble_busy">Hãy kết thúc lượt giải trước khi đổi thiết bị.</string>
+    <string name="gyro_help">Giữ Rubik theo hướng chuẩn rồi nhấn Định tâm. Nghiêng khối để kiểm tra con quay.</string>
+    <string name="scan_again">Quét lại</string>
 </resources>

@@ -14,6 +14,16 @@ import kotlinx.coroutines.flow.*
 val permissions=if(Build.VERSION.SDK_INT>=31) arrayOf(BLUETOOTH_SCAN,BLUETOOTH_CONNECT) else arrayOf(ACCESS_FINE_LOCATION)
 fun Context.permitted()=permissions.all { checkSelfPermission(it)==PackageManager.PERMISSION_GRANTED }
 
+fun Context.scanProblem(): Int? {
+    if(!permitted()) return R.string.permissions
+    val adapter=getSystemService(BluetoothManager::class.java)?.adapter ?: return R.string.ble_missing
+    if(!packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)) return R.string.ble_missing
+    if(!adapter.isEnabled) return R.string.ble_off
+    if(Build.VERSION.SDK_INT<31 && android.provider.Settings.Secure.getInt(contentResolver,
+        android.provider.Settings.Secure.LOCATION_MODE,0)==0) return R.string.location_off
+    return null
+}
+
 private class Service(val gen: Int, service: String, command: String, notify: String) {
     val id=UUID.fromString(service)
     val write=UUID.fromString(command)
@@ -42,12 +52,12 @@ class GanBleScanner(val context: Context) {
             override fun onScanResult(callbackType: Int,result: ScanResult) {
                 if(callback!==this || !context.permitted()) return
                 val record=result.scanRecord ?: return
-                val name=record.deviceName ?: result.device.name.orEmpty()
+                val name=record.deviceName ?: runCatching { result.device.name }.getOrNull().orEmpty()
                 if(listOf("GAN","MG","AiCube").none { name.startsWith(it,true) } &&
                     record.serviceUuids.orEmpty().none { u -> services.any { it.id==u.uuid } }) return
                 val data=record.manufacturerSpecificData
-                val mac=(0 until data.size()).firstOrNull { data.keyAt(it) and 255 == 1 && data.valueAt(it).size>=6 }?.let {
-                    data.valueAt(it).take(9).takeLast(6).reversed().joinToString(":") { v -> "%02X".format(v.toInt() and 255) }
+                val mac=data?.let {
+                    (0 until it.size()).firstNotNullOfOrNull { i -> ganAddress(it.keyAt(i),it.valueAt(i)) }
                 }
                 found(Nearby(name.ifBlank { "GAN" },result.device.address,mac,result.device))
             }
@@ -55,7 +65,8 @@ class GanBleScanner(val context: Context) {
         callback=cb
         runCatching {
             active=context.getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner
-            checkNotNull(active).startScan(cb)
+            val settings=ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+            checkNotNull(active).startScan(null,settings,cb)
         }.onFailure { failed() }
     }
 }
@@ -66,7 +77,14 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     private val handler=Handler(Looper.getMainLooper())
     private val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     override val moves=MutableSharedFlow<CubeMoveEvent>(extraBufferCapacity=128)
-    override val gyro=MutableStateFlow(Quaternion())
+    override val gyro=MutableSharedFlow<Quaternion>(extraBufferCapacity=1,
+        onBufferOverflow=kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+    val generation=MutableStateFlow<Int?>(null)
+    val synced=MutableStateFlow(false)
+    val gyroActive=MutableStateFlow(false)
+    private var lastTilt=0L
+    private var firstTilt=true
+    private var refresh: Job?=null
     override val facelets=MutableSharedFlow<String>(extraBufferCapacity=16)
     override val battery=MutableStateFlow<Int?>(null)
     override val connectionState=MutableStateFlow(ConnectionState.DISCONNECTED)
@@ -83,9 +101,15 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     private var chosen: Nearby?=null
     private var target=""
     private var fallback=false
+    private var address=""
     private fun clear() {
         timer?.cancel()
+        refresh?.cancel()
         scanner.stop()
+        generation.value=null
+        synced.value=false
+        gyroActive.value=false
+        firstTilt=true
         val old=gatt
         gatt=null
         runCatching { old?.disconnect(); old?.close() }
@@ -101,6 +125,12 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
         connectionState.value=ConnectionState.DISCONNECTED
     }
     private fun fail() {
+        val item=chosen
+        if(connectionState.value==ConnectionState.CONNECTING && !fallback && item!=null &&
+            address!=item.address && context.permitted()) {
+            connect(item,true)
+            return
+        }
         clear()
         connectionState.value=ConnectionState.ERROR
         if(target.isNotEmpty() && context.permitted()) timer=scope.launch { delay(8000); scan(target) }
@@ -108,13 +138,19 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     fun scan(remembered: String="") {
         clear()
         target=remembered
-        if(!context.permitted()) return fail()
+        chosen=null
+        if(runCatching { context.scanProblem() }.getOrElse { R.string.permissions }!=null) return fail()
         connectionState.value=ConnectionState.SCANNING
         nearby.value=emptyList()
         timer=scope.launch { delay(16000); fail() }
         scanner.start({ item ->
             if(item.address==target || item.advertised==target) connect(item)
-            else if(target.isBlank()) nearby.value=(nearby.value+item).distinctBy { it.address }
+            else if(target.isBlank()) {
+                val previous=nearby.value.firstOrNull { it.address==item.address }
+                if(previous==null) nearby.value+=item
+                else if(previous.advertised==null && item.advertised!=null)
+                    nearby.value=nearby.value.map { if(it===previous) item else it }
+            }
         },::fail)
     }
     fun connect(item: Nearby,alternative: Boolean=false) {
@@ -124,24 +160,41 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
         name.value=item.name
         nearby.value=emptyList()
         connectionState.value=ConnectionState.CONNECTING
-        codec=GanCipher(if(alternative) item.advertised!! else item.address)
+        address=if(alternative) item.address else item.advertised ?: item.address
+        codec=GanCipher(address)
         gatt=runCatching { item.device.connectGatt(context,false,callback,BluetoothDevice.TRANSPORT_LE) }.getOrNull()
         if(gatt==null) return fail()
         timer=scope.launch {
             delay(7500)
-            if(!fallback && item.advertised!=null && item.advertised!=item.address) connect(item,true)
-            else fail()
+            fail()
+        }
+    }
+    fun readFaces() {
+        if(connectionState.value!=ConnectionState.CONNECTED) return
+        requestSnapshot()
+        enqueue(Request.BATTERY)
+    }
+    private fun requestSnapshot() {
+        if(refresh?.isActive==true) return
+        synced.value=false
+        refresh=scope.launch {
+            repeat(3) {
+                enqueue(Request.STATE)
+                delay(1800)
+            }
+            fail()
         }
     }
     fun syncSolved() {
         if(connectionState.value==ConnectionState.CONNECTED) {
             enqueue(Request.RESET)
-            enqueue(Request.STATE)
+            refresh?.cancel()
+            requestSnapshot()
         }
     }
     private fun enqueue(req: Request) {
         if(req !in queue) queue.addLast(req)
-        drain()
+        try { drain() } catch(_: SecurityException) { fail() }
     }
     private fun drain() {
         val c=write ?: return
@@ -203,22 +256,37 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
                 if(connectionState.value!=ConnectionState.CONNECTED) {
                     timer?.cancel()
                     connectionState.value=ConnectionState.CONNECTED
-                    target=if(fallback) chosen!!.advertised!! else chosen!!.address
+                    generation.value=service.gen
+                    target=address
                     val paired=target
                     data.edit { it.copy(mac=paired) }
                     timer=scope.launch {
                         while(isActive) {
-                            delay(60000)
-                            try { enqueue(Request.BATTERY) } catch(_: SecurityException) { fail() }
+                            repeat(60) {
+                                delay(1000)
+                                if(now()-lastTilt>2500) gyroActive.value=false
+                            }
+                            enqueue(Request.BATTERY)
                         }
                     }
                 }
-                facelets.tryEmit(e.faces)
+                refresh?.cancel()
+                synced.value=facelets.tryEmit(e.faces)
+                if(!synced.value) requestSnapshot()
             }
-            is Packet.Twist -> moves.tryEmit(e.event)
-            is Packet.Tilt -> gyro.value=e.q.unit()
+            is Packet.Twist -> if(!moves.tryEmit(e.event)) requestSnapshot()
+            is Packet.Tilt -> if(connectionState.value==ConnectionState.CONNECTED) {
+                val pose=e.q.ganToScene() ?: continue
+                if(firstTilt) {
+                    firstTilt=false
+                    data.edit { it.copy(offset=pose.inverse()) }
+                }
+                lastTilt=now()
+                gyroActive.value=true
+                gyro.tryEmit(pose)
+            }
             is Packet.Power -> battery.value=e.level
-            Packet.Gap -> enqueue(Request.STATE)
+            Packet.Gap -> if(connectionState.value==ConnectionState.CONNECTED) requestSnapshot()
             Packet.Offline -> fail()
         }
     }

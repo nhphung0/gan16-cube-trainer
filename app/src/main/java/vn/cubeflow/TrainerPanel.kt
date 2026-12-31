@@ -12,7 +12,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import java.util.Locale
 
 fun seconds(ms: Long)="%.2f".format(Locale.US,ms/1000.0)
@@ -67,7 +66,7 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
         Action(str(R.string.library)+"  ·  "+s.library.size,Modifier.weight(1f)) { picker=true }
         Action(str(R.string.weak),Modifier.weight(1f)) { s.weakDrill() }
     }
-    if(picker) Dialog(onDismissRequest={ picker=false }) {
+    if(picker) AppDialog(onDismissRequest={ picker=false }) {
         var category by remember { mutableStateOf(a.category) }
         CardBox {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {

@@ -1,50 +1,148 @@
 package vn.cubeflow
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings as SystemSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-@Composable fun BluetoothPanel(s: Session) {
+@Composable fun ConnectionBadge(s: Session,modifier: Modifier) {
+    val ble=s.ble
+    val state by ble.connectionState.collectAsStateWithLifecycle()
+    val name by ble.name.collectAsStateWithLifecycle()
+    val power by ble.battery.collectAsStateWithLifecycle()
+    val synced by ble.synced.collectAsStateWithLifecycle()
+    val gyro by ble.gyroActive.collectAsStateWithLifecycle()
+    val connected=state==ConnectionState.CONNECTED
+    val title=when(state) {
+        ConnectionState.DISCONNECTED -> str(R.string.connect_gan)
+        ConnectionState.SCANNING -> str(R.string.scanning)
+        ConnectionState.CONNECTING -> str(R.string.connecting)
+        ConnectionState.CONNECTED -> name
+        ConnectionState.ERROR -> str(R.string.ble_failed)
+    }
+    val accent=when(state) {
+        ConnectionState.DISCONNECTED -> ink.blue
+        ConnectionState.CONNECTED -> ink.good
+        else -> ink.warn
+    }
+    Column(modifier.clip(tileShape).background(ink.card).border(1.dp,ink.border,tileShape)
+        .clickable { s.bluetoothOpen=true }.heightIn(min=42.dp).padding(horizontal=10.dp,vertical=6.dp),
+        verticalArrangement=Arrangement.Center) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+            Box(Modifier.size(8.dp).background(accent,CircleShape))
+            Label(title,13,if(connected) ink.text else accent,true,Modifier.weight(1f,fill=false),lines=1)
+            if(connected) Label(str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),12,
+                if((power ?: 100)<=15) ink.bad else ink.muted,lines=1)
+            Label("›",16,ink.blue,true)
+        }
+        if(connected) Label(str(if(synced) R.string.face_status else R.string.face_wait)+"  ·  "+
+            str(if(gyro) R.string.gyro_on else R.string.gyro_wait),12,ink.muted,lines=1)
+    }
+}
+
+@Composable private fun FaceStrip(faces: String,p: Settings) {
+    val colors=remember(p.palette) { p.palette.map { Color(android.graphics.Color.parseColor("#$it")) } }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        FACES.forEachIndexed { index,face ->
+            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xff242427))) {
+                    val cell=size.width/3
+                    repeat(9) { i ->
+                        drawRect(colors[FACES.indexOf(faces[index*9+i])],
+                            Offset(cell*(i%3)+1,cell*(i/3)+1),Size(cell-2,cell-2))
+                    }
+                }
+                Label(face.toString(),12,ink.muted,true)
+            }
+        }
+    }
+}
+
+@Composable fun BluetoothPanel(s: Session,p: Settings) {
+    val context=LocalContext.current
     val ble=s.ble
     val devices by ble.nearby.collectAsStateWithLifecycle()
     val state by ble.connectionState.collectAsStateWithLifecycle()
-    var denied by remember { mutableStateOf(false) }
-    var confirm by remember { mutableStateOf(false) }
-    val ask=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        denied=!s.data.app.permitted()
-        if(!denied) s.scan()
+    val generation by ble.generation.collectAsStateWithLifecycle()
+    val synced by ble.synced.collectAsStateWithLifecycle()
+    val name by ble.name.collectAsStateWithLifecycle()
+    val power by ble.battery.collectAsStateWithLifecycle()
+    val connected=state==ConnectionState.CONNECTED
+    val locked=s.race.mode in listOf(StageMode.INSPECTION,StageMode.RUNNING) || s.replayFrame!=null
+    var problem by remember(state) { mutableStateOf<Int?>(null) }
+    var confirm by remember(state) { mutableStateOf(false) }
+    fun scan() {
+        problem=runCatching { context.scanProblem() }.getOrElse { R.string.permissions }
+        if(problem==null && !locked) s.scan()
     }
-    CardBox {
-        Label("Bluetooth",20,bold=true)
-        val info=when(state) {
-            ConnectionState.DISCONNECTED -> R.string.pair_info
-            ConnectionState.SCANNING -> R.string.scanning
-            ConnectionState.CONNECTING -> R.string.connecting
-            ConnectionState.CONNECTED -> R.string.paired
-            ConnectionState.ERROR -> R.string.scan_error
-        }
-        Label(str(if(denied) R.string.permissions else info),14,ink.muted)
-        devices.forEach { item ->
-            Action(item.name+"  ·  "+item.address) { ble.connect(item) }
-        }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            if(state!=ConnectionState.CONNECTED) Action(str(R.string.scan),Modifier.weight(1f),true) {
-                if(s.data.app.permitted()) { denied=false; s.scan() } else ask.launch(permissions)
+    val ask=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { scan() }
+    fun close() { s.bluetoothOpen=false }
+    AppDialog(onDismissRequest=::close) {
+        CardBox(Modifier.verticalScroll(rememberScrollState())) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Label(if(connected) name else str(R.string.connect_gan),19,bold=true,modifier=Modifier.weight(1f))
+                Action(str(R.string.close)) { close() }
             }
-            if(!s.virtual) Action(str(R.string.virtual),Modifier.weight(1f)) { s.simulate() }
-        }
-        if(state==ConnectionState.CONNECTED || s.virtual) {
-            if(!confirm) Action(str(R.string.sync)) { if(s.virtual) s.reset() else confirm=true }
-            else {
-                Label(str(R.string.sync_info),14,ink.warn)
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Action(str(R.string.cancel)) { confirm=false }
-                    Action(str(R.string.sync)) { s.reset(); confirm=false }
+            if(connected) {
+                Label("Gen $generation  ·  "+str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),14,ink.muted)
+                if(synced) FaceStrip(s.frame.state.faces,p) else Label(str(R.string.face_wait),14,ink.warn)
+                Label(str(R.string.gyro_help),14,ink.muted)
+            }
+            if(locked) {
+                Label(str(R.string.ble_busy),14,ink.warn)
+                return@CardBox
+            }
+            if(!connected) {
+                Label(str(R.string.pair_steps),14,ink.muted)
+                val status=problem ?: when(state) {
+                    ConnectionState.SCANNING -> R.string.scanning
+                    ConnectionState.CONNECTING -> R.string.connecting
+                    ConnectionState.ERROR -> R.string.scan_error
+                    else -> null
+                }
+                if(status!=null) Label(str(status),14,if(problem!=null || state==ConnectionState.ERROR) ink.warn else ink.blue)
+                if(problem!=null && problem!=R.string.ble_missing) Action(str(R.string.device_settings)) {
+                    val intent=when(problem) {
+                        R.string.ble_off -> Intent(SystemSettings.ACTION_BLUETOOTH_SETTINGS)
+                        R.string.location_off -> Intent(SystemSettings.ACTION_LOCATION_SOURCE_SETTINGS)
+                        else -> Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+context.packageName))
+                    }
+                    runCatching { context.startActivity(intent) }
+                }
+                devices.forEach { item ->
+                    Action(item.name+"  ·  "+item.address,Modifier.fillMaxWidth(),true) { ble.connect(item) }
+                }
+                if(state!=ConnectionState.CONNECTING && state!=ConnectionState.SCANNING)
+                    Action(str(R.string.scan),Modifier.fillMaxWidth(),true) {
+                        if(context.permitted()) scan() else ask.launch(permissions)
+                    }
+            } else {
+                Action(str(R.string.read_faces),Modifier.fillMaxWidth(),true) { ble.readFaces() }
+                Action(str(R.string.center),Modifier.fillMaxWidth()) { s.calibrate(); close() }
+            }
+            if(!s.virtual) Action(str(R.string.virtual),Modifier.fillMaxWidth()) { s.simulate(); close() }
+            if(connected || s.virtual) {
+                if(!confirm) Action(str(R.string.sync),tint=ink.warn) {
+                    if(s.virtual) { s.reset(); close() } else confirm=true
+                } else {
+                    Label(str(R.string.sync_info),14,ink.warn)
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Action(str(R.string.cancel)) { confirm=false }
+                        Action(str(R.string.sync),tint=ink.bad) { s.reset(); confirm=false }
+                    }
                 }
             }
         }

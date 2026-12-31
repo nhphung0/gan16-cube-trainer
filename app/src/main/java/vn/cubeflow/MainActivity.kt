@@ -31,11 +31,25 @@ class MainActivity: ComponentActivity() {
             val localized=remember(config,p.language) {
                 Configuration(config).apply { setLocale(Locale.forLanguageTag(p.language)) }
             }
-            val ctx=remember(localized) { createConfigurationContext(localized) }
-            CompositionLocalProvider(LocalConfiguration provides localized, LocalContext provides ctx) {
+            // Keep the Activity in the context chain for permissions, dialogs and window tokens.
+            val ctx=remember(localized) {
+                android.view.ContextThemeWrapper(this@MainActivity,R.style.AppTheme).apply {
+                    applyOverrideConfiguration(localized)
+                }
+            }
+            CompositionLocalProvider(LocalConfiguration provides localized, LocalContext provides ctx,
+                androidx.activity.compose.LocalActivityResultRegistryOwner provides this@MainActivity) {
                 FlatTheme { Dashboard(session,p) }
             }
         }
+    }
+}
+// Compose dialogs create their own Android root. Carry the selected app language into it.
+@Composable fun AppDialog(onDismissRequest: ()->Unit,content: @Composable ()->Unit) {
+    val config=LocalConfiguration.current
+    val context=LocalContext.current
+    Dialog(onDismissRequest=onDismissRequest) {
+        CompositionLocalProvider(LocalConfiguration provides config,LocalContext provides context) { content() }
     }
 }
 @Composable private fun Dashboard(s: Session,p: Settings) {
@@ -45,7 +59,7 @@ class MainActivity: ComponentActivity() {
         if(i!=s.tab && s.race.mode in listOf(StageMode.INSPECTION,StageMode.RUNNING)) destination=i
         else s.switch(i)
     }
-    val stage: @Composable ()->Unit = { Stage(s,p,{ navigate(3) }) { colors=true } }
+    val stage: @Composable ()->Unit = { Stage(s,p) { colors=true } }
     val workspace: @Composable ()->Unit = {
         Column(Modifier.fillMaxSize().padding(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Segments(listOf(str(R.string.learn),str(R.string.solve),str(R.string.history),str(R.string.settings)),s.tab) { navigate(it) }
@@ -73,7 +87,7 @@ class MainActivity: ComponentActivity() {
             Box(Modifier.weight(.62f)) { workspace() }
         }
     }
-    if(destination>=0) Dialog(onDismissRequest={ destination=-1 }) {
+    if(destination>=0) AppDialog(onDismissRequest={ destination=-1 }) {
         CardBox {
             Label(str(R.string.abandon),20,bold=true)
             Label(str(R.string.leave_info),14,ink.muted)
@@ -84,13 +98,12 @@ class MainActivity: ComponentActivity() {
         }
     }
     UpdateSheet(s)
+    if(s.bluetoothOpen) BluetoothPanel(s,p)
     if(colors) ColorPicker(s,p) { colors=false }
 }
-@Composable private fun Stage(s: Session,p: Settings,settings: () -> Unit,colors: () -> Unit) {
+@Composable private fun Stage(s: Session,p: Settings,colors: () -> Unit) {
     val dark=isSystemInDarkTheme()
-    val device by s.ble.name.collectAsStateWithLifecycle()
-    val battery by s.source.battery.collectAsStateWithLifecycle()
-    val state by s.source.connectionState.collectAsStateWithLifecycle()
+    val state by s.ble.connectionState.collectAsStateWithLifecycle()
     val context=LocalContext.current
     val gl=remember(context) { CubeGLSurfaceView(context) }
     DisposableEffect(gl) {
@@ -101,16 +114,10 @@ class MainActivity: ComponentActivity() {
     LifecycleResumeEffect(gl) { gl.onResume(); onPauseOrDispose { gl.onPause() } }
     Box(Modifier.fillMaxSize().background(ink.stage)) {
         key(gl) {
-            AndroidView(factory={ gl }, modifier=Modifier.fillMaxSize().padding(top=37.dp,bottom=47.dp),
+            AndroidView(factory={ gl }, modifier=Modifier.fillMaxSize().padding(top=if(state==ConnectionState.CONNECTED) 60.dp else 48.dp,bottom=47.dp),
                 update={ it.present(s.replayFrame ?: s.frame,p,dark) })
         }
-        Row(Modifier.align(Alignment.TopStart).padding(10.dp).clip(pill).background(ink.card).border(1.dp,ink.border,pill)
-            .clickable(onClick=settings).padding(horizontal=11.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,
-            horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-            Box(Modifier.size(8.dp).background(if(state==ConnectionState.CONNECTED) ink.good else ink.warn,CircleShape))
-            Label(if(s.virtual) str(R.string.virtual) else device,12,bold=true,lines=1)
-            battery?.let { Label("$it%",12,ink.muted) }
-        }
+        ConnectionBadge(s,Modifier.align(Alignment.TopStart).padding(start=8.dp,top=6.dp,end=if(s.virtual) 56.dp else 8.dp))
         val g=if(s.tab==0) s.guide else s.race.guide
         if(g?.hint!=null && s.virtual) {
             Label((if(g.wrong) "↶ " else "")+g.hint.toString()+(if(g.half) " ½" else ""),16,Color.White,true,
@@ -151,7 +158,6 @@ class MainActivity: ComponentActivity() {
     }
 }
 @Composable private fun Preferences(s: Session,p: Settings,colors: ()->Unit) {
-    BluetoothPanel(s)
     CardBox {
         Label(str(R.string.settings),20,bold=true)
         Segments(listOf("Tiếng Việt","English"),if(p.language=="vi") 0 else 1) { i ->
@@ -171,7 +177,7 @@ class MainActivity: ComponentActivity() {
         val selected=face
         s.data.edit { it.copy(scheme=2,custom=it.palette.toMutableList().apply { set(selected,h) }) }
     }
-    Dialog(onDismissRequest=close) {
+    AppDialog(onDismissRequest=close) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
             Label(str(R.string.colors),20,bold=true)
             Segments(listOf(str(R.string.standard),str(R.string.minions),str(R.string.custom)),p.scheme) { i ->

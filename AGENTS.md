@@ -28,3 +28,6 @@ Build a flagship-grade native Android Rubik's Cube training app ("CubeFlow") des
 5. **Verification Gate:**
    - Before concluding ANY task or phase, run `./gradlew assembleDebug testDebugUnitTest` and fix all compilation or unit-test failures.
 
+
+## Release workflow
+After each completed code change, run the verification gate above, review the diff, commit the project changes and push to main on nhphung0/gan16-cube-trainer. The Release APK workflow increments the patch version, signs and publishes automatically. Do not create a manual tag. Monitor the run, fix failures and verify the published APK, checksum and update path before reporting the release. Keep local credentials and signing files out of Git.

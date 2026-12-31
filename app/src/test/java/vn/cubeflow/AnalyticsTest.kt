@@ -15,7 +15,7 @@ class AnalyticsTest {
             assertTrue(s.zipWithNext().all { (a,b) -> a.face!=b.face })
             assertTrue(s.windowed(3).none { w -> w.all { FACES.indexOf(it.face)%3==FACES.indexOf(w.first().face)%3 } })
         }
-        val cases=json.decodeFromString<List<Algorithm>>(File("app/src/main/assets/algorithms.json").readText())
+        val cases=json.decodeFromString<List<Algorithm>>(File(System.getProperty("cubeflow.root"), "app/src/main/assets/algorithms.json").readText())
         for(a in cases.filter { it.category in listOf("F2L","OLL","PLL") }) {
             val t=Target.valueOf(a.category)
             val seq=generate(t,listOf(a),rng)
