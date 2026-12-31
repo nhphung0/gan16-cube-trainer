@@ -196,16 +196,23 @@ def tile_name(i):
     p=tiles[i][0]
     return ''.join(f for f,n in zip(FACES,normals) if dot(p,n)==1)+' → '+FACES[i//9]
 for i,seq in enumerate(pairs,1):
-    c,e=map(tile_name,pair(run(inv(seq))))
-    put('F2L',f'F2L · {i:02}',seq,f'Khe trước phải. Nhãn D của góc ở {c}, nhãn F của cạnh ở {e}.',
-        f'Front-right slot. D sticker of corner at {c}, F sticker of edge at {e}.')
+    state=run(inv(seq))
+    ci,ei=pair(state)
+    c,e=map(tile_name,(ci,ei))
+    if tiles[ci][0][1]<1: group=('Góc trong khe','Corner in slot')
+    elif tiles[ei][0][1]<1: group=('Cạnh trong khe','Edge in slot')
+    elif ci<9: group=('Màu đáy hướng lên','Bottom facing up')
+    elif i<=4: group=('Chèn trực tiếp','Direct insert')
+    else: group=('Ghép ở tầng trên','Pair on top')
+    put('F2L',f'F2L · {i:02} · {group[0]}',seq,
+        'Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.',
+        'Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right.',
+        f'F2L · {i:02} · {group[1]}')
 def add_oll(cat,i):
     seq=oll_algs[i-1]
     s=norm(run(inv(seq)))
-    top=' / '.join(''.join('●' if x=='U' else '·' for x in s[j:j+3]) for j in [0,3,6])
-    side=' '.join(f+':'+''.join(str(k+1) for k in range(3) if s[FACES.index(f)*9+k]=='U') for f in 'FRBL' if 'U' in s[FACES.index(f)*9:][:3])
-    put(cat,f'OLL {i:02}',seq,'Nhãn màu U từ trên xuống  '+top+'  ·  Nhìn từng mặt bên từ trái qua phải  '+side,
-        'U stickers by row  '+top+'  ·  Sides from left to right  '+side)
+    put(cat,f'OLL {i:02}',seq,'So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.',
+        'Match the U stickers on top and the four side strips of the diagram.')
 def add_pll(cat,key):
     seq=pll_algs[key]
     s=norm(run(inv(seq)))
@@ -215,6 +222,80 @@ for i in [45,44,2,21,22,23,24,25,26,27]: add_oll('2-OLL',i)
 for key in ['T','Y','Ua','Ub','H','Z']: add_pll('2-PLL',key)
 for i in range(1,58): add_oll('OLL',i)
 for key in pll_algs: add_pll('PLL',key)
+# Four corner stickers on U plus both side stickers at every corner.
+# Quotient by setup AUF and final AUF. Edge stickers are deliberately ignored.
+corners=[0,2,6,8]+[i for i in ring if i%3!=1]
+def cmll(s):
+    return min(''.join(t[i] for i in corners).translate(str.maketrans('FRBL',faces))
+               for t in orientations(s) for faces in ['FRBL','RBLF','BLFR','LFRB'])
+def blocks(s):
+    return all(s[i]==BASE[i] for i,(p,_) in enumerate(tiles) if p[1]<1 and p[0])
+def family(s):
+    return min(tuple(i for i in corners if t[i]=='U') for t in orientations(s))
+groups={family(BASE):'O'}
+for i,key in zip(range(21,28), ['H','Pi','U','T','L','Anti-Sune','Sune']):
+    groups[family(run(inv(oll_algs[i-1])))]=key
+assert len(groups)==8
+def cmll_put(cat,label,seq):
+    s=run(inv(seq))
+    assert blocks(s) and s[4::9]==FACES
+    put(cat,label,seq,'So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.',
+        'Read the U corners and the ends of the side rows. Preserve both blocks.')
+for i in range(21,28):
+    seq=oll_algs[i-1]
+    cmll_put('2-CMLL','CMLL · '+groups[family(run(inv(seq)))],seq)
+for k in ['T','Y']:
+    cmll_put('2-CMLL','CMLL · PLL '+k,pll_algs[k])
+# Generate one recognition algorithm per class from block-preserving triggers.
+# Prefer the shortest representative among the candidates (not claimed optimal).
+def reduce_seq(seq):
+    result=[]
+    for m in seq.split():
+        q=TURNS.index(m[1:])+1
+        if result and result[-1][0]==m[0]:
+            q=(q+TURNS.index(result.pop()[1:])+1)%4
+        if q: result.append(m[0]+TURNS[q-1])
+    return ' '.join(result)
+TURNS=['','2',"'"]
+best={}
+for o in ['']+oll_algs:
+    for u in ['','U',"U'",'U2']:
+        for p in ['',pll_algs['T'],pll_algs['Y']]:
+            seq=reduce_seq(' '.join([o,u,p]))
+            s=run(inv(seq))
+            if not blocks(s) or s[4::9]!=FACES: continue
+            k=cmll(s)
+            if k==cmll(BASE): continue
+            if k not in best or len(seq.split())<len(best[k].split()): best[k]=seq
+assert len(best)==42, len(best)
+for g in groups.values():
+    seqs=[seq for seq in best.values() if groups[family(run(inv(seq)))]==g]
+    for j,seq in enumerate(seqs,1):
+        cmll_put('CMLL',f'CMLL · {g} {j:02}',seq)
+for i,seq in enumerate(["M' U M U'","M U' M' U","M2 U2 M2 U2","M2 U M2 U2 M2 U M2",
+                        "M' U2 M U2","M U2 M' U2","M2 U' M2 U","M U M' U'"],1):
+    state=run(inv(seq))
+    assert blocks(state) and state[4::9]==FACES
+    put('LSE',f'LSE · {i:02}',seq,'Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.',
+        'Track the six edges. M turns the middle slice in the same direction as L.')
+for cat in ['CMLL','2-CMLL','LSE']:
+    sample=[a for a in cases if a['category']==cat]
+    keys=set()
+    for a in sample:
+        s=run(a['setupMoves'])
+        key=cmll(s) if cat!='LSE' else min(orientations(s))
+        assert key not in keys, a['name']
+        keys.add(key)
+    print(cat,len(keys))
+for label,seq in [('FB · DL','L2'),('FB · FL',"L' U' L"),('SB · DR','R2'),('SB · FR',"R U R'")]:
+    put('BLOCK',label,seq,'Khớp viên đáy và cặp cạnh góc của khối 1×2×3.','Match the anchor and edge-corner pair of the block.')
+alternates={'PLL Ua':"M2 U M U2 M' U M2", 'PLL Ub':"M2 U' M U2 M' U' M2",
+            'PLL H':"R2 U2 R U2 R2 U2 R2 U2 R U2 R2"}
+for case in cases:
+    if case['name'] in alternates:
+        alt=alternates[case['name']]
+        assert run(alt,run(case['setupMoves']))==BASE
+        case['alts']=[alt]
 target=Path('app/src/main/assets/algorithms.json')
 target.parent.mkdir(parents=True,exist_ok=True)
 target.write_text(json.dumps(cases,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

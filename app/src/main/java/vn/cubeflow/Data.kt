@@ -14,6 +14,7 @@ import kotlinx.serialization.json.Json
 data class Mastery(@PrimaryKey val id: String, val reps: Int = 0, val days: Int = 0,
     val ease: Double = 2.5, val due: Long = 0, val elapsed: Long = 0, val mistakes: Int = 0)
 
+@Serializable
 @Entity
 data class Solve(@PrimaryKey(autoGenerate = true) val id: Long = 0, val date: Long, val scramble: String,
     val duration: Long, val penalty: Int, val turns: String, val gyro: String, val target: String)
@@ -23,6 +24,10 @@ interface History {
     @Query("SELECT * FROM Solve ORDER BY id DESC") fun solves(): Flow<List<Solve>>
     @Query("SELECT * FROM Mastery") fun mastery(): Flow<List<Mastery>>
     @Insert suspend fun save(solve: Solve)
+    @Query("SELECT * FROM Solve") suspend fun allSolves(): List<Solve>
+    @Update suspend fun editSolve(row: Solve)
+    @Delete suspend fun removeSolve(row: Solve)
+    @Insert suspend fun importSolves(rows: List<Solve>)
     @Upsert suspend fun update(mastery: Mastery)
 }
 @Database(entities = [Solve::class, Mastery::class], version = 1)
@@ -37,9 +42,14 @@ data class Settings(
     val gloss: Boolean = true, val badge: Boolean = true, val vibration: Boolean = true,
     val sound: Boolean = true, val inspection: Boolean = true, val mac: String = "",
     val offset: Quaternion = Quaternion(), val lastCheck: Long = 0,
-    val methods: List<String> = listOf("BASIC")
+    val methods: List<String> = listOf("BASIC"),
+    val rearStyle: Int=0, val moveBadge: Boolean=true, val masking: Boolean=false,
+    val turnMs: Int=200, val hintColor: Int=0x34C759, val undoColor: Int=0xFF3B30,
+    val rearColor: Int=0x5AC8FA, val rearUndo: Int=0xFF8A80,
+    val theme: Int=0, val portrait: Boolean=false, val contrast: Boolean=false,
+    val study: Study=Study(), val randomState: Boolean=true
 ) {
-    val palette get() = when(scheme) { 0 -> wca; 1 -> gan; else -> custom }
+    val palette get() = if(contrast) listOf("FFFFFF","D40026","00A54F","FFED00","FF7900","0049E6") else when(scheme) { 0 -> wca; 1 -> gan; else -> custom }
 }
 private val Context.prefs by preferencesDataStore("cube")
 val json = Json { ignoreUnknownKeys = true }

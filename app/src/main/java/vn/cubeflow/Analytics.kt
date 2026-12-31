@@ -4,7 +4,12 @@ import kotlinx.serialization.*
 import kotlin.random.Random
 import kotlin.math.roundToLong
 
-enum class Target { FULL, CROSS, F2L, LL, OLL, PLL }
+enum class Target { FULL, BASIC, ROUX, CROSS, F2L, LL, OLL, PLL, FB, SB, CMLL, LSE }
+val Target.method get()=when(this) {
+    Target.BASIC -> Method.BASIC
+    Target.ROUX,Target.FB,Target.SB,Target.CMLL,Target.LSE -> Method.ROUX
+    else -> Method.FULL
+}
 fun scramble(count: Int=20,rng: Random=Random.Default): List<Move> = buildList {
     repeat(count) {
         // Avoid consecutive turns of a face, even with a commuting opposite face in between.
@@ -18,7 +23,10 @@ fun scramble(count: Int=20,rng: Random=Random.Default): List<Move> = buildList {
 fun generate(target: Target,cases: List<Algorithm>,rng: Random=Random.Default): List<Move> {
     fun setup(cat: String)=moves(cases.filter { it.category==cat }.random(rng).setupMoves)
     val raw=when(target) {
-        Target.FULL,Target.CROSS -> return scramble(rng=rng)
+        Target.FULL,Target.BASIC,Target.ROUX,Target.CROSS,Target.FB -> return scramble(rng=rng)
+        Target.SB -> setup("CMLL")+moves("R U R' U R2")
+        Target.CMLL -> setup("CMLL")
+        Target.LSE -> setup("LSE")
         Target.F2L -> setup("F2L")
         Target.LL -> setup("PLL")+setup("OLL")
         Target.OLL -> setup("OLL")
@@ -58,6 +66,9 @@ fun CubeState.progress(): Int {
     return if(tiles.indices.any { tiles[it].normal==bottom*-1 && !correct(it) }) 5 else 6
 }
 fun Target.finished(state: CubeState) = when(this) {
+    Target.FB -> state.milestone(Method.ROUX)>=1
+    Target.SB -> state.milestone(Method.ROUX)>=2
+    Target.CMLL -> state.milestone(Method.ROUX)>=3
     Target.CROSS -> state.progress()>=1
     Target.F2L -> state.progress()>=5
     Target.OLL -> state.progress()>=6
@@ -76,18 +87,39 @@ data class Split(val name: String,val end: Int,val duration: Long,val moves: Int
     val tps get() = if(duration>0) moves*1000.0/duration else 0.0
 }
 val phaseNames=listOf("Cross","F2L · 1","F2L · 2","F2L · 3","F2L · 4","OLL","PLL")
-fun analyze(initial: CubeState,turns: List<TimedMove>,gyro: List<Sample>): List<Split> {
+val beginnerNames=listOf("Cross","Corners","Middle","EO","CO","CP","EP")
+val rouxNames=listOf("FB","SB","CMLL","LSE")
+internal fun CubeState.milestone(method: Method): Int {
+    if(method!=Method.BASIC && method!=Method.ROUX) return progress()
+    val c=if(method==Method.ROUX) this else centered()
+    val corners=listOf("UFR","UFL","UBL","UBR")
+    if(method==Method.ROUX) {
+        if(isSolved()) return 4
+        if(!firstBlock.all(c::fixed)) return 0
+        if(!secondBlock.all(c::fixed)) return 1
+        return if(upTurns.any { u -> corners.all(c.apply(u)::fixed) }) 3 else 2
+    }
+    if(!crossPieces.all(c::fixed)) return 0
+    if(!listOf("DFR","DFL","DBL","DBR").all(c::fixed)) return 1
+    if(!listOf("FR","FL","BR","BL").all(c::fixed)) return 2
+    if(!listOf("UF","UR","UL","UB").all { c.locate(it)/9==0 }) return 3
+    if(!corners.all { c.locate(it)/9==0 }) return 4
+    if(!corners.all(c::fixed)) return 5
+    return if(c.isSolved()) 7 else 6
+}
+fun analyze(initial: CubeState,turns: List<TimedMove>,gyro: List<Sample>,method: Method=Method.FULL): List<Split> {
+    val labels=when(method) { Method.ROUX -> rouxNames; Method.BASIC -> beginnerNames; else -> phaseNames }
     if(turns.isEmpty()) return emptyList()
     var state=initial
-    val marks=mutableListOf(state.progress())
-    for(turn in turns) { state=state.turn(turn.move); marks+=state.progress() }
+    val marks=mutableListOf(state.milestone(method))
+    for(turn in turns) { state=state.turn(turn.move); marks+=state.milestone(method) }
     // Judge a pair at cross-restored positions only. R/U triggers temporarily
     // break the cross. PLL can also disturb F2L after OLL is complete.
     val milestones=IntArray(marks.last()+1)
     for(phase in 1..marks.last()) {
         var end=milestones[phase-1]
         while(marks[end]<phase) end++
-        if(phase in 2..4) {
+        if(method!=Method.ROUX && method!=Method.BASIC && phase in 2..4) {
             var probe=end+1
             while(probe<marks.size && marks[probe]<=phase) {
                 if(marks[probe] in 1 until phase) end=probe+1
@@ -116,7 +148,7 @@ fun analyze(initial: CubeState,turns: List<TimedMove>,gyro: List<Sample>): List<
         }
         val explicit=segment.count { it.notation.first() in "xyz" }
         val r=maxOf(explicit,rotations.count { it>before && it<=time })
-        Split(phaseNames[phase-1],end,time-before,segment.size-explicit,pauses,r).also {
+        Split(labels[phase-1],end,time-before,segment.size-explicit,pauses,r).also {
             start=end
             before=time
         }
@@ -126,14 +158,15 @@ val Solve.total: Long? get() = if(penalty<0) null else duration+1000L*penalty
 fun trimmed(times: List<Long?>,n: Int): Long? {
     require(n>=3)
     if(times.size<n) return null
-    val kept=times.take(n).map { it ?: Long.MAX_VALUE }.sorted().drop(1).dropLast(1)
+    val cut=(n+19)/20
+    val kept=times.take(n).map { it ?: Long.MAX_VALUE }.sorted().drop(cut).dropLast(cut)
     return if(kept.last()==Long.MAX_VALUE) -1L else kept.average().roundToLong()
 }
 class Replay(val solve: Solve) {
     val turns=json.decodeFromString<List<TimedMove>>(solve.turns)
     val samples=json.decodeFromString<List<Sample>>(solve.gyro)
     val initial=CubeState().apply(moves(solve.scramble))
-    val phases=analyze(initial,turns,samples)
+    val phases=analyze(initial,turns,samples,Target.valueOf(solve.target).method)
     val states=turns.runningFold(initial) { s,t -> s.turn(t.move) }
     fun at(index: Int) = if(index==0) 0L else turns[index-1].stamp-turns[0].stamp
     fun pose(at: Long): Quaternion {

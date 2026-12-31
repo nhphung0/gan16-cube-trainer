@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.*
@@ -27,6 +28,10 @@ class MainActivity: ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val p by session.data.settings.collectAsStateWithLifecycle()
+            LaunchedEffect(p.portrait) {
+                requestedOrientation=if(p.portrait) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                    else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
             val config=LocalConfiguration.current
             val localized=remember(config,p.language) {
                 Configuration(config).apply { setLocale(Locale.forLanguageTag(p.language)) }
@@ -39,7 +44,7 @@ class MainActivity: ComponentActivity() {
             }
             CompositionLocalProvider(LocalConfiguration provides localized, LocalContext provides ctx,
                 androidx.activity.compose.LocalActivityResultRegistryOwner provides this@MainActivity) {
-                FlatTheme { Dashboard(session,p) }
+                FlatTheme(p.theme) { Dashboard(session,p) }
             }
         }
     }
@@ -64,15 +69,15 @@ class MainActivity: ComponentActivity() {
         Column(Modifier.fillMaxSize().padding(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Segments(listOf(str(R.string.learn),str(R.string.solve),str(R.string.history),str(R.string.settings)),s.tab) { navigate(it) }
             key(s.tab) {
-                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     when(s.tab) {
                         0 -> LearningPanel(s,p)
                         1 -> TimerPanel(s)
                         2 -> HistoryPanel(s)
                         3 -> Preferences(s,p) { colors=true }
                     }
-                    if(s.virtual && s.tab<2) Pad(s)
                 }
+                if(s.virtual && s.tab<2) Pad(s)
             }
         }
     }
@@ -102,14 +107,16 @@ class MainActivity: ComponentActivity() {
     if(colors) ColorPicker(s,p) { colors=false }
 }
 @Composable private fun Stage(s: Session,p: Settings,colors: () -> Unit) {
-    val dark=isSystemInDarkTheme()
+    val dark=themeDark(p.theme)
+    var behind by remember { mutableStateOf(false) }
     val state by s.ble.connectionState.collectAsStateWithLifecycle()
     val context=LocalContext.current
     val gl=remember(context) { CubeGLSurfaceView(context) }
     DisposableEffect(gl) {
+        gl.onRear={ behind=it }
         s.gl=gl
         gl.gyro(s.live)
-        onDispose { if(s.gl===gl) s.gl=null }
+        onDispose { gl.onRear={}; if(s.gl===gl) s.gl=null }
     }
     LifecycleResumeEffect(gl) { gl.onResume(); onPauseOrDispose { gl.onPause() } }
     Box(Modifier.fillMaxSize().background(ink.stage)) {
@@ -117,42 +124,74 @@ class MainActivity: ComponentActivity() {
             AndroidView(factory={ gl }, modifier=Modifier.fillMaxSize().padding(top=if(state==ConnectionState.CONNECTED) 60.dp else 48.dp,bottom=47.dp),
                 update={ it.present(s.replayFrame ?: s.frame,p,dark) })
         }
-        ConnectionBadge(s,Modifier.align(Alignment.TopStart).padding(start=8.dp,top=6.dp,end=if(s.virtual) 56.dp else 8.dp))
+        ConnectionBadge(s,Modifier.align(Alignment.TopStart).padding(start=8.dp,top=6.dp,end=if(s.frame.hint!=null) 76.dp else 8.dp))
         val g=if(s.tab==0) s.guide else s.race.guide
-        if(g?.hint!=null && s.virtual) {
-            Label((if(g.wrong) "↶ " else "")+g.hint.toString()+(if(g.half) " ½" else ""),16,Color.White,true,
-                Modifier.align(Alignment.TopEnd).padding(9.dp)
-                    .background(if(g.wrong) ink.bad else ink.blue,pill).padding(horizontal=10.dp,vertical=4.dp),mono=true)
+        val hint=s.frame.hint
+        if(hint!=null && s.replayFrame==null) {
+            Column(Modifier.align(Alignment.TopEnd).padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                Label((if(s.frame.wrong) "↶ " else "")+hint.badgeText()+(if(g?.half==true) " ½" else ""),16,
+                    Color.White,true,Modifier.background(if(s.frame.wrong) ink.bad else ink.blue,pill)
+                        .padding(horizontal=9.dp,vertical=5.dp),mono=true)
+                if(behind) Label(str(R.string.back_side),11,ink.muted,true)
+            }
         }
+        val peekDescription=str(R.string.peek_face)
+        val maskDescription=str(R.string.mask_lesson)
         Row(Modifier.align(Alignment.BottomCenter).padding(6.dp).background(ink.card,pill).border(1.dp,ink.border,pill)
             .horizontalScroll(rememberScrollState()).padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically) {
-            listOf(str(R.string.center),str(R.string.reset),str(R.string.colors)).forEachIndexed { i,name ->
+            listOf("Peek",str(R.string.reset),str(R.string.center),str(R.string.colors),if(p.masking) "◉" else "◎").forEachIndexed { i,name ->
                 if(i>0) Box(Modifier.width(1.dp).height(15.dp).background(ink.border))
-                Label(name,12,ink.blue,true, Modifier.clip(pill).clickable {
-                    when(i) { 0 -> s.calibrate(); 1 -> gl.home(); else -> colors() }
-                }.padding(horizontal=8.dp,vertical=13.dp))
+                Label(name,12,ink.blue,true, Modifier.clip(pill).semantics {
+                    if(i==0) contentDescription=peekDescription
+                    if(i==4) contentDescription=maskDescription
+                }.clickable {
+                    when(i) {
+                        0 -> gl.peek()
+                        1 -> gl.home()
+                        2 -> s.calibrate()
+                        3 -> colors()
+                        else -> s.data.edit { it.copy(masking=!it.masking) }
+                    }
+                }.padding(horizontal=6.dp,vertical=13.dp))
             }
         }
     }
 }
 @Composable private fun Pad(s: Session) {
     var group by remember { mutableIntStateOf(0) }
-    CardBox {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Label(str(R.string.turn),14,ink.muted,true,Modifier.weight(1f))
-            listOf("X" to X,"Y" to Y,"Z" to Z).forEach { (name,axis) ->
-                Label(str(R.string.tilt)+" "+name,12,ink.blue,true,Modifier.clickable {
-                    val mock=s.data.mock
-                    mock.gyro.value=Quaternion.angle(axis,15f)*mock.gyro.value
-                }.padding(6.dp))
+    var expanded by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().background(ink.card,tileShape).padding(4.dp),
+        verticalArrangement=Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            val m=s.frame.hint
+            if(m!=null) Action(str(R.string.next_move)+"  "+m.badgeText(),Modifier.weight(1f),true,
+                if(s.frame.wrong) ink.bad else ink.blue) { s.data.mock.turn(m) }
+            else Label(str(R.string.turn),13,ink.muted,true,Modifier.weight(1f))
+            if(expanded && m==null) {
+                listOf("X" to X,"Y" to Y,"Z" to Z).forEach { (text,axis) ->
+                    Label("↻$text",12,ink.blue,true,Modifier.clickable {
+                        val mock=s.data.mock
+                        mock.gyro.value=Quaternion.angle(axis,15f)*mock.gyro.value
+                    }.padding(vertical=11.dp))
+                }
             }
+            if(expanded) Action(listOf(str(R.string.pad1),str(R.string.pad2),str(R.string.pad3))[group]+" ↻") {
+                group=(group+1)%3
+            }
+            Action(str(if(expanded) R.string.pad_hide else R.string.pad_expand)) { expanded=!expanded }
         }
-        Segments(listOf(str(R.string.pad1),str(R.string.pad2),str(R.string.pad3)),group) { group=it }
-        val faces=listOf("RULFDB","rulfdb","MESxyz")[group]
-        for(q in listOf(1,3,2)) Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            faces.forEach { face ->
-                val m=Move(face,q)
-                Action(m.toString(),Modifier.weight(1f),tint=if(m!=s.frame.hint) ink.blue else if(s.frame.wrong) ink.bad else ink.good) { s.data.mock.turn(m) }
+        if(expanded) {
+            val faces=listOf("RULFDB","rulfdb","MESxyz")[group]
+            for(q in listOf(1,3,2)) Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                faces.forEach { f ->
+                    val m=Move(f,q)
+                    val active=m==s.frame.hint
+                    val tint=if(active && s.frame.wrong) ink.bad else if(active) ink.good else ink.blue
+                    Box(Modifier.weight(1f).height(33.dp).clip(tileShape).background(tint.copy(alpha=.1f))
+                        .clickable { s.data.mock.turn(m) },contentAlignment=Alignment.Center) {
+                        Label(m.toString(),15,tint,true,mono=true)
+                    }
+                }
             }
         }
     }
@@ -168,6 +207,7 @@ class MainActivity: ComponentActivity() {
         Option(str(R.string.inspect),p.inspection) { b -> s.data.edit { it.copy(inspection=b) } }
         Action(str(R.string.colors),onClick=colors)
     }
+    VisualPreferences(s,p)
     Updates(s.data.updates)
 }
 @Composable private fun ColorPicker(s: Session,p: Settings,close: () -> Unit) {

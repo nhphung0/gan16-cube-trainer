@@ -105,158 +105,158 @@
   {
     "id": "F2L-1",
     "category": "F2L",
-    "name": "F2L · 01",
-    "english": "F2L · 01",
+    "name": "F2L · 01 · Chèn trực tiếp",
+    "english": "F2L · 01 · Direct insert",
     "moves": "F' U' F",
     "triggers": [
       "F' U' F"
     ],
     "setupMoves": "F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → F, nhãn F của cạnh ở UL → L.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → F, F sticker of edge at UL → L."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-2",
     "category": "F2L",
-    "name": "F2L · 02",
-    "english": "F2L · 02",
+    "name": "F2L · 02 · Chèn trực tiếp",
+    "english": "F2L · 02 · Direct insert",
     "moves": "F' U F",
     "triggers": [
       "F' U F"
     ],
     "setupMoves": "F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URB → B, nhãn F của cạnh ở UR → R.",
-    "tipEn": "Front-right slot. D sticker of corner at URB → B, F sticker of edge at UR → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-3",
     "category": "F2L",
-    "name": "F2L · 03",
-    "english": "F2L · 03",
+    "name": "F2L · 03 · Chèn trực tiếp",
+    "english": "F2L · 03 · Direct insert",
     "moves": "R U' R'",
     "triggers": [
       "R U' R'"
     ],
     "setupMoves": "R U R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở UF → U.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at UF → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-4",
     "category": "F2L",
-    "name": "F2L · 04",
-    "english": "F2L · 04",
+    "name": "F2L · 04 · Chèn trực tiếp",
+    "english": "F2L · 04 · Direct insert",
     "moves": "R U R'",
     "triggers": [
       "R U R'"
     ],
     "setupMoves": "R U' R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → R, nhãn F của cạnh ở UB → U.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → R, F sticker of edge at UB → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-5",
     "category": "F2L",
-    "name": "F2L · 05",
-    "english": "F2L · 05",
+    "name": "F2L · 05 · Góc trong khe",
+    "english": "F2L · 05 · Corner in slot",
     "moves": "R U' R' F' U' F",
     "triggers": [
       "R U' R'",
       "F' U' F"
     ],
     "setupMoves": "F' U F R U R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở UB → B.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at UB → B."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-6",
     "category": "F2L",
-    "name": "F2L · 06",
-    "english": "F2L · 06",
+    "name": "F2L · 06 · Màu đáy hướng lên",
+    "english": "F2L · 06 · Bottom facing up",
     "moves": "R U R' F' U' F",
     "triggers": [
       "R U R'",
       "F' U' F"
     ],
     "setupMoves": "F' U F R U' R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở ULB → U, nhãn F của cạnh ở UF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at ULB → U, F sticker of edge at UF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-7",
     "category": "F2L",
-    "name": "F2L · 07",
-    "english": "F2L · 07",
+    "name": "F2L · 07 · Cạnh trong khe",
+    "english": "F2L · 07 · Edge in slot",
     "moves": "R U2 R' F' U' F",
     "triggers": [
       "R U2 R'",
       "F' U' F"
     ],
     "setupMoves": "F' U F R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → U, nhãn F của cạnh ở RF → R.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → U, F sticker of edge at RF → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-8",
     "category": "F2L",
-    "name": "F2L · 08",
-    "english": "F2L · 08",
+    "name": "F2L · 08 · Góc trong khe",
+    "english": "F2L · 08 · Corner in slot",
     "moves": "R U2 R' F' U2 F",
     "triggers": [
       "R U2 R'",
       "F' U2 F"
     ],
     "setupMoves": "F' U2 F R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở UF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at UF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-9",
     "category": "F2L",
-    "name": "F2L · 09",
-    "english": "F2L · 09",
+    "name": "F2L · 09 · Màu đáy hướng lên",
+    "english": "F2L · 09 · Bottom facing up",
     "moves": "F' U' F R U R'",
     "triggers": [
       "F' U' F",
       "R U R'"
     ],
     "setupMoves": "R U' R' F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở ULB → U, nhãn F của cạnh ở UR → U.",
-    "tipEn": "Front-right slot. D sticker of corner at ULB → U, F sticker of edge at UR → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-10",
     "category": "F2L",
-    "name": "F2L · 10",
-    "english": "F2L · 10",
+    "name": "F2L · 10 · Góc trong khe",
+    "english": "F2L · 10 · Corner in slot",
     "moves": "F' U F R U R'",
     "triggers": [
       "F' U F",
       "R U R'"
     ],
     "setupMoves": "R U' R' F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở UL → U.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at UL → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-11",
     "category": "F2L",
-    "name": "F2L · 11",
-    "english": "F2L · 11",
+    "name": "F2L · 11 · Góc trong khe",
+    "english": "F2L · 11 · Corner in slot",
     "moves": "F' U2 F R U2 R'",
     "triggers": [
       "F' U2 F",
       "R U2 R'"
     ],
     "setupMoves": "R U2 R' F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở UR → U.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at UR → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-12",
     "category": "F2L",
-    "name": "F2L · 12",
-    "english": "F2L · 12",
+    "name": "F2L · 12 · Ghép ở tầng trên",
+    "english": "F2L · 12 · Pair on top",
     "moves": "F' U' F U' F' U' F",
     "triggers": [
       "F' U' F",
@@ -264,14 +264,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở UR → R.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at UR → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-13",
     "category": "F2L",
-    "name": "F2L · 13",
-    "english": "F2L · 13",
+    "name": "F2L · 13 · Ghép ở tầng trên",
+    "english": "F2L · 13 · Pair on top",
     "moves": "F' U F U' F' U' F",
     "triggers": [
       "F' U F",
@@ -279,14 +279,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở UL → L.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at UL → L."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-14",
     "category": "F2L",
-    "name": "F2L · 14",
-    "english": "F2L · 14",
+    "name": "F2L · 14 · Cạnh trong khe",
+    "english": "F2L · 14 · Edge in slot",
     "moves": "F' U2 F U' F' U' F",
     "triggers": [
       "F' U2 F",
@@ -294,14 +294,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → L, nhãn F của cạnh ở RF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → L, F sticker of edge at RF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-15",
     "category": "F2L",
-    "name": "F2L · 15",
-    "english": "F2L · 15",
+    "name": "F2L · 15 · Cạnh trong khe",
+    "english": "F2L · 15 · Edge in slot",
     "moves": "R U' R' U' F' U' F",
     "triggers": [
       "R U' R'",
@@ -309,28 +309,28 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U R U R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở ULB → B, nhãn F của cạnh ở RF → R.",
-    "tipEn": "Front-right slot. D sticker of corner at ULB → B, F sticker of edge at RF → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-16",
     "category": "F2L",
-    "name": "F2L · 16",
-    "english": "F2L · 16",
+    "name": "F2L · 16 · Góc trong khe",
+    "english": "F2L · 16 · Corner in slot",
     "moves": "R U R' U' F' U' F",
     "triggers": [
       "R U R' U'",
       "F' U' F"
     ],
     "setupMoves": "F' U F U R U' R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → D, nhãn F của cạnh ở UL → L.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → D, F sticker of edge at UL → L."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-17",
     "category": "F2L",
-    "name": "F2L · 17",
-    "english": "F2L · 17",
+    "name": "F2L · 17 · Màu đáy hướng lên",
+    "english": "F2L · 17 · Bottom facing up",
     "moves": "F' U2 F U F' U' F",
     "triggers": [
       "F' U2 F",
@@ -338,14 +338,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U' F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở UF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at UF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-18",
     "category": "F2L",
-    "name": "F2L · 18",
-    "english": "F2L · 18",
+    "name": "F2L · 18 · Ghép ở tầng trên",
+    "english": "F2L · 18 · Pair on top",
     "moves": "R U2 R' U F' U' F",
     "triggers": [
       "R U2 R'",
@@ -353,14 +353,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U' R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URB → R, nhãn F của cạnh ở UB → B.",
-    "tipEn": "Front-right slot. D sticker of corner at URB → R, F sticker of edge at UB → B."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-19",
     "category": "F2L",
-    "name": "F2L · 19",
-    "english": "F2L · 19",
+    "name": "F2L · 19 · Ghép ở tầng trên",
+    "english": "F2L · 19 · Pair on top",
     "moves": "R U' R' U2 F' U' F",
     "triggers": [
       "R U' R'",
@@ -368,14 +368,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U2 R U R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → R, nhãn F của cạnh ở UR → R.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → R, F sticker of edge at UR → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-20",
     "category": "F2L",
-    "name": "F2L · 20",
-    "english": "F2L · 20",
+    "name": "F2L · 20 · Màu đáy hướng lên",
+    "english": "F2L · 20 · Bottom facing up",
     "moves": "F' U2 F U' F' U F",
     "triggers": [
       "F' U2 F",
@@ -383,14 +383,14 @@
       "F' U F"
     ],
     "setupMoves": "F' U' F U F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URB → U, nhãn F của cạnh ở UF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at URB → U, F sticker of edge at UF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-21",
     "category": "F2L",
-    "name": "F2L · 21",
-    "english": "F2L · 21",
+    "name": "F2L · 21 · Ghép ở tầng trên",
+    "english": "F2L · 21 · Pair on top",
     "moves": "F' U' F U2 F' U F",
     "triggers": [
       "F' U' F",
@@ -398,14 +398,14 @@
       "F' U F"
     ],
     "setupMoves": "F' U' F U2 F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UB → B.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UB → B."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-22",
     "category": "F2L",
-    "name": "F2L · 22",
-    "english": "F2L · 22",
+    "name": "F2L · 22 · Cạnh trong khe",
+    "english": "F2L · 22 · Edge in slot",
     "moves": "F' U F U2 F' U F",
     "triggers": [
       "F' U F",
@@ -413,14 +413,14 @@
       "F' U F"
     ],
     "setupMoves": "F' U' F U2 F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở RF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at RF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-23",
     "category": "F2L",
-    "name": "F2L · 23",
-    "english": "F2L · 23",
+    "name": "F2L · 23 · Ghép ở tầng trên",
+    "english": "F2L · 23 · Pair on top",
     "moves": "F' U2 F U2 F' U F",
     "triggers": [
       "F' U2 F",
@@ -428,14 +428,14 @@
       "F' U F"
     ],
     "setupMoves": "F' U' F U2 F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UR → R.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UR → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-24",
     "category": "F2L",
-    "name": "F2L · 24",
-    "english": "F2L · 24",
+    "name": "F2L · 24 · Cạnh trong khe",
+    "english": "F2L · 24 · Edge in slot",
     "moves": "F' U' F U R U' R'",
     "triggers": [
       "F' U' F",
@@ -443,14 +443,14 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U' F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở ULB → L, nhãn F của cạnh ở RF → R.",
-    "tipEn": "Front-right slot. D sticker of corner at ULB → L, F sticker of edge at RF → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-25",
     "category": "F2L",
-    "name": "F2L · 25",
-    "english": "F2L · 25",
+    "name": "F2L · 25 · Góc trong khe",
+    "english": "F2L · 25 · Corner in slot",
     "moves": "F' U F U R U' R'",
     "triggers": [
       "F' U F",
@@ -458,14 +458,14 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U' F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → D, nhãn F của cạnh ở UB → U.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → D, F sticker of edge at UB → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-26",
     "category": "F2L",
-    "name": "F2L · 26",
-    "english": "F2L · 26",
+    "name": "F2L · 26 · Màu đáy hướng lên",
+    "english": "F2L · 26 · Bottom facing up",
     "moves": "R U2 R' U R U' R'",
     "triggers": [
       "R U2 R'",
@@ -473,14 +473,14 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U' R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → U, nhãn F của cạnh ở UR → U.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → U, F sticker of edge at UR → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-27",
     "category": "F2L",
-    "name": "F2L · 27",
-    "english": "F2L · 27",
+    "name": "F2L · 27 · Ghép ở tầng trên",
+    "english": "F2L · 27 · Pair on top",
     "moves": "R U R' U2 R U' R'",
     "triggers": [
       "R U R'",
@@ -488,14 +488,14 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U2 R U' R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URB → R, nhãn F của cạnh ở UL → U.",
-    "tipEn": "Front-right slot. D sticker of corner at URB → R, F sticker of edge at UL → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-28",
     "category": "F2L",
-    "name": "F2L · 28",
-    "english": "F2L · 28",
+    "name": "F2L · 28 · Ghép ở tầng trên",
+    "english": "F2L · 28 · Pair on top",
     "moves": "R U2 R' U2 R U' R'",
     "triggers": [
       "R U2 R'",
@@ -503,14 +503,14 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U2 R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URB → R, nhãn F của cạnh ở UF → U.",
-    "tipEn": "Front-right slot. D sticker of corner at URB → R, F sticker of edge at UF → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-29",
     "category": "F2L",
-    "name": "F2L · 29",
-    "english": "F2L · 29",
+    "name": "F2L · 29 · Ghép ở tầng trên",
+    "english": "F2L · 29 · Pair on top",
     "moves": "F' U F U' R U R'",
     "triggers": [
       "F' U F",
@@ -518,14 +518,14 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' U F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UB → U.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UB → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-30",
     "category": "F2L",
-    "name": "F2L · 30",
-    "english": "F2L · 30",
+    "name": "F2L · 30 · Ghép ở tầng trên",
+    "english": "F2L · 30 · Pair on top",
     "moves": "F' U2 F U' R U R'",
     "triggers": [
       "F' U2 F",
@@ -533,14 +533,14 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' U F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → F, nhãn F của cạnh ở UL → U.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → F, F sticker of edge at UL → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-31",
     "category": "F2L",
-    "name": "F2L · 31",
-    "english": "F2L · 31",
+    "name": "F2L · 31 · Màu đáy hướng lên",
+    "english": "F2L · 31 · Bottom facing up",
     "moves": "R U2 R' U' R U R'",
     "triggers": [
       "R U2 R'",
@@ -548,14 +548,14 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' U R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở UR → U.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at UR → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-32",
     "category": "F2L",
-    "name": "F2L · 32",
-    "english": "F2L · 32",
+    "name": "F2L · 32 · Ghép ở tầng trên",
+    "english": "F2L · 32 · Pair on top",
     "moves": "R U' R' U R U R'",
     "triggers": [
       "R U' R'",
@@ -563,14 +563,14 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' U' R U R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở URB → B, nhãn F của cạnh ở UB → U.",
-    "tipEn": "Front-right slot. D sticker of corner at URB → B, F sticker of edge at UB → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-33",
     "category": "F2L",
-    "name": "F2L · 33",
-    "english": "F2L · 33",
+    "name": "F2L · 33 · Ghép ở tầng trên",
+    "english": "F2L · 33 · Pair on top",
     "moves": "F' U F U2 R U R'",
     "triggers": [
       "F' U F",
@@ -578,14 +578,14 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' U2 F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → F, nhãn F của cạnh ở UF → U.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → F, F sticker of edge at UF → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-34",
     "category": "F2L",
-    "name": "F2L · 34",
-    "english": "F2L · 34",
+    "name": "F2L · 34 · Màu đáy hướng lên",
+    "english": "F2L · 34 · Bottom facing up",
     "moves": "F' U' F R U' R' F' U' F",
     "triggers": [
       "F' U' F",
@@ -593,14 +593,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F R U R' F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở UR → R.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at UR → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-35",
     "category": "F2L",
-    "name": "F2L · 35",
-    "english": "F2L · 35",
+    "name": "F2L · 35 · Màu đáy hướng lên",
+    "english": "F2L · 35 · Bottom facing up",
     "moves": "F' U' F R U2 R' F' U' F",
     "triggers": [
       "F' U' F",
@@ -608,14 +608,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F R U2 R' F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở UFL → U, nhãn F của cạnh ở UL → U.",
-    "tipEn": "Front-right slot. D sticker of corner at UFL → U, F sticker of edge at UL → U."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-36",
     "category": "F2L",
-    "name": "F2L · 36",
-    "english": "F2L · 36",
+    "name": "F2L · 36 · Cạnh trong khe",
+    "english": "F2L · 36 · Edge in slot",
     "moves": "F' U' F U' R U' R' F' U' F",
     "triggers": [
       "F' U' F",
@@ -624,14 +624,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F R U R' U F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở URF → U, nhãn F của cạnh ở RF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at URF → U, F sticker of edge at RF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-37",
     "category": "F2L",
-    "name": "F2L · 37",
-    "english": "F2L · 37",
+    "name": "F2L · 37 · Góc trong khe",
+    "english": "F2L · 37 · Corner in slot",
     "moves": "R U' R' U2 R U R' F' U' F",
     "triggers": [
       "R U' R'",
@@ -640,14 +640,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F R U' R' U2 R U R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở RF → R.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at RF → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-38",
     "category": "F2L",
-    "name": "F2L · 38",
-    "english": "F2L · 38",
+    "name": "F2L · 38 · Góc trong khe",
+    "english": "F2L · 38 · Corner in slot",
     "moves": "F' U F U2 F' U' F R U R'",
     "triggers": [
       "F' U F",
@@ -656,14 +656,14 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' F' U F U2 F' U' F",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở RF → R.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at RF → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-39",
     "category": "F2L",
-    "name": "F2L · 39",
-    "english": "F2L · 39",
+    "name": "F2L · 39 · Góc trong khe",
+    "english": "F2L · 39 · Corner in slot",
     "moves": "F' U2 F U' F' U F U' F' U' F",
     "triggers": [
       "F' U2 F",
@@ -673,14 +673,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U F' U' F U F' U2 F",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → F, nhãn F của cạnh ở RF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → F, F sticker of edge at RF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-40",
     "category": "F2L",
-    "name": "F2L · 40",
-    "english": "F2L · 40",
+    "name": "F2L · 40 · Góc trong khe",
+    "english": "F2L · 40 · Corner in slot",
     "moves": "F' U' F U F' U2 F U F' U' F",
     "triggers": [
       "F' U' F",
@@ -689,14 +689,14 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U' F' U2 F U' F' U F",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → R, nhãn F của cạnh ở RF → F.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → R, F sticker of edge at RF → F."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "F2L-41",
     "category": "F2L",
-    "name": "F2L · 41",
-    "english": "F2L · 41",
+    "name": "F2L · 41 · Góc trong khe",
+    "english": "F2L · 41 · Corner in slot",
     "moves": "R U2 R' U R U2 R' U F' U' F",
     "triggers": [
       "R U2 R'",
@@ -706,8 +706,8 @@
       "F' U' F"
     ],
     "setupMoves": "F' U F U' R U2 R' U' R U2 R'",
-    "tip": "Khe trước phải. Nhãn D của góc ở RFD → D, nhãn F của cạnh ở RF → R.",
-    "tipEn": "Front-right slot. D sticker of corner at RFD → D, F sticker of edge at RF → R."
+    "tip": "Nhìn màu đáy của góc và màu trước của cạnh. Ghép chúng ở khe trước phải.",
+    "tipEn": "Read the bottom sticker of the corner and the front sticker of the edge. Pair them at the front right."
   },
   {
     "id": "2-OLL-1",
@@ -719,8 +719,8 @@
       "F R U R' U' F'"
     ],
     "setupMoves": "F U R U' R' F'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:2 L:13",
-    "tipEn": "U stickers by row  ··● / ●●● / ··●  ·  Sides from left to right  F:2 B:2 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-2",
@@ -734,8 +734,8 @@
       "F'"
     ],
     "setupMoves": "F R U R' U' F'",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:123",
-    "tipEn": "U stickers by row  ●●· / ●●· / ●··  ·  Sides from left to right  F:2 R:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-3",
@@ -750,8 +750,8 @@
       "f'"
     ],
     "setupMoves": "f U R U' R' f' F U R U' R' F'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:12 L:123",
-    "tipEn": "U stickers by row  ··· / ·●· / ···  ·  Sides from left to right  F:23 R:2 B:12 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-4",
@@ -766,8 +766,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U R U' R' U R U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13 B:13",
-    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:13 B:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-5",
@@ -781,8 +781,8 @@
       "R2 U2 R"
     ],
     "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 B:1 L:13",
-    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:3 B:1 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-6",
@@ -796,8 +796,8 @@
       "R' U2 R'"
     ],
     "setupMoves": "R U2 R D R' U2 R D' R2",
-    "tip": "Nhãn màu U từ trên xuống  ●●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13",
-    "tipEn": "U stickers by row  ●●● / ●●● / ·●·  ·  Sides from left to right  F:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-7",
@@ -811,8 +811,8 @@
       "R F'"
     ],
     "setupMoves": "F R' F' r U R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  F:1 B:3",
-    "tipEn": "U stickers by row  ·●● / ●●● / ·●●  ·  Sides from left to right  F:1 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-8",
@@ -826,8 +826,8 @@
       "F R"
     ],
     "setupMoves": "R' F' r U R U' r' F",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 L:1",
-    "tipEn": "U stickers by row  ·●● / ●●● / ●●·  ·  Sides from left to right  F:3 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-9",
@@ -841,8 +841,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U R U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:1 L:1",
-    "tipEn": "U stickers by row  ·●● / ●●● / ·●·  ·  Sides from left to right  F:1 R:1 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-OLL-10",
@@ -856,8 +856,8 @@
       "R U2 R'"
     ],
     "setupMoves": "R U2 R' U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 R:3 B:3",
-    "tipEn": "U stickers by row  ·●· / ●●● / ●●·  ·  Sides from left to right  F:3 R:3 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "2-PLL-1",
@@ -909,7 +909,10 @@
     ],
     "setupMoves": "R2 U R U R' U' R' U' R' U R'",
     "tip": "So hàng trên với màu tâm các mặt  F FRF · R RLR · B BBB · L LFL",
-    "tipEn": "Match top rows to center colors  F FRF · R RLR · B BBB · L LFL"
+    "tipEn": "Match top rows to center colors  F FRF · R RLR · B BBB · L LFL",
+    "alts": [
+      "M2 U M U2 M' U M2"
+    ]
   },
   {
     "id": "2-PLL-4",
@@ -925,7 +928,10 @@
     ],
     "setupMoves": "R U' R U R U R U' R' U' R2",
     "tip": "So hàng trên với màu tâm các mặt  F FLF · R RFR · B BBB · L LRL",
-    "tipEn": "Match top rows to center colors  F FLF · R RFR · B BBB · L LRL"
+    "tipEn": "Match top rows to center colors  F FLF · R RFR · B BBB · L LRL",
+    "alts": [
+      "M2 U' M U2 M' U' M2"
+    ]
   },
   {
     "id": "2-PLL-5",
@@ -940,7 +946,10 @@
     ],
     "setupMoves": "M2 U' M2 U2 M2 U' M2",
     "tip": "So hàng trên với màu tâm các mặt  F FBF · R RLR · B BFB · L LRL",
-    "tipEn": "Match top rows to center colors  F FBF · R RLR · B BFB · L LRL"
+    "tipEn": "Match top rows to center colors  F FBF · R RLR · B BFB · L LRL",
+    "alts": [
+      "R2 U2 R U2 R2 U2 R2 U2 R U2 R2"
+    ]
   },
   {
     "id": "2-PLL-6",
@@ -970,8 +979,8 @@
       "R' F R F'"
     ],
     "setupMoves": "F R' F' R U2 F R' F' R2 U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:123 B:2 L:123",
-    "tipEn": "U stickers by row  ··· / ·●· / ···  ·  Sides from left to right  F:2 R:123 B:2 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-2",
@@ -986,8 +995,8 @@
       "f'"
     ],
     "setupMoves": "f U R U' R' f' F U R U' R' F'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:12 L:123",
-    "tipEn": "U stickers by row  ··· / ·●· / ···  ·  Sides from left to right  F:23 R:2 B:12 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-3",
@@ -1002,8 +1011,8 @@
       "F R U R' U' F'"
     ],
     "setupMoves": "F U R U' R' F' U f U R U' R' f'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:23 B:23 L:23",
-    "tipEn": "U stickers by row  ··· / ·●· / ··●  ·  Sides from left to right  F:2 R:23 B:23 L:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-4",
@@ -1018,8 +1027,8 @@
       "F R U R' U' F'"
     ],
     "setupMoves": "F U R U' R' F' U' f U R U' R' f'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:12 B:2 L:12",
-    "tipEn": "U stickers by row  ··● / ·●· / ···  ·  Sides from left to right  F:12 R:12 B:2 L:12"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-5",
@@ -1033,8 +1042,8 @@
       "U r"
     ],
     "setupMoves": "r' U' R U' R' U2 r",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  R:3 B:23 L:23",
-    "tipEn": "U stickers by row  ··· / ·●● / ·●●  ·  Sides from left to right  R:3 B:23 L:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-6",
@@ -1048,8 +1057,8 @@
       "U' r'"
     ],
     "setupMoves": "r U R' U R U2 r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:1 L:12",
-    "tipEn": "U stickers by row  ·●● / ·●● / ···  ·  Sides from left to right  F:12 R:1 L:12"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-7",
@@ -1063,8 +1072,8 @@
       "r'"
     ],
     "setupMoves": "r U2 R' U' R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:23 B:3",
-    "tipEn": "U stickers by row  ·●· / ●●· / ●··  ·  Sides from left to right  F:23 R:23 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-8",
@@ -1078,8 +1087,8 @@
       "U2 r"
     ],
     "setupMoves": "r' U2 R U R' U r",
-    "tip": "Nhãn màu U từ trên xuống  ●·· / ●●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:12 B:12",
-    "tipEn": "U stickers by row  ●·· / ●●· / ·●·  ·  Sides from left to right  F:1 R:12 B:12"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-9",
@@ -1094,8 +1103,8 @@
       "F'"
     ],
     "setupMoves": "F U R U' R2 F' R U R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:2 B:1 L:1",
-    "tipEn": "U stickers by row  ·●· / ●●· / ··●  ·  Sides from left to right  F:12 R:2 B:1 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-10",
@@ -1110,8 +1119,8 @@
       "R U2 R'"
     ],
     "setupMoves": "R U2 R' F R' F' R U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ●●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 R:2 B:23 L:3",
-    "tipEn": "U stickers by row  ··● / ●●· / ·●·  ·  Sides from left to right  F:3 R:2 B:23 L:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-11",
@@ -1126,8 +1135,8 @@
       "R U2 r'"
     ],
     "setupMoves": "r U2 R' F R' F' R U' R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:3 L:3",
-    "tipEn": "U stickers by row  ·●● / ●●· / ···  ·  Sides from left to right  F:23 R:2 B:3 L:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-12",
@@ -1143,8 +1152,8 @@
       "r'"
     ],
     "setupMoves": "r R' U R' U2 R U R' U R M",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:1 B:1 L:2",
-    "tipEn": "U stickers by row  ●●· / ·●● / ···  ·  Sides from left to right  F:12 R:1 B:1 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-13",
@@ -1159,8 +1168,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U' R' F R2 U R' U' F'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:3 B:23",
-    "tipEn": "U stickers by row  ··· / ●●● / ●··  ·  Sides from left to right  F:23 R:3 B:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-14",
@@ -1175,8 +1184,8 @@
       "U' F'"
     ],
     "setupMoves": "F U F' R' F R U' R' F' R",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 B:12 L:1",
-    "tipEn": "U stickers by row  ··· / ●●● / ··●  ·  Sides from left to right  F:12 B:12 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-15",
@@ -1191,8 +1200,8 @@
       "r"
     ],
     "setupMoves": "r' U' r U' R' U R r' U r",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:3 B:23 L:3",
-    "tipEn": "U stickers by row  ··· / ●●● / ··●  ·  Sides from left to right  F:2 R:3 B:23 L:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-16",
@@ -1206,8 +1215,8 @@
       "r U' r'"
     ],
     "setupMoves": "r U r' U R U' R' r U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:1 B:2 L:1",
-    "tipEn": "U stickers by row  ··● / ●●● / ···  ·  Sides from left to right  F:12 R:1 B:2 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-17",
@@ -1223,8 +1232,8 @@
       "R' F R F'"
     ],
     "setupMoves": "F R' F' R U2 F R' F' R U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ●·· / ·●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2 B:12 L:23",
-    "tipEn": "U stickers by row  ●·· / ·●· / ··●  ·  Sides from left to right  F:2 R:2 B:12 L:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-18",
@@ -1240,8 +1249,8 @@
       "U2 r"
     ],
     "setupMoves": "r' U2 R U R' U r2 U2 R' U' R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ●·● / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:123 R:2 B:2 L:2",
-    "tipEn": "U stickers by row  ●·● / ·●· / ···  ·  Sides from left to right  F:123 R:2 B:2 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-19",
@@ -1256,8 +1265,8 @@
       "R F'"
     ],
     "setupMoves": "F R' F' R2 r' U R U' R' U' R' r",
-    "tip": "Nhãn màu U từ trên xuống  ●·● / ·●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:12 B:2 L:23",
-    "tipEn": "U stickers by row  ●·● / ·●· / ···  ·  Sides from left to right  F:2 R:12 B:2 L:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-20",
@@ -1272,8 +1281,8 @@
       "U' M'"
     ],
     "setupMoves": "M U R U R' U' M2 U R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ●·● / ·●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2 B:2 L:2",
-    "tipEn": "U stickers by row  ●·● / ·●· / ●·●  ·  Sides from left to right  F:2 R:2 B:2 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-21",
@@ -1288,8 +1297,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U R U' R' U R U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13 B:13",
-    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:13 B:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-22",
@@ -1303,8 +1312,8 @@
       "R2 U2 R"
     ],
     "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 B:1 L:13",
-    "tipEn": "U stickers by row  ·●· / ●●● / ·●·  ·  Sides from left to right  F:3 B:1 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-23",
@@ -1318,8 +1327,8 @@
       "R' U2 R'"
     ],
     "setupMoves": "R U2 R D R' U2 R D' R2",
-    "tip": "Nhãn màu U từ trên xuống  ●●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13",
-    "tipEn": "U stickers by row  ●●● / ●●● / ·●·  ·  Sides from left to right  F:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-24",
@@ -1333,8 +1342,8 @@
       "R F'"
     ],
     "setupMoves": "F R' F' r U R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  F:1 B:3",
-    "tipEn": "U stickers by row  ·●● / ●●● / ·●●  ·  Sides from left to right  F:1 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-25",
@@ -1348,8 +1357,8 @@
       "F R"
     ],
     "setupMoves": "R' F' r U R U' r' F",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 L:1",
-    "tipEn": "U stickers by row  ·●● / ●●● / ●●·  ·  Sides from left to right  F:3 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-26",
@@ -1363,8 +1372,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U R U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:1 L:1",
-    "tipEn": "U stickers by row  ·●● / ●●● / ·●·  ·  Sides from left to right  F:1 R:1 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-27",
@@ -1378,8 +1387,8 @@
       "R U2 R'"
     ],
     "setupMoves": "R U2 R' U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●● / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 R:3 B:3",
-    "tipEn": "U stickers by row  ·●· / ●●● / ●●·  ·  Sides from left to right  F:3 R:3 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-28",
@@ -1394,8 +1403,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U' R' r U R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ●●● / ●●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2",
-    "tipEn": "U stickers by row  ●●● / ●●· / ●·●  ·  Sides from left to right  F:2 R:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-29",
@@ -1410,8 +1419,8 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' F' U F R U R' U R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:2 B:3",
-    "tipEn": "U stickers by row  ·●● / ●●· / ··●  ·  Sides from left to right  F:12 R:2 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-30",
@@ -1426,8 +1435,8 @@
       "U R' F2"
     ],
     "setupMoves": "F2 R U' R' U R U R2 F' R F'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:23 L:1",
-    "tipEn": "U stickers by row  ·●· / ●●· / ●·●  ·  Sides from left to right  F:2 R:23 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-31",
@@ -1442,8 +1451,8 @@
       "F' R"
     ],
     "setupMoves": "R' F R U R' U' F' U R",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ·●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 B:3 L:2",
-    "tipEn": "U stickers by row  ·●● / ·●● / ··●  ·  Sides from left to right  F:12 B:3 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-32",
@@ -1457,8 +1466,8 @@
       "L F L'"
     ],
     "setupMoves": "L F' L' U' L U F U' L'",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:1",
-    "tipEn": "U stickers by row  ●●· / ●●· / ●··  ·  Sides from left to right  F:23 R:2 B:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-33",
@@ -1471,8 +1480,8 @@
       "R' F R F'"
     ],
     "setupMoves": "F R' F' R U R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 B:23",
-    "tipEn": "U stickers by row  ··● / ●●● / ··●  ·  Sides from left to right  F:12 B:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-34",
@@ -1487,8 +1496,8 @@
       "U' F'"
     ],
     "setupMoves": "F U R' U' R' F' R U R2 U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:3 B:2 L:1",
-    "tipEn": "U stickers by row  ··· / ●●● / ●·●  ·  Sides from left to right  F:2 R:3 B:2 L:1"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-35",
@@ -1502,8 +1511,8 @@
       "R U2 R'"
     ],
     "setupMoves": "R U2 R' F R' F' R2 U2 R'",
-    "tip": "Nhãn màu U từ trên xuống  ●·· / ·●● / ·●●  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:3 B:2 L:2",
-    "tipEn": "U stickers by row  ●·· / ·●● / ·●●  ·  Sides from left to right  F:1 R:3 B:2 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-36",
@@ -1518,8 +1527,8 @@
       "F' L' F"
     ],
     "setupMoves": "F' L F L' U' L' U' L U L' U L",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ·●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:1 L:23",
-    "tipEn": "U stickers by row  ●●· / ·●● / ··●  ·  Sides from left to right  F:2 B:1 L:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-37",
@@ -1533,8 +1542,8 @@
       "R U' R'"
     ],
     "setupMoves": "R U R' U' R' F R F'",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:23",
-    "tipEn": "U stickers by row  ●●· / ●●· / ··●  ·  Sides from left to right  F:12 R:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-38",
@@ -1550,8 +1559,8 @@
       "R' F R F'"
     ],
     "setupMoves": "F R' F' R U R U R' U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:12 B:3",
-    "tipEn": "U stickers by row  ·●● / ●●· / ●··  ·  Sides from left to right  F:2 R:12 B:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-39",
@@ -1565,8 +1574,8 @@
       "F U' L'"
     ],
     "setupMoves": "L U F' U' L' U L F L'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:1 B:23",
-    "tipEn": "U stickers by row  ··● / ●●● / ●··  ·  Sides from left to right  F:2 R:1 B:23"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-40",
@@ -1580,8 +1589,8 @@
       "U R"
     ],
     "setupMoves": "R' U' F U R U' R' F' R",
-    "tip": "Nhãn màu U từ trên xuống  ●·· / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:12 L:3",
-    "tipEn": "U stickers by row  ●·· / ●●● / ··●  ·  Sides from left to right  F:2 B:12 L:3"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-41",
@@ -1596,8 +1605,8 @@
       "F R U R' U' F'"
     ],
     "setupMoves": "F U R U' R' F' R U2 R' U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:2 B:13",
-    "tipEn": "U stickers by row  ·●· / ●●· / ●·●  ·  Sides from left to right  F:2 R:2 B:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-42",
@@ -1612,8 +1621,8 @@
       "F R U R' U' F'"
     ],
     "setupMoves": "F U R U' R' F' R' U2 R U R' U R",
-    "tip": "Nhãn màu U từ trên xuống  ●·● / ●●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:13 R:2 B:2",
-    "tipEn": "U stickers by row  ●·● / ●●· / ·●·  ·  Sides from left to right  F:13 R:2 B:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-43",
@@ -1626,8 +1635,8 @@
       "U L F"
     ],
     "setupMoves": "F' L' U' L U F",
-    "tip": "Nhãn màu U từ trên xuống  ·●● / ·●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 L:123",
-    "tipEn": "U stickers by row  ·●● / ·●● / ··●  ·  Sides from left to right  F:2 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-44",
@@ -1641,8 +1650,8 @@
       "F'"
     ],
     "setupMoves": "F R U R' U' F'",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ●●· / ●··  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:123",
-    "tipEn": "U stickers by row  ●●· / ●●· / ●··  ·  Sides from left to right  F:2 R:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-45",
@@ -1654,8 +1663,8 @@
       "F R U R' U' F'"
     ],
     "setupMoves": "F U R U' R' F'",
-    "tip": "Nhãn màu U từ trên xuống  ··● / ●●● / ··●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:2 L:13",
-    "tipEn": "U stickers by row  ··● / ●●● / ··●  ·  Sides from left to right  F:2 B:2 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-46",
@@ -1669,8 +1678,8 @@
       "U R"
     ],
     "setupMoves": "R' U' F R' F' R U R",
-    "tip": "Nhãn màu U từ trên xuống  ●●· / ·●· / ●●·  ·  Nhìn từng mặt bên từ trái qua phải  R:123 L:2",
-    "tipEn": "U stickers by row  ●●· / ·●· / ●●·  ·  Sides from left to right  R:123 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-47",
@@ -1685,8 +1694,8 @@
       "F"
     ],
     "setupMoves": "F' U' L' U L U' L' U L F",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:12 R:13 B:3 L:2",
-    "tipEn": "U stickers by row  ·●· / ·●● / ···  ·  Sides from left to right  F:12 R:13 B:3 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-48",
@@ -1701,8 +1710,8 @@
       "F'"
     ],
     "setupMoves": "F U R U' R' U R U' R' F'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ●●· / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 R:2 B:1 L:13",
-    "tipEn": "U stickers by row  ·●· / ●●· / ···  ·  Sides from left to right  F:23 R:2 B:1 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-49",
@@ -1716,8 +1725,8 @@
       "r2 U' r"
     ],
     "setupMoves": "r' U r2 U' r2 U' r2 U r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 B:1 L:123",
-    "tipEn": "U stickers by row  ·●· / ·●● / ···  ·  Sides from left to right  F:23 B:1 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-50",
@@ -1731,8 +1740,8 @@
       "r2 U r'"
     ],
     "setupMoves": "r U' r2 U r2 U r2 U' r",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:3 B:12 L:123",
-    "tipEn": "U stickers by row  ··· / ·●● / ·●·  ·  Sides from left to right  F:3 B:12 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-51",
@@ -1747,8 +1756,8 @@
       "f'"
     ],
     "setupMoves": "f U R U' R' U R U' R' f'",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:23 B:12 L:13",
-    "tipEn": "U stickers by row  ··· / ●●● / ···  ·  Sides from left to right  F:23 B:12 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-52",
@@ -1763,8 +1772,8 @@
       "R'"
     ],
     "setupMoves": "R B U B' U R' U' R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●· / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  F:1 R:123 B:3 L:2",
-    "tipEn": "U stickers by row  ·●· / ·●· / ·●·  ·  Sides from left to right  F:1 R:123 B:3 L:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-53",
@@ -1780,8 +1789,8 @@
       "U2 r"
     ],
     "setupMoves": "r' U2 R U R' U' R U R' U r",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ·●● / ·●·  ·  Nhìn từng mặt bên từ trái qua phải  R:13 B:2 L:123",
-    "tipEn": "U stickers by row  ··· / ·●● / ·●·  ·  Sides from left to right  R:13 B:2 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-54",
@@ -1797,8 +1806,8 @@
       "r'"
     ],
     "setupMoves": "r U2 R' U' R U R' U' R U' r'",
-    "tip": "Nhãn màu U từ trên xuống  ·●· / ·●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:13 L:123",
-    "tipEn": "U stickers by row  ·●· / ·●● / ···  ·  Sides from left to right  F:2 R:13 L:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-55",
@@ -1814,8 +1823,8 @@
       "R U R'"
     ],
     "setupMoves": "R U' R' U' R U R2 F R2 U R' U' R' F' R",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:123 B:123",
-    "tipEn": "U stickers by row  ··· / ●●● / ···  ·  Sides from left to right  F:123 B:123"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-56",
@@ -1831,8 +1840,8 @@
       "U r"
     ],
     "setupMoves": "r' U' r R' U' R U R' U' R U r' U r",
-    "tip": "Nhãn màu U từ trên xuống  ··· / ●●● / ···  ·  Nhìn từng mặt bên từ trái qua phải  F:2 R:13 B:2 L:13",
-    "tipEn": "U stickers by row  ··· / ●●● / ···  ·  Sides from left to right  F:2 R:13 B:2 L:13"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "OLL-57",
@@ -1846,8 +1855,8 @@
       "U' r'"
     ],
     "setupMoves": "r U R' U' M U R U' R'",
-    "tip": "Nhãn màu U từ trên xuống  ●·● / ●●● / ●·●  ·  Nhìn từng mặt bên từ trái qua phải  F:2 B:2",
-    "tipEn": "U stickers by row  ●·● / ●●● / ●·●  ·  Sides from left to right  F:2 B:2"
+    "tip": "So ô màu U trên đỉnh và bốn hàng sườn của sơ đồ.",
+    "tipEn": "Match the U stickers on top and the four side strips of the diagram."
   },
   {
     "id": "PLL-1",
@@ -2005,7 +2014,10 @@
     ],
     "setupMoves": "M2 U' M2 U2 M2 U' M2",
     "tip": "So hàng trên với màu tâm các mặt  F FBF · R RLR · B BFB · L LRL",
-    "tipEn": "Match top rows to center colors  F FBF · R RLR · B BFB · L LRL"
+    "tipEn": "Match top rows to center colors  F FBF · R RLR · B BFB · L LRL",
+    "alts": [
+      "R2 U2 R U2 R2 U2 R2 U2 R U2 R2"
+    ]
   },
   {
     "id": "PLL-10",
@@ -2145,7 +2157,10 @@
     ],
     "setupMoves": "R2 U R U R' U' R' U' R' U R'",
     "tip": "So hàng trên với màu tâm các mặt  F FRF · R RLR · B BBB · L LFL",
-    "tipEn": "Match top rows to center colors  F FRF · R RLR · B BBB · L LFL"
+    "tipEn": "Match top rows to center colors  F FRF · R RLR · B BBB · L LFL",
+    "alts": [
+      "M2 U M U2 M' U M2"
+    ]
   },
   {
     "id": "PLL-18",
@@ -2161,7 +2176,10 @@
     ],
     "setupMoves": "R U' R U R U R U' R' U' R2",
     "tip": "So hàng trên với màu tâm các mặt  F FLF · R RFR · B BBB · L LRL",
-    "tipEn": "Match top rows to center colors  F FLF · R RFR · B BBB · L LRL"
+    "tipEn": "Match top rows to center colors  F FLF · R RFR · B BBB · L LRL",
+    "alts": [
+      "M2 U' M U2 M' U' M2"
+    ]
   },
   {
     "id": "PLL-19",
@@ -2214,5 +2232,1056 @@
     "setupMoves": "M2 U2 M U' M2 U' M2 U' M",
     "tip": "So hàng trên với màu tâm các mặt  F LBL · R FRF · B RFR · L BLB",
     "tipEn": "Match top rows to center colors  F LBL · R FRF · B RFR · L BLB"
+  },
+  {
+    "id": "2-CMLL-1",
+    "category": "2-CMLL",
+    "name": "CMLL · H",
+    "english": "CMLL · H",
+    "moves": "R U2 R' U' R U R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U R' U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U' R' U R U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-2",
+    "category": "2-CMLL",
+    "name": "CMLL · Pi",
+    "english": "CMLL · Pi",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R"
+    ],
+    "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-3",
+    "category": "2-CMLL",
+    "name": "CMLL · U",
+    "english": "CMLL · U",
+    "moves": "R2 D R' U2 R D' R' U2 R'",
+    "triggers": [
+      "R2 D R'",
+      "U2 R D'",
+      "R' U2 R'"
+    ],
+    "setupMoves": "R U2 R D R' U2 R D' R2",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-4",
+    "category": "2-CMLL",
+    "name": "CMLL · T",
+    "english": "CMLL · T",
+    "moves": "r U R' U' r' F R F'",
+    "triggers": [
+      "r U R'",
+      "U' r' F",
+      "R F'"
+    ],
+    "setupMoves": "F R' F' r U R U' r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-5",
+    "category": "2-CMLL",
+    "name": "CMLL · L",
+    "english": "CMLL · L",
+    "moves": "F' r U R' U' r' F R",
+    "triggers": [
+      "F' r U",
+      "R' U' r'",
+      "F R"
+    ],
+    "setupMoves": "R' F' r U R U' r' F",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-6",
+    "category": "2-CMLL",
+    "name": "CMLL · Anti-Sune",
+    "english": "CMLL · Anti-Sune",
+    "moves": "R U2 R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-7",
+    "category": "2-CMLL",
+    "name": "CMLL · Sune",
+    "english": "CMLL · Sune",
+    "moves": "R U R' U R U2 R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' U' R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-8",
+    "category": "2-CMLL",
+    "name": "CMLL · PLL T",
+    "english": "CMLL · PLL T",
+    "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "2-CMLL-9",
+    "category": "2-CMLL",
+    "name": "CMLL · PLL Y",
+    "english": "CMLL · PLL Y",
+    "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+    "triggers": [
+      "F",
+      "R U' R'",
+      "U'",
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-1",
+    "category": "CMLL",
+    "name": "CMLL · O 01",
+    "english": "CMLL · O 01",
+    "moves": "R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-2",
+    "category": "CMLL",
+    "name": "CMLL · O 02",
+    "english": "CMLL · O 02",
+    "moves": "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+    "triggers": [
+      "F",
+      "R U' R'",
+      "U'",
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U' R' F R U' R' U R U R' F'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-3",
+    "category": "CMLL",
+    "name": "CMLL · H 01",
+    "english": "CMLL · H 01",
+    "moves": "R U2 R2 F R F' U2 R' F R F'",
+    "triggers": [
+      "R U2 R2",
+      "F R F'",
+      "U2",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U2 F R' F' R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-4",
+    "category": "CMLL",
+    "name": "CMLL · H 02",
+    "english": "CMLL · H 02",
+    "moves": "R U2 R2 F R F' U2 R' F R F' R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U2 R2",
+      "F R F'",
+      "U2",
+      "R' F R F'",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' F R' F' R U2 F R' F' R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-5",
+    "category": "CMLL",
+    "name": "CMLL · H 03",
+    "english": "CMLL · H 03",
+    "moves": "r' U' R U' R' U R U' R' U2 r R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "r' U'",
+      "R U' R'",
+      "U",
+      "R U' R'",
+      "U2 r",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' r' U2 R U R' U' R U R' U r",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-6",
+    "category": "CMLL",
+    "name": "CMLL · H 04",
+    "english": "CMLL · H 04",
+    "moves": "R U2 R' U' R U R' U' R U' R'",
+    "triggers": [
+      "R U2 R'",
+      "U'",
+      "R U R' U'",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U R U' R' U R U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-7",
+    "category": "CMLL",
+    "name": "CMLL · Pi 01",
+    "english": "CMLL · Pi 01",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R"
+    ],
+    "setupMoves": "R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-8",
+    "category": "CMLL",
+    "name": "CMLL · Pi 02",
+    "english": "CMLL · Pi 02",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R U2 R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R",
+      "U2",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U2 R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-9",
+    "category": "CMLL",
+    "name": "CMLL · Pi 03",
+    "english": "CMLL · Pi 03",
+    "moves": "R U R' U R U' B U' B' R'",
+    "triggers": [
+      "R U R'",
+      "U R U'",
+      "B U' B'",
+      "R'"
+    ],
+    "setupMoves": "R B U B' U R' U' R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-10",
+    "category": "CMLL",
+    "name": "CMLL · Pi 04",
+    "english": "CMLL · Pi 04",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R U' R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R",
+      "U'",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-11",
+    "category": "CMLL",
+    "name": "CMLL · Pi 05",
+    "english": "CMLL · Pi 05",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R U R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R",
+      "U",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U' R' U2 R2 U R2 U R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-12",
+    "category": "CMLL",
+    "name": "CMLL · Pi 06",
+    "english": "CMLL · Pi 06",
+    "moves": "R U2 R2 U' R2 U' R2 U2 R2 U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U2 R2",
+      "U' R2 U'",
+      "R2 U2 R2",
+      "U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R2 U2 R2 U R2 U R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-13",
+    "category": "CMLL",
+    "name": "CMLL · U 01",
+    "english": "CMLL · U 01",
+    "moves": "r U R' U R U2 r2 U' R U' R' U2 r",
+    "triggers": [
+      "r U R'",
+      "U R U2",
+      "r2 U'",
+      "R U' R'",
+      "U2 r"
+    ],
+    "setupMoves": "r' U2 R U R' U r2 U2 R' U' R U' r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-14",
+    "category": "CMLL",
+    "name": "CMLL · U 02",
+    "english": "CMLL · U 02",
+    "moves": "F' U' L' U L F U R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "F' U' L'",
+      "U L F",
+      "U",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U' F' L' U' L U F",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-15",
+    "category": "CMLL",
+    "name": "CMLL · U 03",
+    "english": "CMLL · U 03",
+    "moves": "F' U' L' U L F",
+    "triggers": [
+      "F' U' L'",
+      "U L F"
+    ],
+    "setupMoves": "F' L' U' L U F",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-16",
+    "category": "CMLL",
+    "name": "CMLL · U 04",
+    "english": "CMLL · U 04",
+    "moves": "F' U' L' U L F R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "F' U' L'",
+      "U L F",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' F' L' U' L U F",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-17",
+    "category": "CMLL",
+    "name": "CMLL · U 05",
+    "english": "CMLL · U 05",
+    "moves": "R2 D R' U2 R D' R' U' R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R2 D R'",
+      "U2 R D'",
+      "R' U' R'",
+      "U' R' F",
+      "R2 U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U R D R' U2 R D' R2",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-18",
+    "category": "CMLL",
+    "name": "CMLL · U 06",
+    "english": "CMLL · U 06",
+    "moves": "R2 D R' U2 R D' R' U2 R'",
+    "triggers": [
+      "R2 D R'",
+      "U2 R D'",
+      "R' U2 R'"
+    ],
+    "setupMoves": "R U2 R D R' U2 R D' R2",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-19",
+    "category": "CMLL",
+    "name": "CMLL · T 01",
+    "english": "CMLL · T 01",
+    "moves": "r U R' U' r' F R F'",
+    "triggers": [
+      "r U R'",
+      "U' r' F",
+      "R F'"
+    ],
+    "setupMoves": "F R' F' r U R U' r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-20",
+    "category": "CMLL",
+    "name": "CMLL · T 02",
+    "english": "CMLL · T 02",
+    "moves": "F R' F R2 U' R' U' R U R' F2",
+    "triggers": [
+      "F R' F",
+      "R2 U'",
+      "R' U' R",
+      "U R' F2"
+    ],
+    "setupMoves": "F2 R U' R' U R U R2 F' R F'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-21",
+    "category": "CMLL",
+    "name": "CMLL · T 03",
+    "english": "CMLL · T 03",
+    "moves": "R' U' F U R U' R' F' R",
+    "triggers": [
+      "R' U' F",
+      "U",
+      "R U' R'",
+      "F' R"
+    ],
+    "setupMoves": "R' F R U R' U' F' U R",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-22",
+    "category": "CMLL",
+    "name": "CMLL · T 04",
+    "english": "CMLL · T 04",
+    "moves": "R' U' F U R U' R' F' R2 U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R' U' F",
+      "U",
+      "R U' R'",
+      "F' R2 U",
+      "R' U' R'",
+      "F R2 U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R2 F R U R' U' F' U R",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-23",
+    "category": "CMLL",
+    "name": "CMLL · T 05",
+    "english": "CMLL · T 05",
+    "moves": "R U R' U' R U' R' F' U' F R U R'",
+    "triggers": [
+      "R U R' U'",
+      "R U' R'",
+      "F' U' F",
+      "R U R'"
+    ],
+    "setupMoves": "R U' R' F' U F R U R' U R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-24",
+    "category": "CMLL",
+    "name": "CMLL · T 06",
+    "english": "CMLL · T 06",
+    "moves": "r U R' U' r' F R F' U2 R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "r U R'",
+      "U' r' F",
+      "R F' U2",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U2 F R' F' r U R U' r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-25",
+    "category": "CMLL",
+    "name": "CMLL · L 01",
+    "english": "CMLL · L 01",
+    "moves": "R U R' U R' F R F' U2 R' F R F'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R' F R F'",
+      "U2",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U2 F R' F' R U' R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-26",
+    "category": "CMLL",
+    "name": "CMLL · L 02",
+    "english": "CMLL · L 02",
+    "moves": "R U2 R2 F R F' R U2 R'",
+    "triggers": [
+      "R U2 R2",
+      "F R F'",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' F R' F' R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-27",
+    "category": "CMLL",
+    "name": "CMLL · L 03",
+    "english": "CMLL · L 03",
+    "moves": "F' r U R' U' r' F R",
+    "triggers": [
+      "F' r U",
+      "R' U' r'",
+      "F R"
+    ],
+    "setupMoves": "R' F' r U R U' r' F",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-28",
+    "category": "CMLL",
+    "name": "CMLL · L 04",
+    "english": "CMLL · L 04",
+    "moves": "R U2 R2 F R F' R U' R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U2 R2",
+      "F R F'",
+      "R U' R'",
+      "U' R' F",
+      "R2 U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U R' F R' F' R2 U2 R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-29",
+    "category": "CMLL",
+    "name": "CMLL · L 05",
+    "english": "CMLL · L 05",
+    "moves": "F R' F' R U R U' R'",
+    "triggers": [
+      "F R' F'",
+      "R U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' R' F R F'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-30",
+    "category": "CMLL",
+    "name": "CMLL · L 06",
+    "english": "CMLL · L 06",
+    "moves": "F' r U R' U' r' F R U' R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "F' r U",
+      "R' U' r'",
+      "F R U'",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U R' F' r U R U' r' F",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-31",
+    "category": "CMLL",
+    "name": "CMLL · Anti-Sune 01",
+    "english": "CMLL · Anti-Sune 01",
+    "moves": "r U2 R' U' R U' r'",
+    "triggers": [
+      "r U2",
+      "R' U' R",
+      "U' r'"
+    ],
+    "setupMoves": "r U R' U R U2 r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-32",
+    "category": "CMLL",
+    "name": "CMLL · Anti-Sune 02",
+    "english": "CMLL · Anti-Sune 02",
+    "moves": "r U2 R' U' R U' r' U R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "r U2",
+      "R' U' R",
+      "U' r' U",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U' r U R' U R U2 r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-33",
+    "category": "CMLL",
+    "name": "CMLL · Anti-Sune 03",
+    "english": "CMLL · Anti-Sune 03",
+    "moves": "r U2 R' U' R U' r' F R U' R' U' R U R' F' R U R' U' R' F R F'",
+    "triggers": [
+      "r U2",
+      "R' U' R",
+      "U' r' F",
+      "R U' R'",
+      "U'",
+      "R U R'",
+      "F'",
+      "R U R' U'",
+      "R' F R F'"
+    ],
+    "setupMoves": "F R' F' R U R U' R' F R U' R' U R U R' F' r U R' U R U2 r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-34",
+    "category": "CMLL",
+    "name": "CMLL · Anti-Sune 04",
+    "english": "CMLL · Anti-Sune 04",
+    "moves": "r U2 R' U' R U' r' U2 R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "r U2",
+      "R' U' R",
+      "U' r' U2",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U2 r U R' U R U2 r'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-35",
+    "category": "CMLL",
+    "name": "CMLL · Anti-Sune 05",
+    "english": "CMLL · Anti-Sune 05",
+    "moves": "R U R' U' R' F R2 U R' U' F'",
+    "triggers": [
+      "R U R' U'",
+      "R' F R2",
+      "U R' U'",
+      "F'"
+    ],
+    "setupMoves": "F U R U' R2 F' R U R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-36",
+    "category": "CMLL",
+    "name": "CMLL · Anti-Sune 06",
+    "english": "CMLL · Anti-Sune 06",
+    "moves": "R' F R U R' F' R F U' F'",
+    "triggers": [
+      "R' F",
+      "R U R'",
+      "F' R F",
+      "U' F'"
+    ],
+    "setupMoves": "F U F' R' F R U' R' F' R",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-37",
+    "category": "CMLL",
+    "name": "CMLL · Sune 01",
+    "english": "CMLL · Sune 01",
+    "moves": "r' U2 R U R' U r",
+    "triggers": [
+      "r' U2",
+      "R U R'",
+      "U r"
+    ],
+    "setupMoves": "r' U' R U' R' U2 r",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-38",
+    "category": "CMLL",
+    "name": "CMLL · Sune 02",
+    "english": "CMLL · Sune 02",
+    "moves": "F U R U' R2 F' R U R U' R'",
+    "triggers": [
+      "F U R",
+      "U' R2 F'",
+      "R U",
+      "R U' R'"
+    ],
+    "setupMoves": "R U R' U' R' F R2 U R' U' F'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-39",
+    "category": "CMLL",
+    "name": "CMLL · Sune 03",
+    "english": "CMLL · Sune 03",
+    "moves": "R U R' U R' F R F' R U2 R'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R' F R F'",
+      "R U2 R'"
+    ],
+    "setupMoves": "R U2 R' F R' F' R U' R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-40",
+    "category": "CMLL",
+    "name": "CMLL · Sune 04",
+    "english": "CMLL · Sune 04",
+    "moves": "F U R U2 R' U' R U R' F'",
+    "triggers": [
+      "F U",
+      "R U2 R'",
+      "U'",
+      "R U R'",
+      "F'"
+    ],
+    "setupMoves": "F R U' R' U R U2 R' U' F'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-41",
+    "category": "CMLL",
+    "name": "CMLL · Sune 05",
+    "english": "CMLL · Sune 05",
+    "moves": "r' U2 R U R' U r U2 R U R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "r' U2",
+      "R U R'",
+      "U r U2",
+      "R U R' U'",
+      "R' F R2",
+      "U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U' R' U2 r' U' R U' R' U2 r",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "CMLL-42",
+    "category": "CMLL",
+    "name": "CMLL · Sune 06",
+    "english": "CMLL · Sune 06",
+    "moves": "R U R' U R U' R' U' R' F R2 U' R' U' R U R' F'",
+    "triggers": [
+      "R U R'",
+      "U",
+      "R U' R'",
+      "U' R' F",
+      "R2 U'",
+      "R' U' R",
+      "U R' F'"
+    ],
+    "setupMoves": "F R U' R' U R U R2 F' R U R U R' U' R U' R'",
+    "tip": "So bốn góc U và hai đầu các hàng bên. Giữ nguyên hai khối trái, phải.",
+    "tipEn": "Read the U corners and the ends of the side rows. Preserve both blocks."
+  },
+  {
+    "id": "LSE-1",
+    "category": "LSE",
+    "name": "LSE · 01",
+    "english": "LSE · 01",
+    "moves": "M' U M U'",
+    "triggers": [
+      "M' U M",
+      "U'"
+    ],
+    "setupMoves": "U M' U' M",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-2",
+    "category": "LSE",
+    "name": "LSE · 02",
+    "english": "LSE · 02",
+    "moves": "M U' M' U",
+    "triggers": [
+      "M U' M'",
+      "U"
+    ],
+    "setupMoves": "U' M U M'",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-3",
+    "category": "LSE",
+    "name": "LSE · 03",
+    "english": "LSE · 03",
+    "moves": "M2 U2 M2 U2",
+    "triggers": [
+      "M2 U2 M2",
+      "U2"
+    ],
+    "setupMoves": "U2 M2 U2 M2",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-4",
+    "category": "LSE",
+    "name": "LSE · 04",
+    "english": "LSE · 04",
+    "moves": "M2 U M2 U2 M2 U M2",
+    "triggers": [
+      "M2 U M2",
+      "U2 M2 U",
+      "M2"
+    ],
+    "setupMoves": "M2 U' M2 U2 M2 U' M2",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-5",
+    "category": "LSE",
+    "name": "LSE · 05",
+    "english": "LSE · 05",
+    "moves": "M' U2 M U2",
+    "triggers": [
+      "M' U2 M",
+      "U2"
+    ],
+    "setupMoves": "U2 M' U2 M",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-6",
+    "category": "LSE",
+    "name": "LSE · 06",
+    "english": "LSE · 06",
+    "moves": "M U2 M' U2",
+    "triggers": [
+      "M U2 M'",
+      "U2"
+    ],
+    "setupMoves": "U2 M U2 M'",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-7",
+    "category": "LSE",
+    "name": "LSE · 07",
+    "english": "LSE · 07",
+    "moves": "M2 U' M2 U",
+    "triggers": [
+      "M2 U' M2",
+      "U"
+    ],
+    "setupMoves": "U' M2 U M2",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "LSE-8",
+    "category": "LSE",
+    "name": "LSE · 08",
+    "english": "LSE · 08",
+    "moves": "M U M' U'",
+    "triggers": [
+      "M U M'",
+      "U'"
+    ],
+    "setupMoves": "U M U' M'",
+    "tip": "Quan sát hướng sáu cạnh. M quay như mặt L, chỉ xoay lớp giữa.",
+    "tipEn": "Track the six edges. M turns the middle slice in the same direction as L."
+  },
+  {
+    "id": "BLOCK-1",
+    "category": "BLOCK",
+    "name": "FB · DL",
+    "english": "FB · DL",
+    "moves": "L2",
+    "triggers": [
+      "L2"
+    ],
+    "setupMoves": "L2",
+    "tip": "Khớp viên đáy và cặp cạnh góc của khối 1×2×3.",
+    "tipEn": "Match the anchor and edge-corner pair of the block."
+  },
+  {
+    "id": "BLOCK-2",
+    "category": "BLOCK",
+    "name": "FB · FL",
+    "english": "FB · FL",
+    "moves": "L' U' L",
+    "triggers": [
+      "L' U' L"
+    ],
+    "setupMoves": "L' U L",
+    "tip": "Khớp viên đáy và cặp cạnh góc của khối 1×2×3.",
+    "tipEn": "Match the anchor and edge-corner pair of the block."
+  },
+  {
+    "id": "BLOCK-3",
+    "category": "BLOCK",
+    "name": "SB · DR",
+    "english": "SB · DR",
+    "moves": "R2",
+    "triggers": [
+      "R2"
+    ],
+    "setupMoves": "R2",
+    "tip": "Khớp viên đáy và cặp cạnh góc của khối 1×2×3.",
+    "tipEn": "Match the anchor and edge-corner pair of the block."
+  },
+  {
+    "id": "BLOCK-4",
+    "category": "BLOCK",
+    "name": "SB · FR",
+    "english": "SB · FR",
+    "moves": "R U R'",
+    "triggers": [
+      "R U R'"
+    ],
+    "setupMoves": "R U' R'",
+    "tip": "Khớp viên đáy và cặp cạnh góc của khối 1×2×3.",
+    "tipEn": "Match the anchor and edge-corner pair of the block."
   }
 ]

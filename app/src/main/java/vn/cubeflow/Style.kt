@@ -25,8 +25,9 @@ val ink: Ink @Composable get() = LocalInk.current
 val pill=RoundedCornerShape(999.dp)
 val tileShape=RoundedCornerShape(12.dp)
 val cardShape=RoundedCornerShape(18.dp)
-@Composable fun FlatTheme(content: @Composable () -> Unit) {
-    val dark=isSystemInDarkTheme()
+@Composable fun themeDark(theme: Int)=when(theme) { 1 -> false; 2 -> true; else -> isSystemInDarkTheme() }
+@Composable fun FlatTheme(theme: Int,content: @Composable () -> Unit) {
+    val dark=themeDark(theme)
     val c=if (dark) night else light
     val colors=(if (dark) darkColorScheme() else lightColorScheme()).copy(primary=c.blue, surface=c.card,
         background=c.bg, onSurface=c.text, onBackground=c.text, outline=c.border, error=c.bad)

@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.encodeToString
 
-enum class StageMode { IDLE, SCRAMBLING, READY, INSPECTION, RUNNING, FINISHED, RESYNC }
+enum class StageMode { IDLE, GENERATING, SCRAMBLING, READY, INSPECTION, RUNNING, FINISHED, RESYNC }
 class Race(private val s: Session,private val scope: CoroutineScope) {
     var target by mutableStateOf(Target.FULL)
         private set
@@ -20,7 +20,9 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
     private val turns=mutableListOf<TimedMove>()
     private val trajectory=mutableListOf<Sample>()
     private var alerts: Job?=null
+    private var generation: Job?=null
     fun stop(interrupted: Boolean=false) {
+        generation?.cancel()
         alerts?.cancel()
         guide=null
         mode=if(interrupted) StageMode.RESYNC else StageMode.IDLE
@@ -30,9 +32,23 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
         stop()
         target=kind
         if(!s.virtual && (!s.frame.state.isSolved() || s.ble.connectionState.value!=ConnectionState.CONNECTED)) return
-        do {
-            sequence=generate(kind,s.library)
-        } while(kind.finished(CubeState().apply(sequence)))
+        val uniform=s.data.settings.value.randomState && kind in listOf(Target.FULL,Target.ROUX,Target.BASIC,Target.CROSS,Target.FB)
+        mode=StageMode.GENERATING
+        s.show(CubeState())
+        generation=scope.launch {
+            val seq=withContext(Dispatchers.Default) {
+                var candidate: List<Move>
+                do {
+                    ensureActive()
+                    candidate=if(uniform) s.catalog.randomScramble() else generate(kind,s.library)
+                } while(kind.finished(CubeState().apply(candidate)))
+                candidate
+            }
+            begin(seq)
+        }
+    }
+    private fun begin(seq: List<Move>) {
+        sequence=seq
         engine=AlgorithmTrainerEngine(sequence)
         guide=engine!!.guide()
         mode=StageMode.SCRAMBLING
@@ -60,6 +76,7 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
         if(trajectory.isEmpty() || ms-trajectory.last().at>=32) trajectory+=Sample(ms,q)
     }
     fun turn(e: CubeMoveEvent,state: CubeState) {
+        if(mode==StageMode.GENERATING) stop(true)
         if(mode==StageMode.SCRAMBLING) {
             val t=engine!!
             s.feedback(t.input(e.move))

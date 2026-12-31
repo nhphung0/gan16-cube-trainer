@@ -1,6 +1,7 @@
 package vn.cubeflow
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -9,18 +10,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-private fun Boolean.t(vi: String,en: String)=if(this) vi else en
+import androidx.compose.ui.res.stringResource as str
 
 @Composable fun LearningPanel(s: Session,p: Settings) {
     val course=s.lessons
     val vi=p.language=="vi"
-    Segments(listOf(vi.t("Học từ khối đã xáo","Solve my cube"),vi.t("Luyện công thức","Case drills")),
+    Segments(listOf(str(R.string.study_solve_my_cube),str(R.string.study_case_drills)),
         if(course.enabled) 0 else 1) { course.mode(it==0) }
+    var picker by remember { mutableStateOf(false) }
+    if(picker) MethodPicker(course,vi) { picker=false }
     if(!course.enabled) {
-        TrainerPanel(s,p)
+        Action(course.method.title(vi)+"  ▾",Modifier.fillMaxWidth()) { picker=true }
+        TrainerPanel(s,p) { picker=true }
         return
     }
-    var picker by remember { mutableStateOf(false) }
+    if(course.options.stage!="ALL") Label(str(R.string.single_stage)+" · "+stageName(course.options.stage),13,ink.blue,true)
     var roadmap by remember { mutableStateOf(false) }
     val synced by s.ble.synced.collectAsStateWithLifecycle()
     val step=course.active
@@ -29,19 +33,18 @@ private fun Boolean.t(vi: String,en: String)=if(this) vi else en
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Action(course.method.title(vi)+"  ▾",Modifier.weight(1f)) { picker=true }
         if(step!=null || course.complete) {
-            Action(vi.t("Lộ trình","Steps")+"  ${minOf(course.index+1,course.plan.size)}/${course.plan.size}") { roadmap=true }
+            Action(str(R.string.study_steps)+"  ${minOf(course.index+1,course.plan.size)}/${course.plan.size}") { roadmap=true }
         }
-        if(s.virtual && (step!=null || course.complete)) Action(vi.t("Xáo mới","Shuffle")) { course.shuffle() }
+        if(s.virtual && (step!=null || course.complete)) Action(str(R.string.study_shuffle)) { course.shuffle() }
     }
-    if(picker) MethodPicker(course,vi) { picker=false }
     if(roadmap && course.plan.isNotEmpty()) AppDialog(onDismissRequest={ roadmap=false }) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Label(course.method.title(vi),18,bold=true,modifier=Modifier.weight(1f))
-                Action(vi.t("Xong","Done")) { roadmap=false }
+                Action(str(R.string.study_done)) { roadmap=false }
             }
-            Label(if(s.virtual) vi.t("Chạm một bước để tập lại từ thế đầu của bước đó.","Tap a step to practice it from its starting position.")
-                else vi.t("Tiến độ theo các nước xoay trên GAN.","Progress follows your turns on the GAN."),14,ink.muted)
+            Label(if(s.virtual) str(R.string.study_tap_a_step_to_practice_it)
+                else str(R.string.study_progress_follows_your_turns_on_the),14,ink.muted)
             course.plan.forEachIndexed { i,item ->
                 val tint=when { i<course.index -> ink.good; i==course.index -> ink.blue; else -> ink.muted }
                 Column(Modifier.fillMaxWidth().clip(tileShape).background(tint.copy(alpha=.08f))
@@ -52,102 +55,154 @@ private fun Boolean.t(vi: String,en: String)=if(this) vi else en
             }
         }
     }
+    var help by remember { mutableStateOf(false) }
+    var preview by remember(course.plan) { mutableStateOf<LessonStep?>(null) }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        if(step!=null) {
+            val scroll=rememberScrollState()
+            Row(Modifier.weight(1f).horizontalScroll(scroll),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                course.plan.forEachIndexed { i,entry ->
+                    if(i==0 || entry.stage!=course.plan[i-1].stage) {
+                        val active=entry.stage==step.stage && course.index>=i && course.plan.subList(i,course.index+1).all { it.stage==entry.stage }
+                        val bring=remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                        LaunchedEffect(active) { if(active) bring.bringIntoView() }
+                        Action(stageName(entry.stage),Modifier.bringIntoViewRequester(bring),active) {
+                            if(s.virtual) course.restart(i) else preview=entry
+                        }
+                    }
+                }
+            }
+        }
+        Action(str(R.string.notation_help)) { help=true }
+        if(ready && !course.busy && !s.frame.state.isSolved() && course.options.stage in listOf("ALL","FB","CROSS"))
+            Action(str(R.string.optimal_hint,if(course.method==Method.ROUX) "FB" else "Cross")) { course.analyze(optimal=true) }
+    }
+    if(help) AppDialog(onDismissRequest={ help=false }) {
+        CardBox(Modifier.verticalScroll(rememberScrollState())) {
+            Label(str(R.string.notation_help),18,bold=true)
+            Label(str(R.string.notation_detail))
+            Action(str(R.string.close)) { help=false }
+        }
+    }
+    preview?.let { item -> AppDialog(onDismissRequest={ preview=null }) {
+        CardBox(Modifier.verticalScroll(rememberScrollState())) {
+            Label(item.title,18,bold=true)
+            CaseDiagram(item.previewFaces,p,item.stage,Modifier.width(164.dp))
+            Label(item.reason)
+            Label(item.turns.joinToString(" "),mono=true)
+            Action(str(R.string.close)) { preview=null }
+        }
+    } }
     CardBox {
         when {
+            course.noShortPath -> {
+                Label(str(R.string.no_short),15,ink.warn)
+                Action(str(R.string.replan_skip)) { course.analyze() }
+            }
             !ready -> {
-                Label(vi.t("Chờ đồng bộ 6 mặt","Waiting for 6 faces"),18,bold=true)
-                Action(vi.t("Mở kết nối","Connection details")) { s.bluetoothOpen=true }
+                Label(str(R.string.study_waiting_for_6_faces),18,bold=true)
+                Action(str(R.string.study_connection_details)) { s.bluetoothOpen=true }
             }
             course.busy -> {
-                Label(vi.t("Đang đọc thế Rubik…","Analyzing the cube…"),16,bold=true)
+                Label(str(R.string.study_analyzing_the_cube),16,bold=true)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             course.invalid -> {
-                Label(vi.t("Chưa lập được bài cho thế này. Hãy kiểm tra sáu mặt rồi thử lại.",
-                    "Could not plan this state. Check all six faces and retry."),15,ink.warn)
-                Action(vi.t("Đọc lại","Retry")) { if(s.virtual) course.analyze() else s.ble.readFaces() }
+                Label(str(R.string.study_could_not_plan_this_state_check),15,ink.warn)
+                Action(str(R.string.study_retry)) { if(s.virtual) course.analyze() else s.ble.readFaces() }
             }
             step!=null && g!=null -> {
                 val left=course.plan.size-course.index-1
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Label(step.title,18,bold=true,modifier=Modifier.weight(1f))
-                    Label(vi.t("Còn $left bước sau","$left more steps"),12,ink.muted)
+                    Label(str(R.string.study_more_steps,left),12,ink.muted)
                 }
+                if(g.wrong) Action(str(R.string.replan_skip),tint=ink.bad) { course.analyze() }
                 GuideStrip(g)
                 val hint=g.hint
                 if(hint!=null) {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Label(direction(hint,vi),14,if(g.wrong) ink.bad else ink.text,true,Modifier.weight(1f))
-                        if(s.virtual) Action(vi.t("Xoay ","Turn ")+hint,primary=true) { s.data.mock.turn(hint) }
+                        Label(direction(hint),14,if(g.wrong) ink.bad else ink.text,true,Modifier.weight(1f))
+                        if(s.virtual) Action(str(R.string.study_turn)+" "+hint,primary=true) { s.data.mock.turn(hint) }
                     }
                 }
                 HorizontalDivider(color=ink.border)
-                Label(vi.t("Nhận diện lúc đầu bước","At the start of this step"),13,ink.blue,true)
-                Label(step.observation,14,mono=true)
-                FaceStrip(course.preview(step),p)
-                Label(vi.t("Mục tiêu và lý do","Goal and reason"),13,ink.blue,true)
+                Label(str(R.string.study_at_the_start_of_this_step),13,ink.blue,true)
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                    CaseDiagram(course.preview(step),p,step.stage,Modifier.weight(1f).heightIn(max=160.dp))
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                        Label(str(R.string.goal_caption),13,ink.good,true)
+                        val target=remember(step) { CubeState(step.previewFaces).apply(step.turns).faces }
+                        CaseDiagram(target,p,step.stage,Modifier.fillMaxWidth().heightIn(max=136.dp))
+                    }
+                }
+                Label(str(R.string.study_goal_and_reason),13,ink.blue,true)
                 Label(step.reason,15)
-                if(step.standard!=step.turns) {
-                    Label(vi.t("Công thức M/U tương đương. Dòng hướng dẫn dùng các mặt ngoài để GAN ghi nhận được từng nước.",
-                        "Equivalent M/U notation. Follow the outer turns above so GAN can register each move."),13,ink.muted)
+                if(!s.virtual && step.standard!=step.turns && step.stage!="LSE") Label(str(R.string.ghost_note),13,ink.muted)
+                if(course.hardwareRotation) Label(str(R.string.no_gyro_note),13,ink.muted)
+                if(step.standard!=step.turns && step.stage=="LSE") {
+                    Label(str(R.string.study_equivalent_m_u_notation_follow_the),13,ink.muted)
                     Label(step.standard.joinToString(" "),14,mono=true)
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                    if(s.virtual) Action(vi.t("Tập lại bước","Retry step")) { course.restart(course.index) }
-                    Action(vi.t("Phân tích lại","Replan")) { course.analyze() }
+                    if(s.virtual) Action(str(R.string.study_retry_step)) { course.restart(course.index) }
+                    Action(str(R.string.study_replan)) { course.analyze() }
                 }
             }
             else -> {
-                Label(if(course.complete) vi.t("Đã giải đủ 6 mặt!","All six faces solved!")
-                    else vi.t("Bắt đầu từ bất kỳ thế xáo nào","Start from any scramble"),19,
+                Label(if(course.stageDone || course.complete && course.options.stage!="ALL") str(R.string.stage_done) else if(course.complete) str(R.string.study_all_six_faces_solved)
+                    else str(R.string.study_start_from_any_scramble),19,
                     if(course.complete) ink.good else ink.text,true)
-                if(course.complete) Label(vi.t("Hoàn thành ${course.plan.size} bước theo ${course.method.title(vi)}.",
-                    "Completed ${course.plan.size} steps with ${course.method.title(vi)}."),14,ink.muted)
-                Label(methodInfo(course.method,vi),14,ink.muted)
-                Label(if(s.virtual) vi.t("Xáo ngẫu nhiên hoặc tự xoay bằng bàn phím bên dưới. Đổi phương pháp bằng nút phía trên.",
-                    "Shuffle or use the keypad below. Use the button above to change methods.")
-                    else vi.t("Xáo GAN tùy ý rồi dừng tay. Nếu đã có bài cũ, chọn Phân tích lại để bắt đầu từ thế mới.",
-                        "Scramble your GAN and pause. Use Replan to replace an earlier lesson."),14)
-                if(s.virtual) Action(vi.t("Xáo và học","Shuffle and learn"),Modifier.fillMaxWidth(),true) { course.shuffle() }
-                else Action(vi.t("Đọc lại 6 mặt","Refresh faces")) { s.ble.readFaces() }
+                if(course.complete) Label(str(R.string.study_completed_steps_with,course.plan.size,course.method.title(vi)),14,ink.muted)
+                Label(methodInfo(course.method),14,ink.muted)
+                Label(if(s.virtual) str(R.string.study_shuffle_or_use_the_keypad_below)
+                    else str(R.string.study_scramble_your_gan_and_pause_use),14)
+                if(s.virtual) Action(str(R.string.study_shuffle_and_learn),Modifier.fillMaxWidth(),true) { course.shuffle() }
+                else Action(str(R.string.study_refresh_faces)) { s.ble.readFaces() }
             }
         }
     }
-    Label(vi.t("U trên · D dưới · F trước · B sau · R phải · L trái. DF → UR (D → R) nghĩa là cạnh DF ở UR, nhãn D hướng sang phải.",
-        "U top · D bottom · F front · B back · R right · L left. DF → UR (D → R) means DF is at UR with D facing right."),13,ink.muted)
-    Label(vi.t("Kéo hai ngón để đổi góc nhìn. Vặn hai ngón để xoay quanh trục nhìn. Chạm đúp để đặt lại.",
-        "Drag two fingers to orbit, twist to roll, and double-tap to reset."),13,ink.muted)
 }
 
-private fun direction(m: Move,vi: Boolean): String {
+@Composable private fun direction(m: Move): String {
     val face=when(m.face) {
-        'U' -> vi.t("trên","top")
-        'D' -> vi.t("dưới","bottom")
-        'R' -> vi.t("phải","right")
-        'L' -> vi.t("trái","left")
-        'F' -> vi.t("trước","front")
-        'M' -> vi.t("trái","left")
-        else -> vi.t("sau","back")
+        'U' -> str(R.string.study_top)
+        'D' -> str(R.string.study_bottom)
+        'R' -> str(R.string.study_right)
+        'L' -> str(R.string.study_left)
+        'F' -> str(R.string.study_front)
+        'M' -> str(R.string.study_left)
+        else -> str(R.string.study_back)
     }
     val how=when(m.q) {
-        1 -> vi.t("90° theo chiều kim đồng hồ","90° clockwise")
+        1 -> str(R.string.study_90_clockwise)
         2 -> "180°"
-        else -> vi.t("90° ngược chiều kim đồng hồ","90° counterclockwise")
+        else -> str(R.string.study_90_counterclockwise)
     }
-    return if(m.face=='M') vi.t("Nhìn từ bên trái, xoay lớp giữa $how.","From the left, turn the middle slice $how.")
-        else vi.t("Nhìn thẳng mặt $face, xoay $how.","Look at the $face face and turn $how.")
+    return if(m.face=='M') str(R.string.study_from_the_left_turn_the_middle,how)
+        else str(R.string.study_look_at_the_face_and_turn,face,how)
 }
 
 @Composable private fun MethodPicker(course: LessonSession,vi: Boolean,close: ()->Unit) {
     var chosen by remember { mutableStateOf(course.methods) }
+    var settings by remember(chosen.first()) { mutableStateOf(if(chosen.first()==course.method) course.options
+        else course.options.copy(stage="ALL",oll=0,pll=0)) }
+    var options by remember { mutableStateOf(false) }
     AppDialog(onDismissRequest=close) {
         CardBox {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Label(vi.t("Chọn cách học","Methods"),18,bold=true,modifier=Modifier.weight(1f))
-                Action(vi.t("Xong","Done"),primary=true) { course.choose(chosen); close() }
+                Label(str(R.string.study_methods),18,bold=true,modifier=Modifier.weight(1f))
+                Action(str(R.string.study_done),primary=true) { course.choose(chosen,settings); close() }
             }
-            Label(vi.t("Tích để lưu nhiều cách. Chạm tên để học ngay theo cách đó.",
-                "Check several to save. Tap a name to use that method now."),13,ink.muted)
+            Segments(listOf(str(R.string.study_options),str(R.string.stage_custom)),if(options) 1 else 0) { options=it==1 }
+            if(options) {
+                Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                    Label(chosen.first().title(vi),16,ink.blue,true)
+                    StudyOptions(chosen.first(),settings) { settings=it }
+                }
+                return@CardBox
+            }
+            Label(str(R.string.study_check_several_to_save_tap_a),13,ink.muted)
             Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())) {
                 Method.entries.forEach { m ->
                     val active=m==chosen.first()
@@ -157,7 +212,7 @@ private fun direction(m: Move,vi: Boolean): String {
                         Column(Modifier.weight(1f).clickable { course.choose(listOf(m)+(chosen-m)); close() }.padding(vertical=5.dp)) {
                             Label(m.title(vi)+(if(active) "  ●" else ""),16,if(active) ink.blue else ink.text,true)
                             Label(m.path,12,ink.blue)
-                            Label(methodInfo(m,vi),13,ink.muted)
+                            Label(methodInfo(m),13,ink.muted)
                         }
                     }
                     HorizontalDivider(color=ink.border)
@@ -166,15 +221,10 @@ private fun direction(m: Move,vi: Boolean): String {
         }
     }
 }
-private fun methodInfo(m: Method,vi: Boolean)=when(m) {
-    Method.BASIC -> vi.t("Giải từng tầng. Làm dấu cộng, đặt bốn góc, chèn bốn cạnh rồi xử lý tầng cuối.",
-        "Solve layer by layer. Cross, four corners, four middle edges, then the last layer.")
-    Method.TWO -> vi.t("Ghép 4 cặp F2L. Học 10 trường hợp OLL và 6 PLL, tách góc và cạnh.",
-        "Pair four F2L slots. Learn 10 OLL and 6 PLL cases in separate corner and edge passes.")
-    Method.MIXED -> vi.t("41 F2L · 10 OLL hai bước · 21 PLL một bước.",
-        "41 F2L · 10 two-look OLL · 21 one-look PLL cases.")
-    Method.FULL -> vi.t("41 F2L · 57 OLL · 21 PLL. Nhận dạng một lần cho mỗi phần của tầng cuối.",
-        "41 F2L · 57 OLL · 21 PLL. One recognition pass per last-layer phase.")
-    Method.ROUX -> vi.t("Dựng khối trái và phải 1×2×3. Xử lý góc bằng CMLL hai bước, kết thúc bằng 6 cạnh LSE.",
-        "Build left and right 1×2×3 blocks, use two-look CMLL, then solve the last six edges.")
+@Composable private fun methodInfo(m: Method)=when(m) {
+    Method.BASIC -> str(R.string.study_solve_layer_by_layer_cross_four)
+    Method.TWO -> str(R.string.study_pair_four_f2l_slots_learn_10)
+    Method.MIXED -> str(R.string.study_41_f2l_10_two_look_oll)
+    Method.FULL -> str(R.string.study_41_f2l_57_oll_21_pll)
+    Method.ROUX -> str(R.string.study_build_left_and_right_1_2)
 }

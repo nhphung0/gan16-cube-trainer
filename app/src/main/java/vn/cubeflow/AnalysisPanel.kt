@@ -11,13 +11,14 @@ import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.roundToInt
 
 private fun score(value: Long?)=when { value==null -> "—"; value<0 -> "DNF"; else -> seconds(value) }
 private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penalty==2) " +" else ""
-@Composable private fun Target.label() = when(this) { Target.FULL -> str(R.string.full); Target.CROSS -> "Cross"; else -> name }
+@Composable private fun Target.label() = when(this) { Target.FULL -> "CFOP"; Target.BASIC -> str(R.string.basic); Target.ROUX -> "Roux"; Target.CROSS -> "Cross"; else -> name }
 @Composable fun TimerPanel(s: Session) {
     val race=s.race
     val rows by s.solves.collectAsStateWithLifecycle()
@@ -30,11 +31,15 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
     }
     CardBox {
         val g=race.guide
-        if(g!=null) {
+        if(race.mode==StageMode.GENERATING) {
+            Label(str(R.string.generating),15,ink.muted)
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        } else if(g!=null) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Label(str(R.string.scrambling),18,bold=true,modifier=Modifier.weight(1f))
                 Action(str(R.string.scramble)) { race.start() }
             }
+            if(g.wrong) Action(str(R.string.skip_move),tint=ink.bad) { race.start() }
             GuideStrip(g)
             Label(race.sequence.joinToString(" "),14,ink.muted,mono=true)
         } else if(race.mode==StageMode.IDLE || race.mode==StageMode.RESYNC) {
@@ -87,22 +92,34 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
 }
 
 @Composable fun HistoryPanel(s: Session) {
-    val rows by s.solves.collectAsStateWithLifecycle()
+    val all by s.solves.collectAsStateWithLifecycle()
+    var filter by remember { mutableStateOf<Target?>(null) }
+    var editing by remember { mutableStateOf<Solve?>(null) }
+    editing?.let { row -> EditSolve(s,row) { editing=null } }
+    val rows=remember(all,filter) { all.filter { filter==null || it.target==filter?.name } }
     var selected by remember { mutableStateOf<Solve?>(null) }
     val current=selected
     if(current!=null) {
         Viewer(s,current) { selected=null }
         return
     }
+    HistoryFiles(s,all)
+    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        Action(str(R.string.all_stages),primary=filter==null) { filter=null }
+        Target.entries.forEach { target -> Action(target.label(),primary=filter==target) { filter=target } }
+    }
     if(rows.isEmpty()) {
         CardBox { Label(str(R.string.empty),20,bold=true); Label(str(R.string.no_solve),14,ink.muted) }
         return
     }
     val format=remember { SimpleDateFormat("dd/MM · HH:mm",Locale.getDefault()) }
-    val recent=rows.filter { it.target==rows.first().target }.mapNotNull { it.total }.take(20).reversed()
+    val totals=remember(rows) { rows.filter { it.target==rows.first().target }.map { it.total } }
+    val recent=totals.filterNotNull().take(20).reversed()
     CardBox {
         Label(str(R.string.trend)+" · "+Target.valueOf(rows.first().target).label(),18,bold=true)
         if(recent.isNotEmpty()) Trend(recent)
+        Metrics("ao5" to score(trimmed(totals,5)),"ao12" to score(trimmed(totals,12)),
+            "ao50" to score(trimmed(totals,50)),"ao100" to score(trimmed(totals,100)))
     }
     var limit by remember { mutableIntStateOf(20) }
     CardBox {
@@ -114,6 +131,7 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
                     Label(solve.display(),18,if(solve.penalty==0) ink.text else ink.warn,true)
                     Label(format.format(Date(solve.date))+"  ·  "+Target.valueOf(solve.target).label(),12,ink.muted)
                 }
+                Action(str(R.string.hist_edit)) { editing=solve }
                 Label(str(R.string.replay)+"  ›",14,ink.blue,true)
             }
             HorizontalDivider(color=ink.border)
@@ -195,11 +213,13 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
         Label("$index/$end   ·   "+seconds(replay.at(index))+" s   ·   "+(replay.turns.getOrNull(index-1)?.notation ?: "—"),15,bold=true)
     }
     CardBox {
-        Label("CFOP",20,bold=true)
+        val method=Target.valueOf(solve.target).method
+        Label(when(method) { Method.BASIC -> str(R.string.basic); Method.ROUX -> "Roux"; else -> "CFOP" },20,bold=true)
         replay.phases.forEach { phase ->
             Column(Modifier.fillMaxWidth().clickable { playing=false; seek(phase.end) },verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Row(Modifier.fillMaxWidth()) {
-                    Label(phase.name,15,if(phase.end==index) ink.blue else ink.text,true,Modifier.weight(1f))
+                    val name=if(method==Method.BASIC) str(R.string.beginner_phase).split(" / ")[beginnerNames.indexOf(phase.name)] else phase.name
+                    Label(name,15,if(phase.end==index) ink.blue else ink.text,true,Modifier.weight(1f))
                     Label(seconds(phase.duration)+" s   ·   "+phase.moves+" "+str(R.string.turns)+"   ·   "+decimal(phase.tps)+" TPS",14)
                 }
                 Box(Modifier.fillMaxWidth().height(7.dp).background(ink.second,pill)) {
@@ -207,6 +227,71 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
                 }
                 Label(str(R.string.pauses)+" "+seconds(phase.pause)+" s    ·    "+str(R.string.rotations)+" "+phase.rotations,12,
                     if(phase.pause>350) ink.warn else ink.muted)
+            }
+        }
+    }
+}
+
+@Composable private fun HistoryFiles(s: Session,rows: List<Solve>) {
+    var csv by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var notice by remember { mutableStateOf("") }
+    val scope=rememberCoroutineScope()
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val resolver=s.data.app.contentResolver
+    val save=androidx.activity.compose.rememberLauncherForActivityResult(
+        remember(csv) { androidx.activity.result.contract.ActivityResultContracts.CreateDocument(if(csv) "text/csv" else "application/json") }
+    ) { uri ->
+        if(uri!=null) scope.launch {
+            notice=try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val text=SolveFiles.export(rows,csv)
+                    checkNotNull(resolver.openOutputStream(uri,"wt")).bufferedWriter().use { it.write(text) }
+                }
+                context.getString(R.string.hist_saved)
+            } catch(e: Exception) { context.getString(R.string.hist_bad) }
+        }
+    }
+    val load=androidx.activity.compose.rememberLauncherForActivityResult(
+        remember { androidx.activity.result.contract.ActivityResultContracts.OpenDocument() }
+    ) { uri ->
+        if(uri!=null) scope.launch {
+            notice=try {
+                val count=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val imported=SolveFiles.read(checkNotNull(resolver.openInputStream(uri)))
+                    val fresh=SolveFiles.newRows(imported,s.data.history.allSolves())
+                    if(fresh.isNotEmpty()) s.data.history.importSolves(fresh)
+                    fresh.size
+                }
+                context.getString(R.string.hist_loaded,count)
+            } catch(e: Exception) { context.getString(R.string.hist_bad) }
+        }
+    }
+    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.weight(1f)) { Segments(listOf("JSON","CSV"),if(csv) 1 else 0) { csv=it==1 } }
+        Action(str(R.string.hist_export)) { save.launch(if(csv) "CubeFlow.csv" else "CubeFlow.json") }
+        Action(str(R.string.hist_import)) { load.launch(arrayOf("application/json","text/*","application/octet-stream","application/vnd.ms-excel")) }
+    }
+    if(notice.isNotBlank()) Label(notice,14,ink.muted)
+}
+
+@Composable private fun EditSolve(s: Session,row: Solve,close: ()->Unit) {
+    var confirm by remember { mutableStateOf(false) }
+    AppDialog(onDismissRequest=close) {
+        CardBox(Modifier.verticalScroll(rememberScrollState())) {
+            Label(row.display(),20,bold=true)
+            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                for(k in listOf(2,-1)) Action(if(k==2) "+2" else "DNF",primary=row.penalty==k) {
+                    s.data.scope.launch { s.data.history.editSolve(row.copy(penalty=if(row.penalty==k) 0 else k)) }
+                    close()
+                }
+                Action(str(R.string.close)) { close() }
+            }
+            if(confirm) Label(str(R.string.hist_confirm),15,ink.bad,true)
+            Action(str(R.string.hist_delete),tint=ink.bad,primary=confirm) {
+                if(!confirm) confirm=true else {
+                    s.data.scope.launch { s.data.history.removeSolve(row) }
+                    close()
+                }
             }
         }
     }

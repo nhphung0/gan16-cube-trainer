@@ -27,32 +27,26 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
         }
     }
 }
-private fun drillGoal(a: Algorithm,vi: Boolean): String {
-    fun say(v: String,e: String)=if(vi) v else e
+@Composable private fun drillGoal(a: Algorithm): String {
     return when(a.category) {
-        "F2L" -> say("Ghép góc DFR và cạnh FR vào khe trước phải. Sau bước cuối, cả hai viên phải khớp với tâm F và R, dấu cộng D vẫn nguyên.",
-            "Pair DFR and FR in the front-right slot. Both pieces should match F and R while preserving the D cross.")
+        "F2L" -> str(R.string.study_pair_dfr_and_fr_in_the)
         "OLL","2-OLL" -> {
             val edge=a.category=="2-OLL" && a.id.substringAfterLast('-').toInt()<=3
-            if(edge) say("Chỉ xét bốn cạnh U. Tạo dấu cộng trước để tách việc định hướng góc thành bài riêng.",
-                "Focus on the four U edges. Build a cross to isolate corner orientation.")
-            else say("Đưa các nhãn U lên trên, giữ nguyên hai tầng dưới. Màu bên chưa cần khớp vì PLL sẽ đổi vị trí các viên.",
-                "Face all U stickers up without disturbing the lower layers. PLL handles side alignment later.")
+            if(edge) str(R.string.study_focus_on_the_four_u_edges)
+            else str(R.string.study_face_all_u_stickers_up_without)
         }
         "PLL","2-PLL" -> {
-            val start=CubeState().apply(outerTurns(moves(a.moves)).inverse())
-            val displaced=listOf("UF","UR","UB","UL","UFR","UBR","UBL","UFL").filterNot(start::fixed)
-            val targets=displaced.joinToString("  ") { positionName(start.locate(it))+"→"+positionName(home(it)) }
-            say("Đổi vị trí theo màu tâm, giữ nguyên hướng mặt U. Vị trí hiện tại → đích\n",
-                "Match centers without flipping U. Current position → destination\n")+targets
+            str(R.string.study_match_centers_without_flipping_u_follow)
         }
-        else -> say("Giữ D ở dưới và F ở trước. So lại các ô vừa di chuyển với màu tâm khi kết thúc.",
-            "Keep D down and F in front. Check moved stickers against their centers when done.")
+        "CMLL","2-CMLL" -> str(R.string.study_solve_the_four_u_corners_and)
+        "LSE" -> str(R.string.study_use_m_and_u_to_finish)
+        else -> str(R.string.study_keep_d_down_and_f_in)
     }
 }
 
-@Composable fun TrainerPanel(s: Session,p: Settings) {
+@Composable fun TrainerPanel(s: Session,p: Settings,methods: ()->Unit) {
     var picker by remember { mutableStateOf(false) }
+    val available=remember(s.lessons.method,s.lessons.options) { s.drillSet() }
     val a=s.algorithm
     val vi=p.language=="vi"
     val g=s.guide
@@ -71,16 +65,17 @@ private fun drillGoal(a: Algorithm,vi: Boolean): String {
             if(r!=null) Action(str(R.string.next),primary=true) { s.nextCase() }
         }
         val records by s.mastery.collectAsStateWithLifecycle()
-        val group=remember(a.category) { s.library.filter { it.category==a.category } }
+        val group=remember(a.category,available) { available.filter { it.category==a.category } }
         val left=group.count { c -> records.none { it.id==c.id && it.reps>0 } }
-        Label(if(vi) "Còn $left/${group.size} trường hợp chưa đạt trong nhóm" else
-            "$left/${group.size} cases still to pass in this group",13,ink.blue,true)
+        Label(str(R.string.remaining_cases,left,group.size),13,ink.blue,true)
         Label(if(vi) a.tip else a.tipEn,14,ink.muted)
         if(s.level==0) {
             val start=remember(a) { CubeState().apply(moves(a.setupMoves)) }
-            FaceStrip(start.faces,p)
-            Label(drillGoal(a,vi),14)
+            CaseDiagram(start.faces,p,a.category,Modifier.width(162.dp))
+            Label(drillGoal(a),14)
+            a.alts.forEach { seq -> Label("≡  "+seq,14,ink.blue,mono=true) }
         }
+        if(g?.wrong==true) Action(str(R.string.skip_move),tint=ink.bad) { s.nextCase() }
         if(g!=null && s.level==1 && !g.visible) {
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.horizontalScroll(rememberScrollState())) {
                 g.steps.forEachIndexed { i,_ ->
@@ -98,30 +93,51 @@ private fun drillGoal(a: Algorithm,vi: Boolean): String {
         if(!s.virtual && g==null && r==null) Label(str(R.string.physical_tip),14,ink.muted)
     }
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-        Action(str(R.string.library)+"  ·  "+s.library.size,Modifier.weight(1f)) { picker=true }
+        Action(str(R.string.library)+"  ·  "+available.size,Modifier.weight(1f)) { picker=true }
         Action(str(R.string.weak),Modifier.weight(1f)) { s.weakDrill() }
     }
     if(picker) AppDialog(onDismissRequest={ picker=false }) {
         var category by remember { mutableStateOf(a.category) }
+        var query by remember { mutableStateOf("") }
+        var status by remember { mutableIntStateOf(0) }
+        val records by s.mastery.collectAsStateWithLifecycle()
+        val results=remember(available,category,query,status,records) {
+            val db=records.associateBy { it.id }
+            val now=System.currentTimeMillis()
+            available.filter { item ->
+                val r=db[item.id]
+                val level=when { r==null -> 1; r.reps==0 || r.due<=now -> 2; else -> 3 }
+                (status==0 || status==level) &&
+                (if(query.isBlank()) item.category==category else
+                    listOf(item.name,item.english,item.moves,item.category).any { it.contains(query.trim(),true) })
+            }
+        }
         CardBox {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Label(str(R.string.library),20,bold=true,modifier=Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(query,{ query=it },Modifier.weight(1f),singleLine=true,placeholder={ Text(str(R.string.pick_case)) })
                 Action(str(R.string.close)) { picker=false }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                s.library.map { it.category }.distinct().forEach { key ->
-                    Action(if(key=="LBL") str(R.string.basic) else key,primary=category==key) { category=key }
+                Action(s.lessons.method.title(vi)+"  ▾") { picker=false; methods() }
+                available.map { it.category }.distinct().forEach { key ->
+                    Action(if(key=="LBL") str(R.string.basic) else key,primary=category==key) { category=key; query="" }
                 }
             }
-            key(category) {
+            Segments(str(R.string.srs_options).split(" / "),status) { status=it }
+            if(results.isEmpty()) Label(str(R.string.no_cases),14,ink.muted)
+            key(category,status,query) {
                 LazyColumn(Modifier.weight(1f,fill=false)) {
-                    items(s.library.filter { it.category==category },key={ it.id }) { case ->
-                        Column(Modifier.fillMaxWidth().clickable {
+                    items(results,key={ it.id }) { case ->
+                        Row(Modifier.fillMaxWidth().clickable {
                             s.practice(case)
                             picker=false
-                        }.padding(vertical=11.dp)) {
-                            Label(if(vi) case.name else case.english,16,if(a.id==case.id) ink.blue else ink.text,true)
-                            Label(case.moves,13,ink.muted,mono=true)
+                        }.padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                            val faces=remember(case) { CubeState().apply(moves(case.setupMoves)).faces }
+                            CaseDiagram(faces,p,case.category,Modifier.width(65.dp))
+                            Column(Modifier.weight(1f)) {
+                                Label(if(vi) case.name else case.english,16,if(a.id==case.id) ink.blue else ink.text,true)
+                                Label(case.moves,13,ink.muted,mono=true)
+                            }
                         }
                         HorizontalDivider(color=ink.border)
                     }

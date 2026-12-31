@@ -5,7 +5,7 @@ import kotlin.math.roundToInt
 
 @Serializable
 data class Algorithm(val id: String, val category: String, val name: String, val english: String,
-    val moves: String,val triggers: List<String>,val setupMoves: String,val tip: String,val tipEn: String)
+    val moves: String,val triggers: List<String>,val setupMoves: String,val tip: String,val tipEn: String,val alts: List<String> = emptyList())
 
 // Smart cubes report only the six outer faces. Whole-cube components come from the gyro.
 fun Move.components(): List<Move> {

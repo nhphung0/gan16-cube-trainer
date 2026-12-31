@@ -13,6 +13,16 @@ fun now()=SystemClock.elapsedRealtime()
 class Session(app: Application): AndroidViewModel(app) {
     val data=(app as CubeApp).container
     val library=json.decodeFromString<List<Algorithm>>(app.assets.open("algorithms.json").bufferedReader().use { it.readText() })
+    val catalog by lazy { LessonCatalog(library) }
+    fun drillSet()=library.filtered(lessons.method,lessons.options)
+    fun captureAnchor() { anchor=live }
+    fun selectDrill() {
+        releaseGuide()
+        weak.clear()
+        val pool=drillSet()
+        algorithm=pool.firstOrNull { it.id==algorithm.id } ?: pool.first()
+        if(virtual) practice(algorithm)
+    }
     val mastery=data.history.mastery().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val solves=data.history.solves().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val race=Race(this,viewModelScope)
@@ -49,7 +59,7 @@ class Session(app: Application): AndroidViewModel(app) {
         attach(data.mock)
         viewModelScope.launch {
             val saved=data.read()
-            lessons.restore(saved.methods)
+            lessons.restore(saved.methods,saved.study)
             val mac=saved.mac
             if(mac.isNotEmpty() && !requested && app.permitted()) scan(mac)
         }
@@ -115,17 +125,17 @@ class Session(app: Application): AndroidViewModel(app) {
     }
     private fun gyroStep(q: Quaternion) {
         if(ble.connectionState.value!=ConnectionState.CONNECTED) return
-        val next=engine?.next ?: return
+        val next=(if(lessons.enabled) lessons.expectedRotation else engine?.next) ?: return
         if(next.face !in "xyz") return
         val basis=data.settings.value.offset
         val goal=basis.inverse()*Quaternion.angle(next.axis,-90f*next.q)*basis*anchor
         if(q.similarity(goal)>.976f) {
             anchor=goal
-            train(next,frame.state,null)
+            if(lessons.enabled) lessons.turn(next,frame.state,true) else train(next,frame.state,null)
         }
     }
-    fun show(state: CubeState, move: Move?=null, hint: Move?=null, wrong: Boolean=false) {
-        frame=Frame(state,move,hint,wrong,frame.sequence+1)
+    fun show(state: CubeState, move: Move?=null, hint: Move?=null, wrong: Boolean=false,focus: Set<String> = emptySet()) {
+        frame=Frame(state,move,hint,wrong,frame.sequence+1,focus)
     }
     fun beep(wrong: Boolean=false) {
         if(data.settings.value.sound) tone?.startTone(if(wrong) ToneGenerator.TONE_PROP_NACK else ToneGenerator.TONE_PROP_BEEP,100)
@@ -163,7 +173,7 @@ class Session(app: Application): AndroidViewModel(app) {
         guide=null
         engine=null
         result=null
-        frame=frame.copy(hint=null,wrong=false)
+        frame=frame.copy(hint=null,wrong=false,focus=emptySet())
     }
     fun switch(i: Int) {
         if(i==tab) return
@@ -172,18 +182,18 @@ class Session(app: Application): AndroidViewModel(app) {
         replayFrame=null
         gl?.gyro(live)
         tab=i
-        if(i==1) race.start()
+        if(i==1) race.start(when(lessons.method) { Method.BASIC -> Target.BASIC; Method.ROUX -> Target.ROUX; else -> Target.FULL })
         if(i==0) {
-            if(lessons.enabled) lessons.analyze() else if(virtual) practice(algorithm)
+            if(lessons.enabled) lessons.analyze() else selectDrill()
         }
     }
     fun weakDrill() {
-        weak=ArrayDeque(weakCases(library,mastery.value,System.currentTimeMillis()))
+        weak=ArrayDeque(weakCases(drillSet(),mastery.value,System.currentTimeMillis()))
         practice(weak.removeFirst(),true)
     }
     fun nextCase() {
         if(weak.isNotEmpty()) practice(weak.removeFirst(),true)
-        else practice(library[(library.indexOf(algorithm)+1)%library.size])
+        else { val pool=drillSet(); practice(pool[(pool.indexOf(algorithm)+1)%pool.size]) }
     }
     fun practice(a: Algorithm,queued: Boolean=false) {
         releaseGuide()
@@ -208,7 +218,7 @@ class Session(app: Application): AndroidViewModel(app) {
         fun display(visible: Boolean,animate: Move?) {
             val g=t.guide(visible,setup)
             guide=g
-            show(state,animate,g.hint?.let(t::toPhysical),g.wrong)
+            show(state,animate,g.hint?.let(t::toPhysical),g.wrong,algorithm.maskPieces())
         }
         display(level==0 || setup,move)
         if(level==1 && !setup && !t.wrong) peek=viewModelScope.launch {

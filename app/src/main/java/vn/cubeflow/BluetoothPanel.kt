@@ -11,8 +11,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.*
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
@@ -53,24 +51,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     }
 }
 
-@Composable internal fun FaceStrip(faces: String,p: Settings) {
-    val colors=remember(p.palette) { p.palette.map { Color(android.graphics.Color.parseColor("#$it")) } }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        FACES.forEachIndexed { index,face ->
-            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
-                Canvas(Modifier.fillMaxWidth().aspectRatio(1f).background(Color(0xff242427))) {
-                    val cell=size.width/3
-                    repeat(9) { i ->
-                        drawRect(colors[FACES.indexOf(faces[index*9+i])],
-                            Offset(cell*(i%3)+1,cell*(i/3)+1),Size(cell-2,cell-2))
-                    }
-                }
-                Label(face.toString(),12,ink.muted,true)
-            }
-        }
-    }
-}
-
 @Composable fun BluetoothPanel(s: Session,p: Settings) {
     val context=LocalContext.current
     val ble=s.ble
@@ -98,7 +78,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
             }
             if(connected) {
                 Label("Gen $generation  ·  "+str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),14,ink.muted)
-                if(synced) FaceStrip(s.frame.state.faces,p) else Label(str(R.string.face_wait),14,ink.warn)
+                if(synced) UnfoldedNet(s.frame.state.faces,p,Modifier.width(180.dp)) else Label(str(R.string.face_wait),14,ink.warn)
                 Label(str(R.string.gyro_help),14,ink.muted)
             }
             if(locked) {

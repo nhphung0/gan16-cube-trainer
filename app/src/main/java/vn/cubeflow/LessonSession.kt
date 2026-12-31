@@ -5,7 +5,22 @@ import kotlinx.coroutines.*
 import androidx.lifecycle.viewModelScope
 
 class LessonSession(private val s: Session) {
-    private val catalog by lazy { LessonCatalog(s.library) }
+    private val catalog get()=s.catalog
+    var options by mutableStateOf(Study())
+        private set
+    var noShortPath by mutableStateOf(false)
+        private set
+    var stageDone by mutableStateOf(false)
+        private set
+    var rotations=emptyList<Move>()
+        private set
+    val expectedRotation get()=engine?.next?.takeIf { it.face in "xyz" }
+    fun configure(p: Study) {
+        changed=true
+        options=p
+        s.data.edit { it.copy(study=p) }
+        if(open) analyze() else if(s.tab==0) s.selectDrill()
+    }
     var enabled by mutableStateOf(true)
         private set
     var methods by mutableStateOf(listOf(Method.BASIC))
@@ -21,34 +36,43 @@ class LessonSession(private val s: Session) {
         private set
     val active get()=plan.getOrNull(index)
     val complete get()=plan.isNotEmpty() && index==plan.size
+    val hardwareRotation get()=expectedRotation!=null && !s.virtual
     private var work: Job?=null
     private var engine: AlgorithmTrainerEngine?=null
     private var changed=false
     private var initial=CubeState()
     private val open get()=enabled && s.tab==0
-    fun restore(saved: List<String>) {
+    fun restore(saved: List<String>,prefs: Study) {
         if(changed) return
+        options=prefs
         val savedMethods=saved.mapNotNull { n -> Method.entries.find { it.name==n } }.distinct()
         if(savedMethods.isNotEmpty()) methods=savedMethods
     }
-    fun choose(choices: List<Method>) {
+    fun choose(choices: List<Method>,custom: Study?=null) {
         require(choices.isNotEmpty())
+        val previous=method
         changed=true
         methods=choices.distinct()
+        if(method!=previous) options=options.copy(stage="ALL",oll=0,pll=0)
+        if(custom!=null) options=custom
+        val prefs=options
         val keys=methods.map { it.name }
-        s.data.edit { it.copy(methods=keys) }
-        analyze()
+        s.data.edit { it.copy(methods=keys,study=prefs) }
+        if(open) analyze() else if(s.tab==0) s.selectDrill()
     }
     fun mode(on: Boolean) {
         if(on==enabled) return
         s.releaseGuide()
         enabled=on
-        if(on) analyze() else if(s.virtual) s.practice(s.algorithm)
+        if(on) analyze() else s.selectDrill()
     }
     fun clear() {
         work?.cancel()
         work=null
         invalid=false
+        noShortPath=false
+        stageDone=false
+        rotations=emptyList()
         busy=false
         plan=emptyList()
         index=0
@@ -56,10 +80,10 @@ class LessonSession(private val s: Session) {
     }
     fun shuffle() {
         if(!s.virtual) return
-        s.show(CubeState().apply(scramble(24)))
-        analyze()
+        s.show(if(s.data.settings.value.randomState) randomState() else CubeState().apply(scramble(24)))
+        analyze(isolate=true)
     }
-    fun analyze(wait: Long=0) {
+    fun analyze(wait: Long=0,optimal: Boolean=false,isolate: Boolean=false) {
         if(!open) return
         s.releaseGuide()
         if(!s.virtual && (!s.ble.synced.value || s.ble.connectionState.value!=ConnectionState.CONNECTED)) return
@@ -68,16 +92,23 @@ class LessonSession(private val s: Session) {
         val vi=s.data.settings.value.language=="vi"
         val physical=!s.virtual
         val selected=method
+        val study=options
+        val gyro=physical && s.ble.gyroActive.value
         busy=true
         work=s.viewModelScope.launch {
             delay(wait)
             try {
-                val result=withContext(Dispatchers.Default) { catalog.plan(state,selected,vi,physical) }
+                val result=withContext(Dispatchers.Default) { catalog.plan(state,selected,vi,physical,study,gyro,optimal) }
                 ensureActive()
                 if(!open || s.frame.state!=state) return@launch
-                initial=state
-                plan=result
-                begin(0,state,null)
+                val strip=isolate && study.stage!="ALL" && result.firstOrNull()?.stage=="SETUP"
+                initial=if(strip) state.apply(result.first().turns) else state
+                plan=if(strip) result.drop(1) else result
+                stageDone=plan.isEmpty()
+                s.captureAnchor()
+                begin(0,initial,null)
+            } catch(e: NoShortPath) {
+                noShortPath=true
             } catch(e: CancellationException) {
                 throw e
             } catch(e: Exception) {
@@ -90,38 +121,42 @@ class LessonSession(private val s: Session) {
     }
     private fun begin(i: Int,state: CubeState,animated: Move?) {
         index=i
-        engine=active?.let { AlgorithmTrainerEngine(it.turns) }
+        val previous=engine
+        engine=active?.let { step -> AlgorithmTrainerEngine(step.turns,!s.virtual).also { t ->
+            if(previous!=null && !s.virtual) t.inheritReference(previous)
+        } }
         update(state,animated)
     }
     private fun update(state: CubeState,animated: Move?) {
         val g=engine?.guide()
         s.guide=g
-        s.show(state,animated,g?.hint,g?.wrong==true)
+        s.show(state,animated,g?.hint?.let { engine?.toPhysical(it) },g?.wrong==true,active?.focus.orEmpty())
     }
-    fun preview(step: LessonStep): String = step.start.faces.map {
-        initial.faces[FACES.indexOf(it)*9+4]
-    }.joinToString("")
+    fun preview(step: LessonStep)=step.previewFaces
     fun restart(i: Int) {
         if(!s.virtual || i !in plan.indices) return
         val state=plan.take(i).fold(initial) { c,step -> c.apply(step.turns) }
         begin(i,state,null)
     }
-    fun turn(move: Move,next: CubeState) {
+    fun turn(move: Move,next: CubeState,rotation: Boolean=false) {
         val t=engine
         if(t==null) {
             s.show(next,move)
             analyze(650)
             return
         }
-        s.feedback(t.input(move))
+        val logical=if(s.virtual || rotation) move else t.fromPhysical(move)
+        s.feedback(t.input(logical))
+        if(rotation) rotations=rotations+move
+        val animation=move.takeUnless { rotation }
         if(t.done) {
-            if(next.centered()==active?.finish) begin(index+1,next,move)
+            if(next.apply(rotations).centered()==active?.finish) begin(index+1,next,animation)
             else {
                 s.show(next,move)
                 analyze(300)
             }
         } else if(next.isSolved()) {
             begin(plan.size,next,move)
-        } else update(next,move)
+        } else update(next,animation)
     }
 }

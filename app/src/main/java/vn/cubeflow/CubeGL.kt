@@ -12,12 +12,16 @@ import javax.microedition.khronos.opengles.GL10
 import kotlin.math.*
 
 data class Frame(val state: CubeState, val move: Move? = null, val hint: Move? = null,
-    val wrong: Boolean = false, val sequence: Long = 0)
+    val wrong: Boolean = false, val sequence: Long = 0, val focus: Set<String> = emptySet())
 
 class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
-    private val scene = Scene()
+    var onRear: (Boolean)->Unit={}
+    private val scene = Scene { rear -> post { onRear(rear) } }
+    fun peek()=queueEvent { scene.peek() }
     init {
         setEGLContextClientVersion(3)
+        // The stencil prevents the back half of a ring painting over its own front half.
+        setEGLConfigChooser(8,8,8,8,16,8)
         preserveEGLContextOnPause = true
         setRenderer(scene)
     }
@@ -107,16 +111,15 @@ internal data class FingerPair(val x: Float,val y: Float,val u: Float,val v: Flo
 }
 
 private const val STRIDE = 13
-private val quad = listOf(-1 to -1, 1 to -1, 1 to 1, -1 to -1, 1 to 1, -1 to 1)
 private class Mesh {
-    val buf: FloatBuffer = ByteBuffer.allocateDirect(1800*STRIDE*4).order(ByteOrder.nativeOrder()).asFloatBuffer()
-    fun point(p: V, n: V, x: Float, y: Float, depth: Float, tint: Int, mode: Float, rotating: Boolean) {
+    val buf: FloatBuffer = ByteBuffer.allocateDirect(MAX_VERTICES*STRIDE*4).order(ByteOrder.nativeOrder()).asFloatBuffer()
+    fun point(p: V, n: V, x: Float, y: Float, depth: Float, tint: Int, mode: Float, rotating: Boolean, arc: Float=x) {
         val t = Tile(p,n)
         val a=t.right
         val b=t.up
         buf.put(p.x+a.x*x+b.x*y+n.x*depth).put(p.y+a.y*x+b.y*y+n.y*depth).put(p.z+a.z*x+b.z*y+n.z*depth)
         buf.put(n.x.toFloat()).put(n.y.toFloat()).put(n.z.toFloat())
-        buf.put(x).put(y)
+        buf.put(arc).put(y)
         for (s in 16 downTo 0 step 8) buf.put(((tint shr s) and 255)/255f)
         buf.put(mode).put(if (rotating) 1f else 0f)
     }
@@ -134,26 +137,7 @@ private class Mesh {
     }
 }
 
-private object MoveArrowOverlay {
-    fun add(mesh: Mesh, m: Move, wrong: Boolean) {
-        val color = if (wrong) 0xFF3B30 else 0x34C759
-        val dir = if (m.q==3) 1 else -1
-        for (outline in listOf(true,false)) repeat(if (m.q==2) 2 else 1) { part ->
-            val width=if(outline) .14f else .086f
-            fun point(angle: Float, r: Float) {
-                val rad = (angle*dir + part*180)*PI/180
-                mesh.point(V(0,0,0),m.axis,r*cos(rad).toFloat(),r*sin(rad).toFloat(),1.535f,if(outline) 0x142336 else color,3f,false)
-            }
-            for (a in (if(outline) -114 else -110) until 10 step 4) for ((u,v) in quad) {
-                point(a+2f+u*2,.86f+width*v)
-            }
-            if(outline) { point(6f,.45f); point(6f,1.25f); point(49f,.86f) }
-            else { point(9f,.55f); point(9f,1.18f); point(42f,.86f) }
-        }
-    }
-}
-
-private class Scene : GLSurfaceView.Renderer {
+private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
     var camera=Quaternion.defaultOrbit
     var vx=0f
     var vy=0f
@@ -167,6 +151,13 @@ private class Scene : GLSurfaceView.Renderer {
     private var turn: Move?=null
     private var dirty=true
     private var program=0
+    private val sprite=BadgeSprite()
+    private var wasRear=false
+    fun peek() {
+        val m=frame.hint ?: return
+        vx=0f; vy=0f
+        camera=m.peekRotation()*(prefs.offset*smooth).inverse()
+    }
     private val body=Mesh()
     private val arrow=Mesh()
     private val projection=FloatArray(16)
@@ -181,7 +172,7 @@ private class Scene : GLSurfaceView.Renderer {
             turn=next.move?.takeIf { frame.state.turn(it) == next.state }
             start=System.nanoTime()
         }
-        dirty = dirty || next != frame || settings != prefs
+        dirty = dirty || next != frame || settings != prefs || night != dark
         frame=next; prefs=settings; dark=night
     }
     private fun mesh() {
@@ -191,6 +182,10 @@ private class Scene : GLSurfaceView.Renderer {
         val colors=prefs.palette.map { it.toInt(16) }
         for (i in -1..1) for (j in -1..1) for (k in -1..1) {
             val p=V(i,j,k)
+            val muted=prefs.masking && frame.focus.isNotEmpty() &&
+                tiles.indices.filter { tiles[it].position==p }.map { faces[it] }.sorted().let {
+                    it.size>1 && it.joinToString("") !in frame.focus
+                }
             for (n in normals) {
                 val idx=tiles.indexOf(Tile(p,n))
                 val f=if (idx>=0) FACES.indexOf(faces[idx]) else -1
@@ -199,10 +194,16 @@ private class Scene : GLSurfaceView.Renderer {
                     prefs.badge && prefs.scheme!=0 && f==0 && idx%9==4 -> 2f
                     else -> 1f
                 }
-                for ((x,y) in quad) body.point(p,n,x*.497f,y*.497f,.497f,colors.getOrNull(f) ?: 0,mode,turn?.affects(p)==true)
+                for ((x,y) in quad) body.point(p,n,x*.497f,y*.497f,.497f,if(muted && f>=0) 0x656B77 else colors.getOrNull(f) ?: 0,if(muted && f>=0) 1f else mode,turn?.affects(p)==true)
             }
         }
-        if (turn==null) frame.hint?.let { MoveArrowOverlay.add(arrow,it,frame.wrong) }
+        if (turn==null) frame.hint?.let { m ->
+            val tint=if(frame.wrong) prefs.undoColor else prefs.hintColor
+            MoveArrowOverlay.build(m) { x,y,z,arc,outline ->
+                arrow.point(V(0,0,0),m.axis,x,y,z,if(outline) 0x101827 else tint,
+                    if(outline) 4f else 3f,false,arc)
+            }
+        }
         dirty=false
     }
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -220,13 +221,14 @@ private class Scene : GLSurfaceView.Renderer {
         glGetProgramiv(program, GL_LINK_STATUS,status,0)
         check(status[0]==1) { glGetProgramInfoLog(program) }
         glUseProgram(program)
-        locs=listOf("vp","model","layer","gloss").map { glGetUniformLocation(program,it) }.toIntArray()
+        locs=listOf("vp","model","layer","gloss","passType","rearTint","badgeRect","badgeImage").map { glGetUniformLocation(program,it) }.toIntArray()
+        sprite.create()
         glEnable(GL_DEPTH_TEST)
     }
     override fun onSurfaceChanged(gl: GL10?, width: Int,height: Int) {
         glViewport(0,0,width,height)
-        val a=width.toFloat()/height.coerceAtLeast(1)
-        val r=2.82f*max(1f,1/a)
+        val a=width.coerceAtLeast(1).toFloat()/height.coerceAtLeast(1)
+        val r=3.15f*max(1f,1/a.coerceAtLeast(.01f))
         Matrix.orthoM(projection,0,-r*a,r*a,-r,r,-8f,8f)
     }
     override fun onDrawFrame(gl: GL10?) {
@@ -241,7 +243,7 @@ private class Scene : GLSurfaceView.Renderer {
         val rotation=camera*prefs.offset*smooth
         rotation.matrix().copyInto(model)
         Matrix.multiplyMM(mvp,0,projection,0,model,0)
-        val t=((now-start)/120000000f).coerceIn(0f,1f)
+        val t=((now-start)/(prefs.turnMs.coerceIn(120,320)*1000000f)).coerceIn(0f,1f)
         if (turn!=null && t>=1f) { turn=null; dirty=true }
         if (dirty) mesh()
         val layer=turn?.let { m ->
@@ -249,17 +251,53 @@ private class Scene : GLSurfaceView.Renderer {
             Quaternion.angle(m.axis,(if (m.q==3) -90f else 90f*m.q)*(1-t).pow(3))
         } ?: Quaternion()
         if (dark) glClearColor(.06667f,.06667f,.07451f,1f) else glClearColor(.93725f,.93725f,.95686f,1f)
-        glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
+        glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT or GL_STENCIL_BUFFER_BIT)
         glUniformMatrix4fv(locs[0],1,false,mvp,0)
         glUniformMatrix4fv(locs[1],1,false,model,0)
         glUniformMatrix4fv(locs[2],1,false,layer.matrix(),0)
         glUniform1f(locs[3],if (prefs.gloss && prefs.scheme!=0) 1f else 0f)
+        glUniform1i(locs[4],0)
+        glDepthFunc(GL_LEQUAL)
+        glDepthMask(true)
         body.draw()
-        if (arrow.buf.position()>0) {
-            glDisable(GL_DEPTH_TEST)
+        val hint=frame.hint
+        val rear=hint!=null && hint.axis.backFacing(model)
+        if(wasRear!=rear) { wasRear=rear; rearChanged(rear) }
+        if(hint==null || arrow.buf.position()==0) return
+        glEnable(GL_STENCIL_TEST)
+        glStencilFunc(GL_ALWAYS,1,0xff)
+        glStencilOp(GL_KEEP,GL_KEEP,GL_REPLACE)
+        arrow.draw()
+        glStencilFunc(GL_EQUAL,0,0xff)
+        glStencilOp(GL_KEEP,GL_KEEP,GL_KEEP)
+        val secondary=if(frame.wrong) prefs.rearUndo else prefs.rearColor
+        glDepthMask(false)
+        glEnable(GL_BLEND)
+        if(prefs.rearStyle!=2) {
+            glDepthFunc(GL_GREATER)
+            glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA)
+            glUniform1i(locs[4],if(prefs.rearStyle==0) 1 else 2)
+            glUniform3f(locs[5],(secondary shr 16 and 255)/255f,(secondary shr 8 and 255)/255f,(secondary and 255)/255f)
             arrow.draw()
-            glEnable(GL_DEPTH_TEST)
         }
+        glDisable(GL_STENCIL_TEST)
+        if(prefs.moveBadge && !(rear && prefs.rearStyle==2 && hint.depth()>0f)) {
+            val accent=if(rear) secondary else if(frame.wrong) prefs.undoColor else prefs.hintColor
+            sprite.bind(hint,rear,accent)
+            val axis=hint.axis
+            val depth=hint.depth()
+            fun project(row: Int)=depth*(mvp[row]*axis.x+mvp[row+4]*axis.y+mvp[row+8]*axis.z)
+            glUniform4f(locs[6],project(0),if(depth==0f) 2.56f*projection[5] else project(1),
+                .58f*projection[0],.32625f*projection[5])
+            glUniform1i(locs[7],0)
+            glUniform1i(locs[4],3)
+            glDepthFunc(GL_ALWAYS)
+            glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA)
+            glDrawArrays(GL_TRIANGLE_STRIP,0,4)
+        }
+        glDepthMask(true)
+        glDepthFunc(GL_LEQUAL)
+        glDisable(GL_BLEND)
     }
 }
 private const val vertex="""#version 300 es
@@ -270,12 +308,26 @@ layout(location=3) in vec3 tint;
 layout(location=4) in float mode;
 layout(location=5) in float moving;
 uniform mat4 vp, model, layer;
+uniform highp int passType;
+uniform highp vec4 badgeRect;
+out float v_arc;
 out vec3 n, color;
 out vec2 uv;
 flat out float kind;
 void main(){
+    v_arc=localPos.x;
+    if(passType==3) {
+        vec2 corner=vec2(float(gl_VertexID & 1),float(gl_VertexID >> 1));
+        gl_Position=vec4(badgeRect.xy+(corner*2.-1.)*badgeRect.zw,0.,1.);
+        uv=vec2(corner.x,1.-corner.y);
+        color=vec3(1.); n=vec3(0.); kind=5.;
+        return;
+    }
     mat4 m = moving > 0.5 ? layer : mat4(1.0);
     gl_Position=vp*m*vec4(pos,1.0);
+    // Separate coplanar outline and fill by several 16-bit depth units.
+    // Bias the occlusion test toward the eye to avoid dashing a visible fill.
+    if(mode>2.5) gl_Position.z-=passType==0 ? (mode<3.5 ? .0005 : 0.) : .001;
     n=mat3(model)*mat3(m)*normal;
     uv=localPos; color=tint; kind=mode;
 }
@@ -286,9 +338,22 @@ in vec3 n, color;
 in vec2 uv;
 flat in float kind;
 uniform float gloss;
+uniform highp int passType;
+uniform vec3 rearTint;
+uniform sampler2D badgeImage;
+in float v_arc;
 out vec4 pixel;
 void main(){
-    if(kind>2.5){pixel=vec4(color,1.0);return;}
+    if(passType==3){pixel=texture(badgeImage,uv);return;}
+    if(kind>2.5){
+        if(passType==0){pixel=vec4(color,1.);return;}
+        float x=v_arc/0.38;
+        float aa=clamp(fwidth(x),0.01,0.18);
+        float dash=1.-smoothstep(.29-aa,.29+aa,abs(fract(x)-.5));
+        pixel=vec4(kind>3.5 ? vec3(.055,.09,.15) : rearTint,
+            (passType==1 ? dash : 1.)*(kind>3.5 ? .46 : .68));
+        return;
+    }
     vec2 d=abs(uv)-0.354;
     float edge=length(max(d,0.0))+min(max(d.x,d.y),0.0)-0.105;
     float aa=max(fwidth(edge),0.002);

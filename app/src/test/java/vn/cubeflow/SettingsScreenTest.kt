@@ -39,6 +39,10 @@ class SettingsScreenTest {
         }
         check(session.lessons.active!=null) { "No lesson: ${session.lessons.invalid} / ${session.frame.state}" }
         ui.onNodeWithText("Nhận diện lúc đầu bước").assertExists()
+        ui.onNodeWithText("Peek").performClick()
+        ui.onNodeWithText("Góc nhìn").performClick()
+        ui.onNodeWithText("Bàn phím").performClick()
+        ui.onNodeWithText("Thu gọn").performClick()
         val first=session.lessons.active!!
         ui.onNodeWithText("Xoay "+first.turns.first()).performScrollTo().performClick()
         ui.runOnIdle { check(session.frame.state==first.start.turn(first.turns.first())) }
@@ -50,8 +54,12 @@ class SettingsScreenTest {
     @Test fun learnThenOpenSettingsAndBluetooth() {
         // Exercise navigation on one Activity with one application-scoped Room/DataStore instance.
         learnFromCurrentState()
+        ui.onNodeWithText("Phân tích").performClick()
+        ui.onNodeWithText("Nhập").assertExists()
+        ui.onNodeWithText("Xuất").assertExists()
         ui.onAllNodesWithText("Cài đặt")[0].performClick()
         ui.onNodeWithText("English").assertExists()
+        ui.onNodeWithText("Nhãn nước xoay").assertExists()
         ui.onNodeWithText("Học công thức").performClick()
         ui.onNodeWithText("Kết nối GAN").performClick()
         ui.onNodeWithText("Quét thiết bị").assertIsDisplayed()
