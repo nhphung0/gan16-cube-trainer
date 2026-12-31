@@ -36,7 +36,8 @@ data class Settings(
     val language: String = "vi", val scheme: Int = 1, val custom: List<String> = gan,
     val gloss: Boolean = true, val badge: Boolean = true, val vibration: Boolean = true,
     val sound: Boolean = true, val inspection: Boolean = true, val mac: String = "",
-    val offset: Quaternion = Quaternion(), val lastCheck: Long = 0
+    val offset: Quaternion = Quaternion(), val lastCheck: Long = 0,
+    val methods: List<String> = listOf("BASIC")
 ) {
     val palette get() = when(scheme) { 0 -> wca; 1 -> gan; else -> custom }
 }

@@ -25,6 +25,9 @@ fun generate(target: Target,cases: List<Algorithm>,rng: Random=Random.Default): 
         Target.PLL -> setup("PLL")
     }
     // Convert to outer face moves only so a physical cube can reproduce the scramble.
+    return outerTurns(raw)
+}
+fun outerTurns(raw: List<Move>): List<Move> {
     val out=mutableListOf<Move>()
     var centers=CubeState()
     for(m in raw.flatMap { it.components() }) {

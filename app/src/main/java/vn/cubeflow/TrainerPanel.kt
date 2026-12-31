@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 fun seconds(ms: Long)="%.2f".format(Locale.US,ms/1000.0)
 fun decimal(value: Double)="%.1f".format(Locale.US,value)
@@ -26,6 +27,30 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
         }
     }
 }
+private fun drillGoal(a: Algorithm,vi: Boolean): String {
+    fun say(v: String,e: String)=if(vi) v else e
+    return when(a.category) {
+        "F2L" -> say("Ghép góc DFR và cạnh FR vào khe trước phải. Sau bước cuối, cả hai viên phải khớp với tâm F và R, dấu cộng D vẫn nguyên.",
+            "Pair DFR and FR in the front-right slot. Both pieces should match F and R while preserving the D cross.")
+        "OLL","2-OLL" -> {
+            val edge=a.category=="2-OLL" && a.id.substringAfterLast('-').toInt()<=3
+            if(edge) say("Chỉ xét bốn cạnh U. Tạo dấu cộng trước để tách việc định hướng góc thành bài riêng.",
+                "Focus on the four U edges. Build a cross to isolate corner orientation.")
+            else say("Đưa các nhãn U lên trên, giữ nguyên hai tầng dưới. Màu bên chưa cần khớp vì PLL sẽ đổi vị trí các viên.",
+                "Face all U stickers up without disturbing the lower layers. PLL handles side alignment later.")
+        }
+        "PLL","2-PLL" -> {
+            val start=CubeState().apply(outerTurns(moves(a.moves)).inverse())
+            val displaced=listOf("UF","UR","UB","UL","UFR","UBR","UBL","UFL").filterNot(start::fixed)
+            val targets=displaced.joinToString("  ") { positionName(start.locate(it))+"→"+positionName(home(it)) }
+            say("Đổi vị trí theo màu tâm, giữ nguyên hướng mặt U. Vị trí hiện tại → đích\n",
+                "Match centers without flipping U. Current position → destination\n")+targets
+        }
+        else -> say("Giữ D ở dưới và F ở trước. So lại các ô vừa di chuyển với màu tâm khi kết thúc.",
+            "Keep D down and F in front. Check moved stickers against their centers when done.")
+    }
+}
+
 @Composable fun TrainerPanel(s: Session,p: Settings) {
     var picker by remember { mutableStateOf(false) }
     val a=s.algorithm
@@ -45,7 +70,17 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
             Action(if(g==null && r==null) str(R.string.start) else str(R.string.again),primary=g==null) { s.practice(a) }
             if(r!=null) Action(str(R.string.next),primary=true) { s.nextCase() }
         }
+        val records by s.mastery.collectAsStateWithLifecycle()
+        val group=remember(a.category) { s.library.filter { it.category==a.category } }
+        val left=group.count { c -> records.none { it.id==c.id && it.reps>0 } }
+        Label(if(vi) "Còn $left/${group.size} trường hợp chưa đạt trong nhóm" else
+            "$left/${group.size} cases still to pass in this group",13,ink.blue,true)
         Label(if(vi) a.tip else a.tipEn,14,ink.muted)
+        if(s.level==0) {
+            val start=remember(a) { CubeState().apply(moves(a.setupMoves)) }
+            FaceStrip(start.faces,p)
+            Label(drillGoal(a,vi),14)
+        }
         if(g!=null && s.level==1 && !g.visible) {
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.horizontalScroll(rememberScrollState())) {
                 g.steps.forEachIndexed { i,_ ->

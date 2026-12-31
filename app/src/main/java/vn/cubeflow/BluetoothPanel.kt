@@ -53,7 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     }
 }
 
-@Composable private fun FaceStrip(faces: String,p: Settings) {
+@Composable internal fun FaceStrip(faces: String,p: Settings) {
     val colors=remember(p.palette) { p.palette.map { Color(android.graphics.Color.parseColor("#$it")) } }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         FACES.forEachIndexed { index,face ->

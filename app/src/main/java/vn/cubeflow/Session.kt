@@ -44,11 +44,13 @@ class Session(app: Application): AndroidViewModel(app) {
     private var anchor=Quaternion()
     private var weak=ArrayDeque<Algorithm>()
     var interrupted by mutableStateOf(false)
+    val lessons=LessonSession(this)
     init {
         attach(data.mock)
-        practice(algorithm)
         viewModelScope.launch {
-            val mac=data.read().mac
+            val saved=data.read()
+            lessons.restore(saved.methods)
+            val mac=saved.mac
             if(mac.isNotEmpty() && !requested && app.permitted()) scan(mac)
         }
     }
@@ -67,7 +69,7 @@ class Session(app: Application): AndroidViewModel(app) {
         race.stop()
         attach(data.mock)
         reset()
-        if(tab==0) practice(algorithm)
+        if(tab==0 && !lessons.enabled) practice(algorithm)
         if(tab==1) race.start()
     }
     override fun onCleared() { ble.disconnect(); tone?.release() }
@@ -78,6 +80,14 @@ class Session(app: Application): AndroidViewModel(app) {
         gl?.gyro(live)
         streams=viewModelScope.launch {
             launch { connection.moves.collect(::accept) }
+            if(connection===ble) launch {
+                connection.synced.collect { ready ->
+                    if(lessons.enabled && tab==0) {
+                        if(ready && lessons.active==null) lessons.analyze(400)
+                        if(!ready) releaseGuide()
+                    }
+                }
+            }
             if(connection===ble) launch {
                 connection.connectionState.collect { state ->
                     if(state!=ConnectionState.CONNECTED && !virtual) {
@@ -92,6 +102,7 @@ class Session(app: Application): AndroidViewModel(app) {
                     interrupted=engine!=null && engine?.done==false
                     releaseGuide()
                     show(CubeState(faces))
+                    lessons.analyze(400)
                 }
             } }
             launch { connection.gyro.collect { q ->
@@ -131,7 +142,8 @@ class Session(app: Application): AndroidViewModel(app) {
         lastU=e.time
         if(uCount==4) { calibrate(); uCount=0 }
         val next=frame.state.turn(e.move)
-        if(tab==0 && engine?.done==false) train(engine!!.fromPhysical(e.move),next,e.move)
+        if(tab==0 && lessons.enabled) lessons.turn(e.move,next)
+        else if(tab==0 && engine?.done==false) train(engine!!.fromPhysical(e.move),next,e.move)
         else if(tab==1) race.turn(e,next)
         else show(next,e.move)
     }
@@ -145,7 +157,8 @@ class Session(app: Application): AndroidViewModel(app) {
         releaseGuide()
         if(virtual) show(CubeState()) else ble.syncSolved()
     }
-    private fun releaseGuide() {
+    internal fun releaseGuide() {
+        lessons.clear()
         peek?.cancel()
         guide=null
         engine=null
@@ -160,7 +173,9 @@ class Session(app: Application): AndroidViewModel(app) {
         gl?.gyro(live)
         tab=i
         if(i==1) race.start()
-        if(i==0 && virtual) practice(algorithm)
+        if(i==0) {
+            if(lessons.enabled) lessons.analyze() else if(virtual) practice(algorithm)
+        }
     }
     fun weakDrill() {
         weak=ArrayDeque(weakCases(library,mastery.value,System.currentTimeMillis()))

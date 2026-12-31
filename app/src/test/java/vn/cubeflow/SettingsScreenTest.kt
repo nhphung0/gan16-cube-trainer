@@ -25,7 +25,31 @@ class HeadlessSurface : org.robolectric.shadows.ShadowSurfaceView() {
 class SettingsScreenTest {
     @get:Rule val ui=createAndroidComposeRule<MainActivity>()
 
-    @Test fun openSettingsAndBluetooth() {
+    private fun learnFromCurrentState() {
+        val session=androidx.lifecycle.ViewModelProvider(ui.activity)[Session::class.java]
+        ui.onNodeWithText("Cơ bản  ▾").performClick()
+        ui.onNodeWithText("Full CFOP").performScrollTo().performClick()
+        ui.onNodeWithText("Full CFOP  ▾").assertExists()
+        ui.onNodeWithText("Xáo và học").performScrollTo().performClick()
+        // Allow events posted from Dispatchers.Default to reach the paused Android looper.
+        ui.waitForIdle()
+        ui.waitUntil(10000) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            !session.lessons.busy
+        }
+        check(session.lessons.active!=null) { "No lesson: ${session.lessons.invalid} / ${session.frame.state}" }
+        ui.onNodeWithText("Nhận diện lúc đầu bước").assertExists()
+        val first=session.lessons.active!!
+        ui.onNodeWithText("Xoay "+first.turns.first()).performScrollTo().performClick()
+        ui.runOnIdle { check(session.frame.state==first.start.turn(first.turns.first())) }
+        ui.runOnIdle { session.lessons.restart(0) }
+        ui.runOnIdle { check(session.frame.state==first.start) }
+        ui.onNodeWithText("Luyện công thức").performScrollTo().performClick()
+        ui.onAllNodesWithText("Thư viện",substring=true)[0].assertExists()
+    }
+    @Test fun learnThenOpenSettingsAndBluetooth() {
+        // Exercise navigation on one Activity with one application-scoped Room/DataStore instance.
+        learnFromCurrentState()
         ui.onAllNodesWithText("Cài đặt")[0].performClick()
         ui.onNodeWithText("English").assertExists()
         ui.onNodeWithText("Học công thức").performClick()

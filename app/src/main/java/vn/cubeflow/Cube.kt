@@ -62,12 +62,19 @@ val solvedFaces = FACES.map { it.toString().repeat(9) }.joinToString("")
 data class CubeState(val faces: String = solvedFaces) {
     init { require(faces.length == 54 && FACES.all { f -> faces.count { it == f } == 9 }) }
     fun isSolved() = (0..53).all { faces[it] == faces[it/9*9+4] }
+    fun centered(): CubeState {
+        val centers=FACES.indices.map { faces[it*9+4] }
+        if(centers==FACES.toList()) return this
+        require(centers.toSet().size==6)
+        return CubeState(faces.map { FACES[centers.indexOf(it)] }.joinToString(""))
+    }
     fun turn(m: Move): CubeState {
         val map = permutations.getValue(m)
         return CubeState(CharArray(54) { faces[map[it]] }.concatToString())
     }
     fun apply(seq: List<Move>) = seq.fold(this, CubeState::turn)
     companion object {
+        internal fun destination(index: Int, move: Move)=permutations.getValue(move.inverse())[index]
         // Store destination-to-source permutations shared by simulation and replay.
         private val permutations = "URFDLBurfdlbMESxyz".flatMap { f -> (1..3).map { Move(f,it) } }.associateWith { m ->
             IntArray(54).also { map ->

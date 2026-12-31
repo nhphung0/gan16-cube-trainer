@@ -41,10 +41,69 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
             return true
         }
     })
-    override fun onTouchEvent(event: MotionEvent) = gestures.onTouchEvent(event)
+    private var multi=false
+    private var previous: FingerPair?=null
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when(event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                multi=false
+                previous=null
+                parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if(!multi) {
+                    val cancel=MotionEvent.obtain(event)
+                    cancel.action=MotionEvent.ACTION_CANCEL
+                    gestures.onTouchEvent(cancel)
+                    cancel.recycle()
+                    queueEvent { scene.vx=0f; scene.vy=0f }
+                }
+                multi=true
+                previous=pair(event)
+                return true
+            }
+            MotionEvent.ACTION_POINTER_UP -> {
+                previous=null
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                previous=null
+            }
+            MotionEvent.ACTION_MOVE -> if(multi && event.pointerCount==2) {
+                val current=pair(event)
+                previous?.let {
+                    val rotation=it.rotationTo(current,width,height)
+                    queueEvent { scene.camera=rotation*scene.camera }
+                }
+                previous=current
+            }
+        }
+        return multi || gestures.onTouchEvent(event)
+    }
+    private fun pair(e: MotionEvent): FingerPair {
+        val i=if(e.getPointerId(0)<e.getPointerId(1)) 0 else 1
+        return FingerPair(e.getX(i),e.getY(i),e.getX(1-i),e.getY(1-i))
+    }
     fun home() = queueEvent { scene.camera=Quaternion.defaultOrbit; scene.vx=0f; scene.vy=0f }
     fun gyro(q: Quaternion) { scene.live=q }
     fun present(frame: Frame, prefs: Settings, dark: Boolean) = queueEvent { scene.present(frame,prefs,dark) }
+}
+
+
+// Two parallel fingers orbit around the camera axes. Twisting the fingertips rolls the view.
+internal data class FingerPair(val x: Float,val y: Float,val u: Float,val v: Float) {
+    fun rotationTo(to: FingerPair,width: Int,height: Int): Quaternion {
+        val yaw=(to.x+to.u-x-u)*90f/width.coerceAtLeast(1)
+        val pitch=(to.y+to.v-y-v)*90f/height.coerceAtLeast(1)
+        val dx=u-x
+        val dy=v-y
+        val rx=to.u-to.x
+        val ry=to.v-to.y
+        val roll=if(dx*dx+dy*dy<64f || rx*rx+ry*ry<64f) 0f else
+            atan2(dy*rx-dx*ry,dx*rx+dy*ry)*180f/PI.toFloat()
+        return Quaternion.angle(Z,roll)*Quaternion.angle(X,pitch)*Quaternion.angle(Y,yaw)
+    }
 }
 
 private const val STRIDE = 13

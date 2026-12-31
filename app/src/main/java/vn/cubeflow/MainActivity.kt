@@ -66,7 +66,7 @@ class MainActivity: ComponentActivity() {
             key(s.tab) {
                 Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     when(s.tab) {
-                        0 -> TrainerPanel(s,p)
+                        0 -> LearningPanel(s,p)
                         1 -> TimerPanel(s)
                         2 -> HistoryPanel(s)
                         3 -> Preferences(s,p) { colors=true }

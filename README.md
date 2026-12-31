@@ -7,11 +7,27 @@
 ## Dùng thử
 
 1. Trong mục **Assets** của bản phát hành, chọn tệp `CubeFlow-vX.Y.Z.apk` và cài lên điện thoại. Bản chính thức dùng mã gói `vn.cubeflow`. Nếu đã cài bản debug, hai bản có thể cùng tồn tại và lưu dữ liệu riêng. Mở bản chính thức để nhận cập nhật.
-2. Trong **Học công thức**, nhấn tên bài để mở 142 bài. Kéo cube để đổi góc nhìn, chạm đúp để đặt lại. Vuốt vùng bên phải lên để mở đủ bàn phím. Chọn Mặt, Rộng hoặc Lớp giữa để thử các nước. Ba nút nghiêng mô phỏng con quay. Khi đi sai, làm theo ký hiệu đỏ cho đến khi hết lỗi.
+2. Trong **Học công thức** chọn **Học từ khối đã xáo** hoặc **Luyện công thức**. Ở chế độ luyện, chạm vào tên bài để mở thư viện 142 trường hợp. Kéo hai ngón để đổi góc nhìn, vặn hai ngón để xoay quanh trục nhìn, chạm đúp để đặt lại. Vuốt vùng bên phải lên để mở đủ bàn phím. Chọn Mặt, Rộng hoặc Lớp giữa để thử các nước. Ba nút nghiêng mô phỏng con quay. Khi đi sai, làm theo ký hiệu đỏ cho đến khi hết lỗi.
 3. Bật Bluetooth, ngắt kết nối CubeStation và xoay một mặt để đánh thức Rubik. Nhấn **Kết nối GAN** phía trên Rubik ảo bên trái, chọn **Quét thiết bị**, cấp quyền rồi chạm vào đúng tên GAN. Trên Android 8–11 bật vị trí và cấp quyền vị trí. Trên Android 12 trở lên cấp quyền thiết bị ở gần. Ứng dụng nhớ thiết bị để tự nối lại. Chọn **Rubik ảo** để ngắt và quên kết nối tự động.
-4. Sau khi đồng bộ, chạm tên GAN để xem pin, thế hệ giao thức và 54 ô màu theo thứ tự U R F D L B. Nhấn **Đọc lại 6 mặt** để lấy trạng thái đã lưu trong Rubik ngay cả khi đang trộn. **Gyro ✓** chỉ xuất hiện khi có dữ liệu con quay gần đây. Giữ đúng góc chuẩn và nhấn **Định tâm** hoặc xoay U bốn lần liên tiếp. Chỉ dùng **Đồng bộ mặt đã giải** khi cube thật đã giải đủ sáu mặt. Lệnh này đặt lại trạng thái bên trong cube. Khi bắt đầu bài trên cube đã giải, làm theo phần tạo thế trước khi luyện. Với cube đang trộn, tự đặt đúng thế. Nước rộng và lớp giữa được tách thành nước ngoài và xoay toàn khối trên cube có gyro.
+4. Sau khi đồng bộ, chạm tên GAN để xem pin, thế hệ giao thức và 54 ô màu theo thứ tự U R F D L B. Nhấn **Đọc lại 6 mặt** để lấy trạng thái đã lưu trong Rubik ngay cả khi đang trộn. **Gyro ✓** chỉ xuất hiện khi có dữ liệu con quay gần đây. Giữ đúng góc chuẩn và nhấn **Định tâm** hoặc xoay U bốn lần liên tiếp. Chỉ dùng **Đồng bộ mặt đã giải** khi cube thật đã giải đủ sáu mặt. Lệnh này đặt lại trạng thái bên trong cube. Để tập một công thức có sẵn trên GAN đã giải, làm theo phần tạo thế trước khi luyện. Để học trên GAN đang xáo, chọn **Học từ khối đã xáo**. Nước rộng và lớp giữa được tách thành nước ngoài và xoay toàn khối trên cube có gyro.
 5. Trong **Tráo & Giải**, chọn mục tiêu và làm theo từng bước. Nước đầu sau chuỗi tráo bắt đầu tính giờ, đạt mục tiêu sẽ lưu lượt. Chế độ toàn bộ dùng 20 nước ngẫu nhiên không thừa, chưa lấy mẫu đều toàn bộ không gian trạng thái WCA. Cross dừng khi xong dấu cộng D, F2L luyện một cặp còn thiếu, OLL dừng khi định hướng xong. PLL và LL dừng khi giải xong. PB, ao5 và ao12 được tính riêng theo mục tiêu. Mốc quan sát 8, 12, 15 và 17 giây theo [quy định WCA A3–A4](https://www.worldcubeassociation.org/regulations/).
 6. Chọn một lượt ở **Phân tích** để xem lại, kéo thanh tiến độ hoặc chạm mốc CFOP. Các mốc giả định giải theo CFOP, dấu cộng ở D. Ứng dụng ước tính số lần đổi hướng từ mẫu gyro và tính khoảng ngừng giữa hai nước trên 350 ms.
+
+## Học từ trạng thái hiện tại
+
+Trong **Học công thức → Học từ khối đã xáo**, mở **Cơ bản ▾** để tích các phương pháp muốn lưu. Chạm tên để chọn cách đang học. Với Rubik ảo, nhấn **Xáo và học** hoặc dùng bàn phím. Với GAN, đồng bộ 6 mặt rồi xáo tùy ý và dừng tay để CubeFlow nhận diện. Khi đang theo một bài mà muốn đổi thế, chọn **Phân tích lại**. Ứng dụng lập bài từ 54 ô hiện tại, không cần biết chuỗi xáo ban đầu.
+
+| Cách học | Lộ trình |
+| --- | --- |
+| Cơ bản | Dấu cộng D, từng góc dưới, từng cạnh giữa, OLL và PLL hai bước |
+| CFOP 2-Look | Dấu cộng, F2L, 10 trường hợp định hướng, 6 trường hợp hoán vị |
+| CFOP kết hợp Full PLL | Dấu cộng, F2L, OLL hai bước, 21 PLL |
+| Full CFOP | Dấu cộng, 41 F2L, 57 OLL, 21 PLL |
+| Roux | Hai khối 1×2×3, CMLL hai bước, LSE theo EO, UL/UR và 4c |
+
+Mỗi bước có hình sáu mặt lúc bắt đầu, dấu hiệu nhận dạng, mục tiêu, lý do và hướng xoay khi nhìn thẳng vào mặt được chỉ định. Màu của U, D, F, B, R, L theo tâm tương ứng. Đổi góc nhìn chỉ thay đổi camera. Mở **Lộ trình** để xem những bước còn lại hoặc tập lại bất kỳ bước nào trên khối ảo. Khi tập với GAN, bài hướng dẫn dùng chuỗi xoay mặt ngoài tương đương để cảm biến ghi nhận được từng nước. Riêng LSE có thêm ký hiệu M/U để đối chiếu. Đường giải ưu tiên trình tự học, có thể dài hơn đường giải ít nước nhất.
+
+Tham khảo [CFOP của J Perm](https://jperm.net/3x3/cfop/ll), [CMLL cơ bản](https://tutorial.rouxers.com/beginners/cmll.html) và [LSE](https://joshuapurushothaman.github.io/rouxtorial/LSE/).
 
 ## Build và kiểm thử
 
