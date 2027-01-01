@@ -4,6 +4,9 @@ import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.*
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
+import androidx.core.view.WindowCompat
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -28,6 +31,14 @@ class MainActivity: ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val p by session.data.settings.collectAsStateWithLifecycle()
+            val dark=themeDark(p.theme)
+            val view=LocalView.current
+            SideEffect {
+                WindowCompat.getInsetsController(window,view).apply {
+                    isAppearanceLightStatusBars=!dark
+                    isAppearanceLightNavigationBars=!dark
+                }
+            }
             DisposableEffect(p.keepScreenOn) {
                 val flag=android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 if(p.keepScreenOn) window.addFlags(flag) else window.clearFlags(flag)
@@ -64,7 +75,10 @@ class MainActivity: ComponentActivity() {
 }
 @Composable private fun Dashboard(s: Session,p: Settings) {
     var colors by remember { mutableStateOf(false) }
-    var destination by remember { mutableIntStateOf(-1) }
+    var destination by rememberSaveable { mutableIntStateOf(-1) }
+    BackHandler(s.tab==1 && s.race.mode in listOf(StageMode.INSPECTION,StageMode.RUNNING)) {
+        destination=s.tab
+    }
     fun navigate(i: Int) {
         if(i!=s.tab && s.race.mode in listOf(StageMode.INSPECTION,StageMode.RUNNING)) destination=i
         else s.switch(i)
@@ -77,7 +91,7 @@ class MainActivity: ComponentActivity() {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     when(s.tab) {
                         0 -> LearningPanel(s,p)
-                        1 -> TimerPanel(s)
+                        1 -> TimerPanel(s,p)
                         2 -> HistoryPanel(s)
                         3 -> Preferences(s,p) { colors=true }
                     }
@@ -103,7 +117,13 @@ class MainActivity: ComponentActivity() {
             Label(str(R.string.leave_info),14,ink.muted)
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Action(str(R.string.cancel)) { destination=-1 }
-                Action(str(R.string.leave),tint=ink.bad) { s.switch(destination); destination=-1 }
+                Action(str(R.string.leave),tint=ink.bad) {
+                    if(destination==s.tab) {
+                        s.race.stop()
+                        s.show(s.frame.state)
+                    } else s.switch(destination)
+                    destination=-1
+                }
             }
         }
     }
@@ -114,9 +134,8 @@ class MainActivity: ComponentActivity() {
 @Composable private fun Stage(s: Session,p: Settings,colors: () -> Unit) {
     val dark=themeDark(p.theme)
     var behind by remember { mutableStateOf(false) }
-    val state by s.ble.connectionState.collectAsStateWithLifecycle()
-    val context=LocalContext.current
-    val gl=remember(context) { CubeGLSurfaceView(context) }
+    val host=LocalView.current
+    val gl=remember(host) { CubeGLSurfaceView(host.context) }
     DisposableEffect(gl) {
         gl.onRear={ behind=it }
         s.bind(gl)
@@ -125,7 +144,7 @@ class MainActivity: ComponentActivity() {
     LifecycleResumeEffect(gl) { gl.onResume(); onPauseOrDispose { gl.onPause() } }
     Box(Modifier.fillMaxSize().background(ink.stage)) {
         key(gl) {
-            AndroidView(factory={ gl }, modifier=Modifier.fillMaxSize().padding(top=if(state==ConnectionState.CONNECTED) 60.dp else 48.dp,bottom=47.dp),
+            AndroidView(factory={ gl }, modifier=Modifier.fillMaxSize(),
                 update={ it.style(p,dark) })
         }
         ConnectionBadge(s,Modifier.align(Alignment.TopStart).padding(start=8.dp,top=6.dp,end=if(s.frame.hint!=null) 76.dp else 8.dp))
@@ -139,31 +158,20 @@ class MainActivity: ComponentActivity() {
                 if(behind) Label(str(R.string.back_side),11,ink.muted,true)
             }
         }
-        val peekDescription=str(R.string.peek_face)
-        val maskDescription=str(R.string.mask_lesson)
-        Row(Modifier.align(Alignment.BottomCenter).padding(6.dp).background(ink.card,pill).border(1.dp,ink.border,pill)
-            .horizontalScroll(rememberScrollState()).padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically) {
-            listOf(peekDescription,str(R.string.reset),str(R.string.center),str(R.string.colors),if(p.masking) "◉" else "◎").forEachIndexed { i,name ->
-                if(i>0) Box(Modifier.width(1.dp).height(15.dp).background(ink.border))
-                Label(name,12,ink.blue,true, Modifier.clip(pill).semantics {
-                    if(i==0) contentDescription=peekDescription
-                    if(i==4) contentDescription=maskDescription
-                }.clickable {
-                    when(i) {
-                        0 -> gl.peek()
-                        1 -> gl.home()
-                        2 -> s.calibrate()
-                        3 -> colors()
-                        else -> s.data.edit { it.copy(masking=!it.masking) }
-                    }
-                }.padding(horizontal=6.dp,vertical=13.dp))
+        StageControls(p,Modifier.align(Alignment.BottomCenter)) { index ->
+            when(index) {
+                0 -> gl.peek()
+                1 -> gl.home()
+                2 -> s.calibrate()
+                3 -> colors()
+                else -> s.data.edit { it.copy(masking=!it.masking) }
             }
         }
     }
 }
 @Composable private fun Pad(s: Session) {
-    var group by remember { mutableIntStateOf(0) }
-    var expanded by remember { mutableStateOf(false) }
+    val group=s.padGroup
+    val expanded=s.padExpanded
     Column(Modifier.fillMaxWidth().background(ink.card,tileShape).padding(4.dp),
         verticalArrangement=Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -180,9 +188,9 @@ class MainActivity: ComponentActivity() {
                 }
             }
             if(expanded) Action(listOf(str(R.string.pad1),str(R.string.pad2),str(R.string.pad3))[group]+" ↻") {
-                group=(group+1)%3
+                s.padGroup=(group+1)%3
             }
-            Action(str(if(expanded) R.string.pad_hide else R.string.pad_expand)) { expanded=!expanded }
+            Action(str(if(expanded) R.string.pad_hide else R.string.pad_expand)) { s.padExpanded=!expanded }
         }
         if(expanded) {
             val faces=listOf("RULFDB","rulfdb","MESxyz")[group]

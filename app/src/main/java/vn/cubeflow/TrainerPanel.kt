@@ -51,6 +51,7 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
     val vi=p.language=="vi"
     val g=s.guide
     val r=s.result
+    val grip=if(g!=null || r!=null) s.drillGrip else s.selectedGrip()
     Segments(listOf(str(R.string.level1),str(R.string.level2),str(R.string.level3)),s.level) {
         s.level=it
         if(s.virtual || s.guide!=null) s.practice(a)
@@ -70,10 +71,13 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
         Label(str(R.string.remaining_cases,left,group.size),13,ink.blue,true)
         Label(if(vi) a.tip else a.tipEn,14,ink.muted)
         if(s.level==0) {
-            val start=remember(a) { CubeState().apply(moves(a.setupMoves)) }
+            val start=remember(a,grip) { a.preview(grip) }
             CaseDiagram(start.faces,p,a.category,Modifier.width(162.dp))
             Label(drillGoal(a),14)
             a.alts.forEach { seq -> Label("≡  "+seq,14,ink.blue,mono=true) }
+        }
+        if(g!=null) s.drillRotation?.let { move ->
+            Action(str(R.string.confirm_flip,move),Modifier.fillMaxWidth()) { s.confirmDrillRotation() }
         }
         if(g?.wrong==true) Action(str(R.string.skip_move),tint=ink.bad) { s.nextCase() }
         if(g!=null && s.level==1 && !g.visible) {
@@ -132,7 +136,7 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
                             s.practice(case)
                             picker=false
                         }.padding(vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                            val faces=remember(case) { CubeState().apply(moves(case.setupMoves)).faces }
+                            val faces=remember(case,grip) { case.preview(grip).faces }
                             CaseDiagram(faces,p,case.category,Modifier.width(65.dp))
                             Column(Modifier.weight(1f)) {
                                 Label(if(vi) case.name else case.english,16,if(a.id==case.id) ink.blue else ink.text,true)
@@ -184,6 +188,6 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
     val progress by animateFloatAsState((g.index+if(g.half) .5f else 0f)/g.steps.size,
         spring(Spring.DampingRatioNoBouncy,Spring.StiffnessMediumLow),label="lesson")
     Box(Modifier.fillMaxWidth().height(4.dp).background(ink.second,pill)) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(progress).background(color,pill))
+        Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f,1f)).background(color,pill))
     }
 }

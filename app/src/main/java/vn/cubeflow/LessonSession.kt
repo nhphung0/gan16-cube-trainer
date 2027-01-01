@@ -123,7 +123,6 @@ class LessonSession(private val s: Session) {
                 plan=if(strip) result.drop(1) else result
                 stageDone=plan.isEmpty()
                 rotations=holding
-                s.captureAnchor()
                 begin(0,initial,null)
             } catch(e: NoShortPath) {
                 noShortPath=true
@@ -138,6 +137,7 @@ class LessonSession(private val s: Session) {
         }
     }
     private fun begin(i: Int,state: CubeState,animated: Move?) {
+        s.captureAnchor()
         index=i
         val previous=engine
         engine=active?.let { step -> AlgorithmTrainerEngine(step.turns,!s.virtual).also { t ->
@@ -165,7 +165,9 @@ class LessonSession(private val s: Session) {
             return
         }
         val logical=if(s.virtual || rotation) move else t.fromPhysical(move)
+        val before=t.index
         s.feedback(t.input(logical))
+        if(t.index!=before) s.captureAnchor()
         if(rotation) rotations=rotations+move
         val animation=move.takeUnless { rotation }
         if(t.done) {

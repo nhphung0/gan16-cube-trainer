@@ -74,6 +74,19 @@ fun Target.finished(state: CubeState) = when(this) {
     Target.OLL -> state.progress()>=6
     else -> state.isSolved()
 }
+internal fun Target.finished(state: CubeState,options: List<Grip>): Boolean = when(this) {
+    Target.FULL,Target.BASIC,Target.ROUX,Target.LL,Target.PLL,Target.LSE -> state.isSolved()
+    else -> options.any { finished(it.view(state)) }
+}
+fun Target.finished(state: CubeState,base: Char,current: List<Move> = emptyList())=
+    finished(state,grips(base,current))
+
+// With a first-move timer, one-turn races have no measurable interval.
+internal fun Target.validScramble(state: CubeState,options: List<Grip>): Boolean {
+    if(finished(state,options)) return false
+    if(this!=Target.CROSS && this!=Target.FB) return true
+    return FACES.none { f -> (1..3).any { finished(state.turn(Move(f,it)),options) } }
+}
 fun inspectionPenalty(elapsed: Long) = when {
     elapsed>=17000 -> -1
     elapsed>=15000 -> 2
@@ -110,9 +123,20 @@ internal fun CubeState.milestone(method: Method): Int {
 fun analyze(initial: CubeState,turns: List<TimedMove>,gyro: List<Sample>,method: Method=Method.FULL): List<Split> {
     val labels=when(method) { Method.ROUX -> rouxNames; Method.BASIC -> beginnerNames; else -> phaseNames }
     if(turns.isEmpty()) return emptyList()
-    var state=initial
-    val marks=mutableListOf(state.milestone(method))
-    for(turn in turns) { state=state.turn(turn.move); marks+=state.milestone(method) }
+    val states=turns.runningFold(initial) { state,t -> state.turn(t.move) }
+    val candidates=if(method==Method.ROUX) allGrips else baseGrips
+    val milestones=candidates.map { grip ->
+        val marks=states.map { grip.view(it).milestone(method) }
+        boundaries(marks,method)
+    }.minWith { a,b ->
+        // First maximize completed phases, then compare the earliest stable
+        // boundaries in order. Iteration order breaks ties D, U, then the sides.
+        if(a.size!=b.size) b.size-a.size
+        else a.indices.firstOrNull { a[it]!=b[it] }?.let { a[it]-b[it] } ?: 0
+    }
+    return splitTimes(milestones,turns,gyro,labels)
+}
+private fun boundaries(marks: List<Int>,method: Method): IntArray {
     // Judge a pair at cross-restored positions only. R/U triggers temporarily
     // break the cross. PLL can also disturb F2L after OLL is complete.
     val milestones=IntArray(marks.last()+1)
@@ -129,6 +153,9 @@ fun analyze(initial: CubeState,turns: List<TimedMove>,gyro: List<Sample>,method:
         }
         milestones[phase]=end
     }
+    return milestones
+}
+private fun splitTimes(milestones: IntArray,turns: List<TimedMove>,gyro: List<Sample>,labels: List<String>): List<Split> {
     val origin=turns.first().stamp
     val rotations=mutableListOf<Long>()
     var ref=gyro.firstOrNull()?.q
@@ -138,7 +165,7 @@ fun analyze(initial: CubeState,turns: List<TimedMove>,gyro: List<Sample>,method:
     }
     var start=0
     var before=0L
-    return (1..marks.last()).map { phase ->
+    return (1..milestones.lastIndex).map { phase ->
         val end=milestones[phase]
         val time=if(end==0) 0L else turns[end-1].stamp-origin
         val segment=turns.subList(start,end)

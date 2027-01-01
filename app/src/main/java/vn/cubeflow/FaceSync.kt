@@ -5,6 +5,7 @@ import kotlinx.coroutines.*
 /** The transport owns the serial, so delay accepting a periodic snapshot here, before
  * publishing it to the session. A MOVE can still catch up during the grace period. */
 internal class FaceSync(private val scope: CoroutineScope,private val publish: (Packet.State)->Unit) {
+    var recover: (Int)->Boolean={ false }
     private var pending: Job?=null
     private var current: CubeState?=null
     private var serial=-1
@@ -31,7 +32,9 @@ internal class FaceSync(private val scope: CoroutineScope,private val publish: (
         if(force || current==null) apply()
         else if(packet.faces!=current?.faces || serial!=packet.serial) pending=scope.launch {
             delay(300)
-            if(!stale() && (packet.faces!=current?.faces || serial!=packet.serial)) apply()
+            if(!stale() && (packet.faces!=current?.faces || serial!=packet.serial)) {
+                if(!recover(packet.serial)) apply()
+            }
         }
     }
 }

@@ -39,7 +39,7 @@ val cardShape=RoundedCornerShape(18.dp)
         style=TextStyle(fontFeatureSettings="tnum",fontFamily=if (mono) FontFamily.Monospace else FontFamily.SansSerif,
             fontWeight=when { mono && bold -> FontWeight.Bold; bold -> FontWeight.SemiBold; else -> FontWeight.Medium },
             textDecoration=if(strike) TextDecoration.LineThrough else TextDecoration.None,
-            letterSpacing=when { size>=50 -> (-1.5).sp; size<=12 -> .5.sp; else -> 0.sp }))
+            letterSpacing=when { size>=50 -> (-1.5).sp; size<=12 && s.any(Char::isUpperCase) && s.none(Char::isLowerCase) -> .5.sp; else -> 0.sp }))
 }
 @Composable fun CardBox(modifier: Modifier=Modifier, body: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().background(ink.card,cardShape).border(1.dp,ink.border,cardShape).padding(14.dp),
@@ -57,9 +57,9 @@ val cardShape=RoundedCornerShape(18.dp)
         val w=maxWidth/options.size
         val start by animateDpAsState(w*index,spring(Spring.DampingRatioNoBouncy,Spring.StiffnessMediumLow),label="selection")
         Box(Modifier.matchParentSize()) {
-            Box(Modifier.offset(x=start).width(w).fillMaxHeight().background(ink.card,pill).border(1.dp,ink.border,pill))
+            Box(Modifier.offset { IntOffset(start.roundToPx(),0) }.width(w).fillMaxHeight().background(ink.card,pill).border(1.dp,ink.border,pill))
         }
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),verticalAlignment=Alignment.CenterVertically) {
             options.forEachIndexed { i, s ->
                 Box(Modifier.weight(1f).heightIn(min=39.dp).clip(pill).clickable { select(i) }.padding(horizontal=3.dp,vertical=4.dp),
                     contentAlignment=Alignment.Center) {

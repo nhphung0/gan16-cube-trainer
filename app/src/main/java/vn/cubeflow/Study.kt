@@ -45,7 +45,11 @@ fun List<Algorithm>.filtered(method: Method,p: Study): List<Algorithm> {
         else -> true
     } }
 }
-fun Algorithm.maskPieces(): Set<String> {
+// The inverse of the outer-turn solution preserves the selected six centers.
+internal fun Algorithm.setup()=outerTurns(moves(moves)).inverse()
+internal fun Algorithm.preview(grip: Grip)=grip.centers.apply(setup())
+
+fun Algorithm.maskPieces(start: CubeState=CubeState()): Set<String> {
     val corners=listOf("UFR","UFL","UBL","UBR")
     val upper=corners+listOf("UF","UB","UL","UR")
     val pieces=when(category) {
@@ -61,5 +65,7 @@ fun Algorithm.maskPieces(): Set<String> {
         }
         else -> upper
     }
-    return pieces.map { it.toList().sorted().joinToString("") }.toSet()
+    return pieces.map { name ->
+        name.map { start.faces[FACES.indexOf(it)*9+4] }.sorted().joinToString("")
+    }.toSet()
 }

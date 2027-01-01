@@ -4,7 +4,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.encodeToString
 
-enum class StageMode { IDLE, GENERATING, SCRAMBLING, READY, INSPECTION, RUNNING, FINISHED, RESYNC }
+enum class StageMode { IDLE, GENERATING, SCRAMBLING, READY, INSPECTION, RUNNING, FINISHED, EXPIRED, RESYNC }
 class Race(private val s: Session,private val scope: CoroutineScope) {
     var target by mutableStateOf(Target.FULL)
         private set
@@ -16,12 +16,18 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
     var penalty by mutableIntStateOf(0)
     var count by mutableIntStateOf(0)
     var sequence by mutableStateOf(emptyList<Move>())
+    var resultId by mutableStateOf<Long?>(null)
+        private set
+    private var grips=listOf(gripFor('D'))
+    private var attempt=0
     private var engine: AlgorithmTrainerEngine?=null
     private val turns=mutableListOf<TimedMove>()
     private val trajectory=mutableListOf<Sample>()
     private var alerts: Job?=null
     private var generation: Job?=null
     fun stop(interrupted: Boolean=false) {
+        attempt++
+        resultId=null
         generation?.cancel()
         alerts?.cancel()
         guide=null
@@ -32,6 +38,10 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
         stop()
         target=kind
         if(!s.virtual && (!s.frame.state.isSolved() || s.ble.connectionState.value!=ConnectionState.CONNECTED)) return
+        val base=s.lessons.options.base
+        val options=kind.grips(base,s.selectedGrip().turns)
+        grips=options
+        val chosen=options.random()
         val uniform=s.data.settings.value.randomState && kind in listOf(Target.FULL,Target.ROUX,Target.BASIC,Target.CROSS,Target.FB)
         mode=StageMode.GENERATING
         s.show(CubeState())
@@ -40,14 +50,14 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
                 var candidate: List<Move>
                 do {
                     ensureActive()
-                    candidate=if(uniform) s.catalog.randomScramble() else generate(kind,s.library)
-                } while(kind.finished(CubeState().apply(candidate)))
+                    candidate=if(uniform) s.catalog.randomScramble() else chosen.map(generate(kind,s.library))
+                } while(!kind.validScramble(CubeState().apply(candidate),options))
                 candidate
             }
             begin(seq)
         }
     }
-    private fun begin(seq: List<Move>) {
+    internal fun begin(seq: List<Move>) {
         sequence=seq
         engine=AlgorithmTrainerEngine(sequence)
         guide=engine!!.guide()
@@ -64,11 +74,20 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
         if(!s.data.settings.value.inspection) { mode=StageMode.READY; return }
         mode=StageMode.INSPECTION
         alerts=scope.launch {
-            delay(8000)
-            s.beep()
-            delay(4000)
-            s.beep()
+            for(at in listOf(8000L,12000L,15000L,17000L)) {
+                delay((began+at-now()).coerceAtLeast(0))
+                if(mode!=StageMode.INSPECTION) return@launch
+                if(at==17000L) expire() else {
+                    s.beep()
+                    if(at==15000L) s.feedback(true)
+                }
+            }
         }
+    }
+    private fun expire() {
+        mode=StageMode.EXPIRED
+        penalty=-1
+        s.feedback(false)
     }
     fun sample(q: Quaternion) {
         if(mode!=StageMode.RUNNING) return
@@ -93,6 +112,7 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
         if(mode==StageMode.INSPECTION || mode==StageMode.READY) {
             alerts?.cancel()
             if(mode==StageMode.INSPECTION) penalty=inspectionPenalty(now()-began)
+            if(penalty<0) { expire(); return }
             began=now()
             mode=StageMode.RUNNING
             trajectory+=Sample(0,s.live.roomPose(s.liveOffset))
@@ -102,13 +122,19 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
         turns+=TimedMove(e.move.toString(),e.time,e.moveCnt)
         count=turns.size
         duration=e.time-turns.first().stamp
-        if(target.finished(state)) {
+        if(target.finished(state,grips)) {
+            // Never save a zero-time PB (e.g. two identical device timestamps).
+            if(duration<=0L) return stop(true)
             mode=StageMode.FINISHED
             s.feedback(true)
             val solve=Solve(date=System.currentTimeMillis(),scramble=sequence.joinToString(" "),duration=duration,
                 penalty=penalty,turns=json.encodeToString(turns.toList()),gyro=json.encodeToString(trajectory.toList()),
                 target=target.name)
-            s.data.scope.launch { s.data.history.save(solve) }
+            val run=attempt
+            s.data.scope.launch {
+                val id=s.data.history.save(solve)
+                if(run==attempt) resultId=id
+            }
         }
     }
 }

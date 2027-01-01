@@ -35,8 +35,7 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
     private val halves=mutableSetOf<Char>()
     var mistakes=0
         private set
-    var correct=0
-        private set
+    val correct get()=index
     val undoStack=ArrayDeque<Move>()
     val done get() = index==target.size
     val wrong get() = undoStack.isNotEmpty()
@@ -68,7 +67,6 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
             if(!recovering) mistakes++
             return recovering
         }
-        correct++
         if(hardware && move.face in "xyz") reference=reference.turn(move)
         if(want.q==2 && move.q!=2) {
             pending[slot]=move
@@ -83,6 +81,12 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
         }
         return true
     }
+}
+internal fun AlgorithmTrainerEngine.result(start: Long,first: Long,end: Long): DrillResult {
+    // A single event carries no execution interval. Count the actual response
+    // time once, without adding it again as recognition time.
+    val onset=if(target.size==1) start else first
+    return DrillResult(onset-start,(end-onset).coerceAtLeast(1),correct,mistakes)
 }
 fun Mastery.review(quality: Int,now: Long,ms: Long,errors: Int): Mastery {
     require(quality in 0..5)

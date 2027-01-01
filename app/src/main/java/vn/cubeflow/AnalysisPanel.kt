@@ -1,5 +1,6 @@
 package vn.cubeflow
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -17,9 +18,10 @@ import java.util.*
 import kotlin.math.roundToInt
 
 private fun score(value: Long?)=when { value==null -> "—"; value<0 -> "DNF"; else -> seconds(value) }
-private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penalty==2) " +" else ""
+internal fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penalty==2) "+" else "s"
+internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else elapsed.coerceAtMost(17000)
 @Composable private fun Target.label() = when(this) { Target.FULL -> "CFOP"; Target.BASIC -> str(R.string.basic); Target.ROUX -> "Roux"; Target.CROSS -> "Cross"; else -> name }
-@Composable fun TimerPanel(s: Session) {
+@Composable fun TimerPanel(s: Session,p: Settings) {
     val race=s.race
     val rows by s.solves.collectAsStateWithLifecycle()
     val times=remember(rows,race.target) { rows.filter { it.target==race.target.name }.map { it.total } }
@@ -47,33 +49,91 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
             Action(str(R.string.scramble)) { race.start() }
         } else {
             TimerClock(race)
-            if(race.mode==StageMode.FINISHED) Action(str(R.string.scramble),Modifier.fillMaxWidth(),true) { race.start() }
+            if(race.mode==StageMode.FINISHED) rows.firstOrNull { it.id==race.resultId }?.let { row ->
+                ResultActions(s,row)
+            }
+            if(race.mode==StageMode.FINISHED || race.mode==StageMode.EXPIRED) Action(str(R.string.scramble),Modifier.fillMaxWidth(),true) { race.start() }
+        }
+        if(race.mode in listOf(StageMode.SCRAMBLING,StageMode.READY,StageMode.INSPECTION)) {
+            val faces=remember(race.sequence) { CubeState().apply(race.sequence).faces }
+            UnfoldedNet(faces,p,Modifier.width(142.dp).align(Alignment.CenterHorizontally))
         }
         val tps=if(race.duration>0) race.count*1000.0/race.duration else 0.0
         Metrics("PB" to score(times.filterNotNull().minOrNull()),"ao5" to score(trimmed(times,5)),
             "ao12" to score(trimmed(times,12)),"TPS" to decimal(tps))
     }
 }
+@Composable private fun rememberReplay(row: Solve): Replay? {
+    val value by produceState<Replay?>(null,row.id) {
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { Replay(row) }
+    }
+    if(value==null) LinearProgressIndicator(Modifier.fillMaxWidth())
+    return value
+}
+
+@Composable private fun ResultActions(s: Session,row: Solve) {
+    var confirm by remember(row.id) { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+        for(k in listOf(2,-1)) Action(if(k==2) "+2" else "DNF",primary=row.penalty==k) {
+            val edited=row.copy(penalty=if(row.penalty==k) 0 else k)
+            s.race.penalty=edited.penalty
+            s.data.scope.launch { s.data.history.editSolve(edited) }
+        }
+        Action(str(R.string.hist_delete),tint=ink.bad) { confirm=true }
+        Action(str(R.string.replay)+" ›",Modifier.weight(1f)) {
+            s.viewedId=row.id
+            s.switch(2)
+        }
+    }
+    if(confirm) AppDialog({ confirm=false }) {
+        CardBox {
+            Label(str(R.string.hist_confirm),16,bold=true)
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Action(str(R.string.cancel)) { confirm=false }
+                Action(str(R.string.hist_delete),primary=true,tint=ink.bad) {
+                    confirm=false
+                    s.data.scope.launch { s.data.history.removeSolve(row) }
+                    s.race.stop()
+                }
+            }
+        }
+    }
+    val replay=rememberReplay(row) ?: return
+    val grouped=replay.phases.groupBy { phase -> phase.name.substringBefore(" · ") }
+    if(grouped.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        grouped.forEach { (name,parts) ->
+            Column(Modifier.background(ink.second,tileShape).padding(horizontal=10.dp,vertical=6.dp)) {
+                val title=if(row.target=="BASIC") str(R.string.beginner_phase).split(" / ")[beginnerNames.indexOf(name)] else name
+                Label(title,12,ink.muted,true)
+                Label(seconds(parts.sumOf { it.duration })+"s",15,bold=true)
+            }
+        }
+    }
+}
+
 @Composable private fun TimerClock(race: Race) {
     val mode=race.mode
     var elapsed by remember(mode) { mutableLongStateOf(0L) }
-    LaunchedEffect(mode) {
-        if(mode==StageMode.RUNNING || mode==StageMode.INSPECTION) while(true) {
+    LaunchedEffect(mode,race.began) {
+        while(mode==StageMode.RUNNING || mode==StageMode.INSPECTION) {
             elapsed=now()-race.began
+            if(mode==StageMode.INSPECTION && elapsed>=17000) break
             delay(16)
         }
     }
     val penalty=if(mode==StageMode.INSPECTION) inspectionPenalty(elapsed) else race.penalty
-    val warn=when { penalty<0 -> "DNF"; penalty>0 -> "+2"; else -> "" }
+    val warn=when { penalty<0 && mode==StageMode.RUNNING -> "DNF"; penalty>0 -> "+2"; else -> "" }
     val title=when(mode) {
         StageMode.RUNNING -> R.string.running
         StageMode.INSPECTION -> R.string.inspection
+        StageMode.EXPIRED -> R.string.inspection
         StageMode.FINISHED -> R.string.success
         else -> R.string.ready
     }
     val value=when(mode) {
         StageMode.RUNNING -> elapsed
-        StageMode.INSPECTION -> (15000-elapsed).coerceAtLeast(0)
+        StageMode.INSPECTION -> inspectionClock(elapsed)
         StageMode.FINISHED -> race.duration+1000L*maxOf(0,penalty)
         else -> 0L
     }
@@ -86,27 +146,27 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
     }
     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
         Label(str(title)+"  "+warn,15,tint,true)
-        Label(seconds(value),56,tint,true)
+        Label(if(penalty<0 && mode!=StageMode.RUNNING) "DNF" else seconds(value),56,tint,true)
         Label(race.count.toString()+" "+str(R.string.turns),12,ink.muted)
     }
 }
 
 @Composable fun HistoryPanel(s: Session) {
     val all by s.solves.collectAsStateWithLifecycle()
-    var filter by remember { mutableStateOf<Target?>(null) }
+    val filter=s.historyFilter
     var editing by remember { mutableStateOf<Solve?>(null) }
     editing?.let { row -> EditSolve(s,row) { editing=null } }
     val rows=remember(all,filter) { all.filter { filter==null || it.target==filter?.name } }
-    var selected by remember { mutableStateOf<Solve?>(null) }
-    val current=selected
+    val current=all.firstOrNull { it.id==s.viewedId }
     if(current!=null) {
-        Viewer(s,current) { selected=null }
+        BackHandler { s.viewedId=null }
+        Viewer(s,current) { s.viewedId=null }
         return
     }
     HistoryFiles(s,all)
     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-        Action(str(R.string.all_stages),primary=filter==null) { filter=null }
-        Target.entries.forEach { target -> Action(target.label(),primary=filter==target) { filter=target } }
+        Action(str(R.string.all_stages),primary=filter==null) { s.historyFilter=null }
+        Target.entries.forEach { target -> Action(target.label(),primary=filter==target) { s.historyFilter=target } }
     }
     if(rows.isEmpty()) {
         CardBox { Label(str(R.string.empty),20,bold=true); Label(str(R.string.no_solve),14,ink.muted) }
@@ -125,7 +185,7 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
     CardBox {
         Label(str(R.string.recent)+"  ·  "+rows.size,20,bold=true)
         rows.take(limit).forEach { solve ->
-            Row(Modifier.fillMaxWidth().clickable { selected=solve }.padding(vertical=6.dp),
+            Row(Modifier.fillMaxWidth().clickable { s.viewedId=solve.id }.padding(vertical=6.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
                     Label(solve.display(),18,if(solve.penalty==0) ink.text else ink.warn,true)
@@ -160,8 +220,8 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
     }
 }
 @Composable private fun Viewer(s: Session,solve: Solve,back: ()->Unit) {
-    val replay=remember(solve) { Replay(solve) }
-    var index by remember { mutableIntStateOf(0) }
+    val replay=rememberReplay(solve) ?: return
+    var index by androidx.compose.runtime.saveable.rememberSaveable(solve.id) { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     var speed by remember { mutableIntStateOf(1) }
     val rates=listOf(.5f,1f,1.5f,2f)
@@ -174,7 +234,7 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
         s.displayReplay(Frame(replay.states[index],move,sequence=index.toLong()))
     }
     DisposableEffect(solve) {
-        seek(0)
+        seek(index)
         onDispose { s.displayReplay(null) }
     }
     LaunchedEffect(playing,speed) {
@@ -192,7 +252,7 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
     }
     CardBox {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Label(solve.display()+" s  ·  "+str(R.string.replay),20,bold=true,modifier=Modifier.weight(1f))
+            Label(solve.display()+"  ·  "+str(R.string.replay),20,bold=true,modifier=Modifier.weight(1f))
             Action(str(R.string.back),onClick=back)
         }
         Label(solve.scramble,14,ink.muted,mono=true)
@@ -223,7 +283,7 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
                     Label(seconds(phase.duration)+" s   ·   "+phase.moves+" "+str(R.string.turns)+"   ·   "+decimal(phase.tps)+" TPS",14)
                 }
                 Box(Modifier.fillMaxWidth().height(7.dp).background(ink.second,pill)) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(phase.duration.toFloat()/maxOf(1L,solve.duration)).background(ink.blue,pill))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth((phase.duration.toFloat()/maxOf(1L,solve.duration)).coerceIn(0f,1f)).background(ink.blue,pill))
                 }
                 Label(str(R.string.pauses)+" "+seconds(phase.pause)+" s    ·    "+str(R.string.rotations)+" "+phase.rotations,12,
                     if(phase.pause>350) ink.warn else ink.muted)

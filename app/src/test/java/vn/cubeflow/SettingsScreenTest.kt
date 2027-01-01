@@ -3,6 +3,7 @@ package vn.cubeflow
 import android.opengl.GLSurfaceView
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,8 +40,8 @@ class SettingsScreenTest {
         }
         check(session.lessons.active!=null) { "No lesson: ${session.lessons.invalid} / ${session.frame.state}" }
         ui.onNodeWithText("Nhận diện lúc đầu bước").assertExists()
-        ui.onNodeWithText("Nhìn gợi ý").performClick()
-        ui.onNodeWithText("Góc nhìn").performClick()
+        ui.onNodeWithContentDescription("Nhìn gợi ý").performClick()
+        ui.onNodeWithContentDescription("Góc nhìn").performClick()
         ui.onNodeWithText("Bàn phím").performClick()
         ui.onNodeWithText("Thu gọn").performClick()
         val first=session.lessons.active!!
@@ -51,6 +52,105 @@ class SettingsScreenTest {
         ui.onNodeWithText("Luyện công thức").performScrollTo().performClick()
         ui.onAllNodesWithText("Thư viện",substring=true)[0].assertExists()
     }
+    private fun awaitUi(condition: ()->Boolean) {
+        ui.waitUntil(15000) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            condition()
+        }
+        ui.waitForIdle()
+    }
+    private fun back()=ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
+
+    private fun timerAndReplay(s: Session) {
+        ui.runOnIdle {
+            s.switch(1)
+            s.race.stop()
+            s.race.begin(moves("R U"))
+            for((i,m) in moves("R U").withIndex())
+                s.race.turn(CubeMoveEvent(m,i*100L,i),s.frame.state.turn(m))
+        }
+        ui.waitForIdle()
+        back()
+        ui.onNodeWithText("Dừng lượt giải?").assertExists()
+        ui.onNodeWithText("Hủy").performClick()
+        ui.runOnIdle {
+            val m=Move('U',3)
+            s.race.turn(CubeMoveEvent(m,500,2),s.frame.state.turn(m))
+        }
+        ui.waitForIdle()
+        back()
+        ui.onNodeWithText("Dừng lượt giải?").assertExists()
+        ui.onNodeWithText("Hủy").performClick()
+        ui.runOnIdle {
+            val m=Move('R',3)
+            s.race.turn(CubeMoveEvent(m,12840,3),s.frame.state.turn(m))
+        }
+        awaitUi { s.solves.value.any { it.id==s.race.resultId } }
+        ui.onNodeWithText("+2").performScrollTo().performClick()
+        awaitUi { s.solves.value.first().penalty==2 }
+        ui.onNodeWithText("Xem lại 3D ›").performScrollTo().performClick()
+        awaitUi { s.replayFrame!=null }
+        ui.onNodeWithText("14.34+  ·  Xem lại 3D").assertExists()
+        back()
+        ui.onNodeWithText("14.34+").assertExists()
+        ui.runOnIdle {
+            val row=s.solves.value.first()
+            s.data.scope.launch { s.data.history.editSolve(row.copy(penalty=-1)) }
+        }
+        awaitUi { s.solves.value.first().penalty==-1 }
+        ui.onNodeWithText("DNF").performScrollTo().performClick()
+        awaitUi { s.replayFrame!=null }
+        ui.onNodeWithText("DNF  ·  Xem lại 3D").assertExists()
+        back()
+        ui.onNodeWithText("Nhập").assertExists()
+    }
+
+    private fun barsAndLanguage(s: Session) {
+        val surface=ui.runOnIdle { requireNotNull(s.gl) }
+        ui.onAllNodesWithText("Cài đặt")[0].performClick()
+        ui.onNodeWithText("Tối").performScrollTo().performClick()
+        awaitUi { s.data.settings.value.theme==2 }
+        ui.runOnIdle {
+            val w=ui.activity.window
+            val bars=androidx.core.view.WindowCompat.getInsetsController(w,w.decorView)
+            check(!bars.isAppearanceLightStatusBars && !bars.isAppearanceLightNavigationBars)
+        }
+        ui.onNodeWithText("English").performScrollTo().performClick()
+        awaitUi { s.data.settings.value.language=="en" }
+        ui.onNodeWithText("Algorithms").assertExists()
+        ui.runOnIdle { check(s.gl===surface) }
+    }
+
+    private fun portraitStageAndExpiredInspection(s: Session) {
+        ui.runOnIdle {
+            s.data.edit { it.copy(portrait=true) }
+            s.switch(0)
+        }
+        awaitUi { s.data.settings.value.portrait }
+        ui.onNodeWithText("Bàn phím").performClick()
+        ui.onNodeWithText("Thu gọn").assertIsDisplayed()
+        org.robolectric.RuntimeEnvironment.setQualifiers("w400dp-h860dp-port")
+        ui.activityRule.scenario.recreate()
+        ui.waitForIdle()
+        ui.runOnIdle { check(s===androidx.lifecycle.ViewModelProvider(ui.activity)[Session::class.java]) }
+        ui.onNodeWithContentDescription("Nhìn gợi ý").assertIsDisplayed()
+        ui.onNodeWithContentDescription("Góc nhìn").assertIsDisplayed()
+        ui.onNodeWithText("Thu gọn").assertIsDisplayed()
+        ui.runOnIdle {
+            s.switch(1)
+            s.race.stop()
+            s.race.begin(moves("U"))
+            val move=Move('U')
+            s.race.turn(CubeMoveEvent(move,0,1),s.frame.state.turn(move))
+            check(s.race.mode==StageMode.INSPECTION)
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(17050,java.util.concurrent.TimeUnit.MILLISECONDS)
+            check(s.race.mode==StageMode.EXPIRED)
+            check(s.race.penalty==-1 && s.race.resultId==null)
+        }
+        ui.onNodeWithText("DNF").assertExists()
+    }
+
     @Test fun learnThenOpenSettingsAndBluetooth() {
         // Exercise navigation on one Activity with one application-scoped Room/DataStore instance.
         ui.runOnIdle {
@@ -88,5 +188,9 @@ class SettingsScreenTest {
         ui.onNodeWithText("Giữ Trắng trên",substring=true).assertExists()
         ui.onNodeWithText("Góc nghiêng",substring=true).assertExists()
         ui.onNodeWithText("Xong").performClick()
+        val session=androidx.lifecycle.ViewModelProvider(ui.activity)[Session::class.java]
+        timerAndReplay(session)
+        portraitStageAndExpiredInspection(session)
+        barsAndLanguage(session)
     }
 }

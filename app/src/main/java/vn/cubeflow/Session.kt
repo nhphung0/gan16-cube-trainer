@@ -71,7 +71,33 @@ class Session(app: Application): AndroidViewModel(app) {
     var tab by mutableIntStateOf(0)
         private set
     var frame by mutableStateOf(Frame(CubeState()))
-    var gl: CubeGLSurfaceView? = null
+    private var surface=java.lang.ref.WeakReference<CubeGLSurfaceView>(null)
+    var gl: CubeGLSurfaceView?
+        get()=surface.get()
+        set(value) { surface=java.lang.ref.WeakReference(value) }
+    var padExpanded by mutableStateOf(false)
+    var padGroup by mutableIntStateOf(0)
+    var viewedId by mutableStateOf<Long?>(null)
+    var historyFilter by mutableStateOf<Target?>(null)
+    internal var drillGrip by mutableStateOf(gripFor('U'))
+        private set
+    internal fun selectedGrip(): Grip {
+        val current=when {
+            !virtual && ble.gyroActive.value -> calibrated.value.grip()
+            virtual && lessons.options.base=='=' -> allGrips.first { grip ->
+                FACES.indices.all { grip.centers.faces[9*it+4]==frame.state.faces[9*it+4] }
+            }.turns
+            else -> emptyList()
+        }
+        return gripFor(lessons.options.base,current)
+    }
+    val drillRotation get()=engine?.next?.takeIf { !virtual && it.face in "xyz" }
+    fun confirmDrillRotation() {
+        val m=drillRotation ?: return
+        captureAnchor()
+        gl?.confirmRotation()
+        train(m,frame.state,null)
+    }
     var source by mutableStateOf<SmartCubeConnection>(data.mock)
     val virtual get() = source===data.mock
     private var streams: Job?=null
@@ -251,8 +277,11 @@ class Session(app: Application): AndroidViewModel(app) {
         interrupted=false
         setup=!virtual && frame.state.isSolved()
         captureAnchor()
-        val initial=if(virtual) CubeState().apply(moves(a.setupMoves)) else frame.state
-        engine=AlgorithmTrainerEngine(moves(if(setup) a.setupMoves else a.moves),!virtual)
+        drillGrip=selectedGrip()
+        val initial=if(virtual) a.preview(drillGrip) else frame.state
+        engine=AlgorithmTrainerEngine(if(setup) a.setup() else moves(a.moves),!virtual).also {
+            if(!virtual) it.setGrip(drillGrip.turns)
+        }
         start=now()
         first=0
         prompt(initial,null)
@@ -263,7 +292,7 @@ class Session(app: Application): AndroidViewModel(app) {
         fun display(visible: Boolean,animate: Move?) {
             val g=t.guide(visible,setup)
             guide=g
-            show(state,animate,g.hint?.let(t::toPhysical),g.wrong,algorithm.maskPieces())
+            show(state,animate,g.hint?.let(t::toPhysical),g.wrong,algorithm.maskPieces(drillGrip.centers))
         }
         display(level==0 || setup,move)
         if(level==1 && !setup && !t.wrong) peek=viewModelScope.launch {
@@ -274,7 +303,9 @@ class Session(app: Application): AndroidViewModel(app) {
     private fun train(move: Move,state: CubeState,animated: Move?) {
         val t=engine ?: return
         if(first==0L) first=now()
+        val index=t.index
         feedback(t.input(move))
+        if(t.index!=index) captureAnchor()
         if(t.done && setup) {
             setup=false
             // Carry the new reference frame through a physical setup containing rotations.
@@ -286,7 +317,7 @@ class Session(app: Application): AndroidViewModel(app) {
         } else if(t.done) {
             peek?.cancel()
             guide=null
-            val r=DrillResult(first-start,now()-first,t.correct,t.mistakes)
+            val r=t.result(start,first,now())
             result=r
             val id=algorithm.id
             val old=mastery.value.find { it.id==id } ?: Mastery(id)

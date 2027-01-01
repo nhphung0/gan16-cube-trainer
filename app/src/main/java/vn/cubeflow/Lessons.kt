@@ -90,7 +90,10 @@ class LessonCatalog(val library: List<Algorithm>) {
                 else "Rotate the entire cube to put the chosen center on $face.",seq,raw,raw,stage="SETUP"))
         }
         var inverted=top && planned.firstOrNull()?.stage in listOf("CROSS","CORNERS")
-        if(inverted) align(rotations.first { start.apply(it).faces[4]==start.apply(pre).faces[31] },true)
+        if(inverted) {
+            val up=CubeState().apply(pre).turn(half)
+            align(allGrips.first { it.centers==up }.turns,true)
+        }
         else align(pre,false)
         for(item in planned) {
             if(inverted && item.stage !in listOf("CROSS","CORNERS")) {

@@ -53,6 +53,7 @@ class GanBleScanner(val context: Context) {
                 if(callback!==this || !context.permitted()) return
                 val record=result.scanRecord ?: return
                 val name=record.deviceName ?: runCatching { result.device.name }.getOrNull().orEmpty()
+                if(isGan251Device(name)) return
                 if(listOf("GAN","MG","AiCube").none { name.startsWith(it,true) } &&
                     record.serviceUuids.orEmpty().none { u -> services.any { it.id==u.uuid } }) return
                 val data=record.manufacturerSpecificData
@@ -84,7 +85,7 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     val gyroActive=MutableStateFlow(false)
     private var lastTilt=0L
     private val sync=FaceSync(scope) { packet ->
-        parser.confirmState(packet)
+        parser.confirmState(packet,now())
         synced.value=facelets.tryEmit(packet.faces)
         if(!synced.value) requestSnapshot()
     }
@@ -99,7 +100,34 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     private var service=services.first()
     private lateinit var codec: GanCipher
     private var parser=GanProtocol(4)
-    private val queue=ArrayDeque<Request>()
+    private val queue=ArrayDeque<List<Byte>>()
+    private var historyJob: Job?=null
+    private var pendingWindow: HistoryWindow?=null
+    init {
+        sync.recover={ serial ->
+            val recovering=parser.window!=null || parser.missed(serial)
+            if(recovering) checkHistory()
+            recovering
+        }
+    }
+    private fun cancelHistory() {
+        historyJob?.cancel()
+        pendingWindow=null
+    }
+    private fun checkHistory() {
+        val window=parser.window
+        if(window==pendingWindow) return
+        cancelHistory()
+        if(window==null || !synced.value) return
+        pendingWindow=window
+        historyJob=scope.launch {
+            repeat(2) {
+                enqueueBytes(window.command(service.gen))
+                delay(450)
+            }
+            if(parser.window==window) requestSnapshot()
+        }
+    }
     private var busy=false
     private var timer: Job?=null
     private var chosen: Nearby?=null
@@ -108,6 +136,7 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     private var address=""
     private fun clear() {
         timer?.cancel()
+        cancelHistory()
         refresh?.cancel()
         scanner.stop()
         generation.value=null
@@ -165,7 +194,7 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
         nearby.value=emptyList()
         connectionState.value=ConnectionState.CONNECTING
         address=if(alternative) item.address else item.advertised ?: item.address
-        codec=GanCipher(address)
+        codec=GanCipher(address,item.name)
         gatt=runCatching { item.device.connectGatt(context,false,callback,BluetoothDevice.TRANSPORT_LE) }.getOrNull()
         if(gatt==null) return fail()
         timer=scope.launch {
@@ -180,6 +209,7 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     }
     private fun requestSnapshot() {
         if(refresh?.isActive==true) return
+        cancelHistory()
         synced.value=false
         sync.clear()
         refresh=scope.launch {
@@ -197,15 +227,17 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
             requestSnapshot()
         }
     }
-    private fun enqueue(req: Request) {
-        if(req !in queue) queue.addLast(req)
+    private fun enqueue(req: Request)=enqueueBytes(command(service.gen,req))
+    private fun enqueueBytes(bytes: ByteArray) {
+        val request=bytes.toList()
+        if(request !in queue) queue.addLast(request)
         try { drain() } catch(_: SecurityException) { fail() }
     }
     private fun drain() {
         val c=write ?: return
         if(busy || queue.isEmpty()) return
         busy=true
-        val bytes=codec.encode(command(service.gen,queue.removeFirst()))
+        val bytes=codec.encode(queue.removeFirst().toByteArray())
         val kind=if (c.properties and BluetoothGattCharacteristic.PROPERTY_WRITE!=0)
             BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
         val ok=if(Build.VERSION.SDK_INT>=33) gatt?.writeCharacteristic(c,bytes,kind)==BluetoothStatusCodes.SUCCESS
@@ -288,9 +320,10 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
                 gyroActive.value=true
                 gyro.tryEmit(pose)
             }
-            is Packet.Power -> battery.value=e.level
+            is Packet.Power -> if(connectionState.value==ConnectionState.CONNECTED) battery.value=e.level
             Packet.Gap -> if(connectionState.value==ConnectionState.CONNECTED) requestSnapshot()
-            Packet.Offline -> fail()
+            Packet.Offline -> if(connectionState.value==ConnectionState.CONNECTED) fail()
         }
+        if(synced.value) checkHistory()
     }
 }

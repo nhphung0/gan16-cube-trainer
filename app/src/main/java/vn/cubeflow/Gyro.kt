@@ -24,7 +24,7 @@ internal class GyroReference {
     fun goal(next: Move)=Quaternion.angle(next.axis,-90f*next.q)*anchor
     fun gyroStep(next: Move): Boolean {
         val target=goal(next)
-        if(live.similarity(target)<=.976f) return false
+        if(live.similarity(target)<=.94f) return false
         anchor=target
         return true
     }
@@ -40,12 +40,4 @@ internal fun Quaternion.axes(flags: Int): Quaternion {
 internal fun Quaternion.roomPose(offset: Quaternion,replaying: Boolean=false)=
     if(replaying) this else this*offset
 
-// All 24 grips, with the bottom center and the front center fixed by the measured pose.
-private val grips by lazy {
-    val up=listOf("", "x", "x2", "x'", "z", "z'")
-    up.flatMap { tilt -> listOf("", "y", "y2", "y'").map { yaw ->
-        val turns=moves("$tilt $yaw")
-        turns to turns.fold(Quaternion()) { pose,m -> Quaternion.angle(m.axis,-90f*m.q)*pose }
-    } }
-}
-internal fun Quaternion.grip()=grips.maxBy { similarity(it.second) }.first
+internal fun Quaternion.grip()=allGrips.maxBy { similarity(it.pose) }.turns

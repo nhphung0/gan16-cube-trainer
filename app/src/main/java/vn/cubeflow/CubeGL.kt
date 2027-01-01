@@ -8,11 +8,29 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import java.nio.*
 import javax.microedition.khronos.egl.EGLConfig
+import javax.microedition.khronos.egl.EGL10
+import javax.microedition.khronos.egl.EGLDisplay
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.*
 
 data class Frame(val state: CubeState, val move: Move? = null, val hint: Move? = null,
     val wrong: Boolean = false, val sequence: Long = 0, val focus: Set<String> = emptySet())
+
+private object CubeConfig : GLSurfaceView.EGLConfigChooser {
+    override fun chooseConfig(egl: EGL10,display: EGLDisplay): EGLConfig {
+        fun choose(samples: Int): EGLConfig? {
+            val spec=intArrayOf(EGL10.EGL_SURFACE_TYPE,EGL10.EGL_WINDOW_BIT,
+                EGL10.EGL_RENDERABLE_TYPE,0x40, // EGL_OPENGL_ES3_BIT_KHR
+                EGL10.EGL_RED_SIZE,8,EGL10.EGL_GREEN_SIZE,8,EGL10.EGL_BLUE_SIZE,8,
+                EGL10.EGL_ALPHA_SIZE,8,EGL10.EGL_DEPTH_SIZE,16,EGL10.EGL_STENCIL_SIZE,8,
+                EGL10.EGL_SAMPLE_BUFFERS,if(samples>0) 1 else 0,EGL10.EGL_SAMPLES,samples,EGL10.EGL_NONE)
+            val count=IntArray(1)
+            val configs=arrayOfNulls<EGLConfig>(1)
+            return if(egl.eglChooseConfig(display,spec,configs,1,count) && count[0]>0) configs[0] else null
+        }
+        return choose(4) ?: requireNotNull(choose(0)) { "No compatible OpenGL ES 3 window" }
+    }
+}
 
 class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
     var onRear: (Boolean)->Unit={}
@@ -21,15 +39,13 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
     init {
         setEGLContextClientVersion(3)
         // The stencil prevents the back half of a ring painting over its own front half.
-        setEGLConfigChooser(8,8,8,8,16,8)
+        setEGLConfigChooser(CubeConfig)
         preserveEGLContextOnPause = true
         setRenderer(scene)
     }
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
-        override fun onDown(e: MotionEvent): Boolean {
-            queueEvent { scene.vx=0f; scene.vy=0f }
-            return true
-        }
+        override fun onDown(e: MotionEvent)=true
+        override fun onSingleTapConfirmed(e: MotionEvent)=performClick()
         override fun onDoubleTap(e: MotionEvent): Boolean { home(); return true }
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
             val scale = 175f/width.coerceAtLeast(1)
@@ -50,6 +66,7 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when(event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                queueEvent { scene.cancelCamera() }
                 multi=false
                 previous=null
                 parent?.requestDisallowInterceptTouchEvent(true)
@@ -60,7 +77,7 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
                     cancel.action=MotionEvent.ACTION_CANCEL
                     gestures.onTouchEvent(cancel)
                     cancel.recycle()
-                    queueEvent { scene.vx=0f; scene.vy=0f }
+                    queueEvent { scene.cancelCamera() }
                 }
                 multi=true
                 previous=pair(event)
@@ -89,7 +106,8 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
         val i=if(e.getPointerId(0)<e.getPointerId(1)) 0 else 1
         return FingerPair(e.getX(i),e.getY(i),e.getX(1-i),e.getY(1-i))
     }
-    fun home() = queueEvent { scene.camera=Quaternion.defaultOrbit; scene.vx=0f; scene.vy=0f }
+    override fun performClick(): Boolean { super.performClick(); return true }
+    fun home() = queueEvent { scene.glide(Quaternion.defaultOrbit) }
     fun gyro(q: Quaternion,offset: Quaternion) { scene.live=Pose(q,offset) }
     fun replayPose(q: Quaternion) { scene.replay=q }
     fun confirmRotation()=queueEvent { scene.confirmed=System.nanoTime() }
@@ -162,10 +180,22 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
     private var program=0
     private val sprite=BadgeSprite()
     private var wasRear=false
+    private var glideStart=0L
+    private var from=Quaternion()
+    private var goal: Quaternion?=null
+    fun cancelCamera() {
+        vx=0f; vy=0f
+        goal=null
+    }
+    fun glide(to: Quaternion) {
+        cancelCamera()
+        from=camera
+        goal=to
+        glideStart=System.nanoTime()
+    }
     fun peek() {
         val m=frame.hint ?: return
-        vx=0f; vy=0f
-        camera=m.peekRotation()*smooth.roomPose(offset,replaying).inverse()
+        glide(m.peekRotation()*smooth.roomPose(offset,replaying).inverse())
     }
     private val body=Mesh()
     private val arrow=Mesh()
@@ -249,6 +279,11 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
         val now=System.nanoTime()
         val dt=((now-last)*1e-9f).coerceIn(0f,.06f)
         last=now
+        goal?.let {
+            val t=((now-glideStart)/200_000_000f).coerceIn(0f,1f)
+            camera=from.slerp(it,t*t*(3f-2f*t))
+            if(t>=1f) goal=null
+        }
         if (abs(vx)+abs(vy)>.05f) {
             orbit(vx*dt,vy*dt)
             vx*=exp(-7f*dt); vy*=exp(-7f*dt)
@@ -393,7 +428,10 @@ void main(){
     }
     float rim=smoothstep(-.065,0.0,edge);
     vec3 plastic=mix(vec3(.058,.067,.085),color*.29,gloss*.65);
-    vec3 face=tile*light+vec3(.07+gloss*.15)*rim;
+    float bevel=dot(normalize(uv+vec2(.0001)),normalize(vec2(-.5,.85)));
+    float groove=smoothstep(-.006,.038,edge);
+    plastic*=1.-.38*groove;
+    vec3 face=tile*light+vec3(.055+.08*bevel+gloss*.13)*rim;
     face+=gloss*(.045+.09*smoothstep(.33,.47,uv.y+.17*uv.x));
     pixel=vec4(mix(plastic,face,mask),1.);
 }

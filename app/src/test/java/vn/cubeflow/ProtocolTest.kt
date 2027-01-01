@@ -164,7 +164,8 @@ class ProtocolTest {
         val initial=all.first { it[0]==0xed.toByte() }
         val moves=all.filter { it[0]==1.toByte() }
         protocol.parse(initial,0)
-        assertTrue(protocol.parse(moves[1],1).contains(Packet.Gap))
+        val beyondHistory=moves[1].copyOf().apply { this[6]=(this[6]+20).toByte() }
+        assertTrue(protocol.parse(beyondHistory,1).contains(Packet.Gap))
         protocol.parse(initial,2)
         assertTrue(protocol.parse(moves[0],3).first() is Packet.Twist)
         assertTrue(protocol.parse(moves[0],4).isEmpty())

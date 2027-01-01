@@ -6,14 +6,15 @@ import javax.crypto.spec.SecretKeySpec
 
 // Port of poliva/smartcube-web-bluetooth at docs/ble-reference (MIT).
 // Each overlapping 16-byte block starts with a fresh IV, including on 20-byte packets.
-class GanCipher(mac: String) {
+class GanCipher(mac: String,name: String="GAN") {
     private val salt=mac.split(':','-').map { it.toInt(16) }.reversed()
     init { require(salt.size==6 && salt.all { it in 0..255 }) }
     private fun parameters(hex: String) = hex.chunked(2).mapIndexed { i,b ->
         ((b.toInt(16)+(salt.getOrNull(i) ?: 0))%255).toByte()
     }.toByteArray()
-    private val key=SecretKeySpec(parameters("01024228319116072005185442111253"),"AES")
-    private val iv=IvParameterSpec(parameters("11033228210176272095781432120243"))
+    private val ai=name.startsWith("AiCube",true)
+    private val key=SecretKeySpec(parameters(if(ai) "05120245020129561278127681010803" else "01024228319116072005185442111253"),"AES")
+    private val iv=IvParameterSpec(parameters(if(ai) "01442806862122285105083182022106" else "11033228210176272095781432120243"))
     private val cipher=Cipher.getInstance("AES/CBC/NoPadding")
     fun encode(bytes: ByteArray) = transform(bytes,Cipher.ENCRYPT_MODE)
     fun decode(bytes: ByteArray) = transform(bytes,Cipher.DECRYPT_MODE)
@@ -65,7 +66,7 @@ internal val corners=listOf(listOf(8,9,20),listOf(6,18,38),listOf(0,36,47),listO
     listOf(29,26,15),listOf(27,44,24),listOf(33,53,42),listOf(35,17,51))
 internal val edges=listOf(listOf(5,10),listOf(7,19),listOf(3,37),listOf(1,46),listOf(32,16),listOf(28,25),
     listOf(30,43),listOf(34,52),listOf(23,12),listOf(21,41),listOf(50,39),listOf(48,14))
-private class Bits(val raw: ByteArray) {
+internal class Bits(val raw: ByteArray) {
     fun read(start: Int,n: Int=8): Int {
         var value=0
         for (i in start until start+n) value=value*2+((raw[i/8].toInt() shr (7-i%8)) and 1)
@@ -98,22 +99,61 @@ private class Bits(val raw: ByteArray) {
         return Packet.State(result.concatToString(),serial)
     }
 }
+internal fun isGan251Device(name: String)=Regex("^gan(?:251ui|ic251)(?:[_-]|$)",RegexOption.IGNORE_CASE).containsMatchIn(name)
+private val turnFaces=listOf(2,32,8,1,16,4)
+
+// Structural validation from gan-gen234-packet-validate.ts. No state change
+// should occur before the generation-specific header and payload are checked.
+internal fun validateDecrypted(gen: Int,bytes: ByteArray): Boolean {
+    if(bytes.size !in 16..32) return false
+    val b=Bits(bytes)
+    return when(gen) {
+        2 -> when(b.read(0,4)) {
+            1 -> (0..3).any { b.read(4+16*it,16)!=0 }
+            2 -> bytes.size>=20 && (0..6).all { b.read(12+5*it,4)<6 }
+            4 -> (0..6).sumOf { b.read(12+3*it,3) }<=28 && (0..10).sumOf { b.read(47+4*it,4) }<=66
+            5 -> (0..7).all { b.read(40+8*it).let { c -> c==0 || c in 32..126 } }
+            9 -> b.read(8)<=100
+            13 -> true
+            else -> false
+        }
+        3 -> b.read(0)==0x55 && b.read(16)>0 && when(b.read(8)) {
+            1 -> b.read(74,6) in turnFaces
+            2 -> bytes.size>=17
+            6,7,16,17 -> true
+            else -> false
+        }
+        4 -> when(b.read(0)) {
+            1 -> b.read(66,6) in turnFaces
+            0xD1,0xED,0xEC,0xEF,0xEA,in 0xFA..0xFE -> true
+            else -> false
+        }
+        else -> false
+    }
+}
+
 class GanProtocol(private val gen: Int) {
+    private val recovery=GanHistory()
+    internal val window get()=recovery.window
+    internal fun missed(serial: Int)=gen>=3 && recovery.missed(serial)
     private var last=-1
     private var stamp=0L
     private var host=0L
     private var epoch=0L
-    fun confirmState(packet: Packet.State) { last=packet.serial }
+    fun confirmState(packet: Packet.State,now: Long=0L) {
+        last=packet.serial
+        recovery.reset(last,now)
+    }
     fun parse(bytes: ByteArray, now: Long): List<Packet> {
-        if(bytes.size<16) return emptyList()
+        if(!validateDecrypted(gen,bytes)) return emptyList()
         val b=Bits(bytes)
-        if(gen==3 && (b.read(0)!=0x55 || b.read(16)==0)) return emptyList()
         val type=when(gen) { 2 -> b.read(0,4); 3 -> b.read(8); else -> b.read(0) }
         val out=mutableListOf<Packet>()
         fun state(off: Int,serial: Int) {
             val decoded=b.state(off,serial,gen)
             // Periodic FACELETS can precede the MOVE with this serial.
-            if(last<0) confirmState(decoded)
+            val needsState=if(gen==2) last<0 else recovery.needsState
+            if(needsState) confirmState(decoded,now)
             out+=decoded
         }
         fun battery(level: Int) { if (level in 0..100) out+=Packet.Power(level) }
@@ -125,14 +165,11 @@ class GanProtocol(private val gen: Int) {
             val t=b.le(offset,4)
             val serial=b.le(offset+32).toInt()
             val dir=b.read(offset+48,2)
-            val face=listOf(2,32,8,1,16,4).indexOf(b.read(offset+50,6))
-            val diff=(serial-last) and 255
-            if(last>=0 && diff==0) return
-            if(last<0 || diff!=1 || dir>1 || face<0) return gap()
+            val face=turnFaces.indexOf(b.read(offset+50,6))
+            if(dir>1 || face<0) return
             if(stamp-t>0x80000000L) epoch+=0x100000000L
             stamp=t
-            last=serial
-            out+=Packet.Twist(CubeMoveEvent(Move(FACES[face],1+dir*2),epoch+t,serial))
+            recovery.live(CubeMoveEvent(Move(FACES[face],1+dir*2),epoch+t,serial),now,out)
         }
         when(gen) {
             2 -> when(type) {
@@ -159,6 +196,7 @@ class GanProtocol(private val gen: Int) {
             3 -> when(type) {
                 1 -> turn(24)
                 2 -> if(bytes.size>=17) state(40,b.le(24).toInt())
+                6 -> recovery.history(b,24,b.read(16),now,out)
                 16 -> battery(b.read(24))
                 17 -> out+=Packet.Offline
             }
@@ -170,6 +208,7 @@ class GanProtocol(private val gen: Int) {
                         off+=72
                     }
                 }
+                0xd1 -> recovery.history(b,16,b.read(8),now,out)
                 0xed -> state(32,b.le(16).toInt())
                 0xec -> out+=b.pose(16)
                 0xef -> if(b.read(8) in 1 until bytes.size-1) battery(b.read(8+b.read(8)*8))

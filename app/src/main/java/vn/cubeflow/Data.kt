@@ -23,7 +23,7 @@ data class Solve(@PrimaryKey(autoGenerate = true) val id: Long = 0, val date: Lo
 interface History {
     @Query("SELECT * FROM Solve ORDER BY id DESC") fun solves(): Flow<List<Solve>>
     @Query("SELECT * FROM Mastery") fun mastery(): Flow<List<Mastery>>
-    @Insert suspend fun save(solve: Solve)
+    @Insert suspend fun save(solve: Solve): Long
     @Query("SELECT * FROM Solve") suspend fun allSolves(): List<Solve>
     @Update suspend fun editSolve(row: Solve)
     @Delete suspend fun removeSolve(row: Solve)
