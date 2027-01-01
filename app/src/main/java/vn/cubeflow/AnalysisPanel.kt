@@ -34,18 +34,18 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
     CardBox {
         val g=race.guide
         if(race.mode==StageMode.GENERATING) {
-            Label(str(R.string.generating),15,ink.muted)
+            Label(str(R.string.generating),size=15,color=ink.muted)
             LinearProgressIndicator(Modifier.fillMaxWidth())
         } else if(g!=null) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Label(str(R.string.scrambling),18,bold=true,modifier=Modifier.weight(1f))
+                Label(str(R.string.scrambling),size=18,bold=true,modifier=Modifier.weight(1f))
                 Action(str(R.string.scramble)) { race.start() }
             }
             if(g.wrong) Action(str(R.string.skip_move),tint=ink.bad) { race.start() }
             GuideStrip(g)
-            Label(race.sequence.joinToString(" "),14,ink.muted,mono=true)
+            Label(race.sequence.joinToString(" "),size=14,color=ink.muted,mono=true)
         } else if(race.mode==StageMode.IDLE || race.mode==StageMode.RESYNC) {
-            Label(str(if(race.mode==StageMode.RESYNC) R.string.missed else R.string.physical_solved),15,ink.warn)
+            Label(str(if(race.mode==StageMode.RESYNC) R.string.missed else R.string.physical_solved),size=15,color=ink.warn)
             Action(str(R.string.scramble)) { race.start() }
         } else {
             TimerClock(race)
@@ -87,7 +87,7 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
     }
     if(confirm) AppDialog({ confirm=false }) {
         CardBox {
-            Label(str(R.string.hist_confirm),16,bold=true)
+            Label(str(R.string.hist_confirm),size=16,bold=true)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Action(str(R.string.cancel)) { confirm=false }
                 Action(str(R.string.hist_delete),primary=true,tint=ink.bad) {
@@ -105,8 +105,8 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
         grouped.forEach { (name,parts) ->
             Column(Modifier.background(ink.second,tileShape).padding(horizontal=10.dp,vertical=6.dp)) {
                 val title=if(row.target=="BASIC") str(R.string.beginner_phase).split(" / ")[beginnerNames.indexOf(name)] else name
-                Label(title,12,ink.muted,true)
-                Label(seconds(parts.sumOf { it.duration })+"s",15,bold=true)
+                Label(title,size=12,color=ink.muted,bold=true)
+                Label(seconds(parts.sumOf { it.duration })+"s",size=15,bold=true)
             }
         }
     }
@@ -145,9 +145,9 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
         else -> ink.text
     }
     Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally) {
-        Label(str(title)+"  "+warn,15,tint,true)
-        Label(if(penalty<0 && mode!=StageMode.RUNNING) "DNF" else seconds(value),56,tint,true)
-        Label(race.count.toString()+" "+str(R.string.turns),12,ink.muted)
+        Label(str(title)+"  "+warn,size=15,color=tint,bold=true)
+        Label(if(penalty<0 && mode!=StageMode.RUNNING) "DNF" else seconds(value),size=56,color=tint,bold=true)
+        Label(race.count.toString()+" "+str(R.string.turns),size=12,color=ink.muted)
     }
 }
 
@@ -169,30 +169,30 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
         Target.entries.forEach { target -> Action(target.label(),primary=filter==target) { s.historyFilter=target } }
     }
     if(rows.isEmpty()) {
-        CardBox { Label(str(R.string.empty),20,bold=true); Label(str(R.string.no_solve),14,ink.muted) }
+        CardBox { Label(str(R.string.empty),size=20,bold=true); Label(str(R.string.no_solve),size=14,color=ink.muted) }
         return
     }
     val format=remember { SimpleDateFormat("dd/MM · HH:mm",Locale.getDefault()) }
     val totals=remember(rows) { rows.filter { it.target==rows.first().target }.map { it.total } }
     val recent=totals.filterNotNull().take(20).reversed()
     CardBox {
-        Label(str(R.string.trend)+" · "+Target.valueOf(rows.first().target).label(),18,bold=true)
+        Label(str(R.string.trend)+" · "+Target.valueOf(rows.first().target).label(),size=18,bold=true)
         if(recent.isNotEmpty()) Trend(recent)
         Metrics("ao5" to score(trimmed(totals,5)),"ao12" to score(trimmed(totals,12)),
             "ao50" to score(trimmed(totals,50)),"ao100" to score(trimmed(totals,100)))
     }
     var limit by remember { mutableIntStateOf(20) }
     CardBox {
-        Label(str(R.string.recent)+"  ·  "+rows.size,20,bold=true)
+        Label(str(R.string.recent)+"  ·  "+rows.size,size=20,bold=true)
         rows.take(limit).forEach { solve ->
             Row(Modifier.fillMaxWidth().clickable { s.viewedId=solve.id }.padding(vertical=6.dp),
                 verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f)) {
-                    Label(solve.display(),18,if(solve.penalty==0) ink.text else ink.warn,true)
-                    Label(format.format(Date(solve.date))+"  ·  "+Target.valueOf(solve.target).label(),12,ink.muted)
+                    Label(solve.display(),size=18,color=if(solve.penalty==0) ink.text else ink.warn,bold=true)
+                    Label(format.format(Date(solve.date))+"  ·  "+Target.valueOf(solve.target).label(),size=12,color=ink.muted)
                 }
                 Action(str(R.string.hist_edit)) { editing=solve }
-                Label(str(R.string.replay)+"  ›",14,ink.blue,true)
+                Label(str(R.string.replay)+"  ›",size=14,color=ink.blue,bold=true)
             }
             HorizontalDivider(color=ink.border)
         }
@@ -215,8 +215,8 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
         }
     }
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-        Label("↓ "+seconds(lo)+" s",12,c.good,true)
-        Label("↑ "+seconds(hi)+" s",12,c.muted)
+        Label("↓ "+seconds(lo)+" s",size=12,color=c.good,bold=true)
+        Label("↑ "+seconds(hi)+" s",size=12,color=c.muted)
     }
 }
 @Composable private fun Viewer(s: Session,solve: Solve,back: ()->Unit) {
@@ -252,10 +252,10 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
     }
     CardBox {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Label(solve.display()+"  ·  "+str(R.string.replay),20,bold=true,modifier=Modifier.weight(1f))
+            Label(solve.display()+"  ·  "+str(R.string.replay),size=20,bold=true,modifier=Modifier.weight(1f))
             Action(str(R.string.back),onClick=back)
         }
-        Label(solve.scramble,14,ink.muted,mono=true)
+        Label(solve.scramble,size=14,color=ink.muted,mono=true)
         Segments(listOf("0.5×","1×","1.5×","2×"),speed) { speed=it }
         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Action("−1",Modifier.weight(1f)) { playing=false; seek(index-1) }
@@ -270,23 +270,23 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
         Canvas(Modifier.fillMaxWidth().height(6.dp).padding(horizontal=10.dp)) {
             replay.phases.forEach { drawCircle(color,3.dp.toPx(),Offset(size.width*it.end/end,size.height/2)) }
         }
-        Label("$index/$end   ·   "+seconds(replay.at(index))+" s   ·   "+(replay.turns.getOrNull(index-1)?.notation ?: "—"),15,bold=true)
+        Label("$index/$end   ·   "+seconds(replay.at(index))+" s   ·   "+(replay.turns.getOrNull(index-1)?.notation ?: "—"),size=15,bold=true)
     }
     CardBox {
         val method=Target.valueOf(solve.target).method
-        Label(when(method) { Method.BASIC -> str(R.string.basic); Method.ROUX -> "Roux"; else -> "CFOP" },20,bold=true)
+        Label(when(method) { Method.BASIC -> str(R.string.basic); Method.ROUX -> "Roux"; else -> "CFOP" },size=20,bold=true)
         replay.phases.forEach { phase ->
             Column(Modifier.fillMaxWidth().clickable { playing=false; seek(phase.end) },verticalArrangement=Arrangement.spacedBy(5.dp)) {
                 Row(Modifier.fillMaxWidth()) {
                     val name=if(method==Method.BASIC) str(R.string.beginner_phase).split(" / ")[beginnerNames.indexOf(phase.name)] else phase.name
-                    Label(name,15,if(phase.end==index) ink.blue else ink.text,true,Modifier.weight(1f))
-                    Label(seconds(phase.duration)+" s   ·   "+phase.moves+" "+str(R.string.turns)+"   ·   "+decimal(phase.tps)+" TPS",14)
+                    Label(name,size=15,color=if(phase.end==index) ink.blue else ink.text,bold=true,modifier=Modifier.weight(1f))
+                    Label(seconds(phase.duration)+" s   ·   "+phase.moves+" "+str(R.string.turns)+"   ·   "+decimal(phase.tps)+" TPS",size=14)
                 }
                 Box(Modifier.fillMaxWidth().height(7.dp).background(ink.second,pill)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth((phase.duration.toFloat()/maxOf(1L,solve.duration)).coerceIn(0f,1f)).background(ink.blue,pill))
                 }
-                Label(str(R.string.pauses)+" "+seconds(phase.pause)+" s    ·    "+str(R.string.rotations)+" "+phase.rotations,12,
-                    if(phase.pause>350) ink.warn else ink.muted)
+                Label(str(R.string.pauses)+" "+seconds(phase.pause)+" s    ·    "+str(R.string.rotations)+" "+phase.rotations,size=12,
+                    color=if(phase.pause>350) ink.warn else ink.muted)
             }
         }
     }
@@ -296,7 +296,7 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
     var csv by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var notice by remember { mutableStateOf("") }
     val scope=rememberCoroutineScope()
-    val context=androidx.compose.ui.platform.LocalContext.current
+    val resources=androidx.compose.ui.platform.LocalResources.current
     val resolver=s.data.app.contentResolver
     val save=androidx.activity.compose.rememberLauncherForActivityResult(
         remember(csv) { androidx.activity.result.contract.ActivityResultContracts.CreateDocument(if(csv) "text/csv" else "application/json") }
@@ -307,8 +307,8 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
                     val text=SolveFiles.export(rows,csv)
                     checkNotNull(resolver.openOutputStream(uri,"wt")).bufferedWriter().use { it.write(text) }
                 }
-                context.getString(R.string.hist_saved)
-            } catch(e: Exception) { context.getString(R.string.hist_bad) }
+                resources.getString(R.string.hist_saved)
+            } catch(e: Exception) { resources.getString(R.string.hist_bad) }
         }
     }
     val load=androidx.activity.compose.rememberLauncherForActivityResult(
@@ -322,8 +322,8 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
                     if(fresh.isNotEmpty()) s.data.history.importSolves(fresh)
                     fresh.size
                 }
-                context.getString(R.string.hist_loaded,count)
-            } catch(e: Exception) { context.getString(R.string.hist_bad) }
+                resources.getQuantityString(R.plurals.hist_loaded,count,count)
+            } catch(e: Exception) { resources.getString(R.string.hist_bad) }
         }
     }
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -331,14 +331,14 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
         Action(str(R.string.hist_export)) { save.launch(if(csv) "CubeFlow.csv" else "CubeFlow.json") }
         Action(str(R.string.hist_import)) { load.launch(arrayOf("application/json","text/*","application/octet-stream","application/vnd.ms-excel")) }
     }
-    if(notice.isNotBlank()) Label(notice,14,ink.muted)
+    if(notice.isNotBlank()) Label(notice,size=14,color=ink.muted)
 }
 
 @Composable private fun EditSolve(s: Session,row: Solve,close: ()->Unit) {
     var confirm by remember { mutableStateOf(false) }
     AppDialog(onDismissRequest=close) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
-            Label(row.display(),20,bold=true)
+            Label(row.display(),size=20,bold=true)
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 for(k in listOf(2,-1)) Action(if(k==2) "+2" else "DNF",primary=row.penalty==k) {
                     s.data.scope.launch { s.data.history.editSolve(row.copy(penalty=if(row.penalty==k) 0 else k)) }
@@ -346,7 +346,7 @@ internal fun inspectionClock(elapsed: Long)=if(elapsed<15000) 15000-elapsed else
                 }
                 Action(str(R.string.close)) { close() }
             }
-            if(confirm) Label(str(R.string.hist_confirm),15,ink.bad,true)
+            if(confirm) Label(str(R.string.hist_confirm),size=15,color=ink.bad,bold=true)
             Action(str(R.string.hist_delete),tint=ink.bad,primary=confirm) {
                 if(!confirm) confirm=true else {
                     s.data.scope.launch { s.data.history.removeSolve(row) }

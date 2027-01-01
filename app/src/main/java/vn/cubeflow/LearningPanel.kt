@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource as str
         TrainerPanel(s,p) { picker=true }
         return
     }
-    if(course.options.stage!="ALL") Label(str(R.string.single_stage)+" · "+stageName(course.options.stage),13,ink.blue,true)
+    if(course.options.stage!="ALL") Label(str(R.string.single_stage)+" · "+stageName(course.options.stage),size=13,color=ink.blue,bold=true)
     var roadmap by remember { mutableStateOf(false) }
     val synced by s.ble.synced.collectAsStateWithLifecycle()
     val step=course.active
@@ -40,17 +40,17 @@ import androidx.compose.ui.res.stringResource as str
     if(roadmap && course.plan.isNotEmpty()) AppDialog(onDismissRequest={ roadmap=false }) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Label(course.method.title(vi),18,bold=true,modifier=Modifier.weight(1f))
+                Label(course.method.title(vi),size=18,bold=true,modifier=Modifier.weight(1f))
                 Action(str(R.string.study_done)) { roadmap=false }
             }
             Label(if(s.virtual) str(R.string.study_tap_a_step_to_practice_it)
-                else str(R.string.study_progress_follows_your_turns_on_the),14,ink.muted)
+                else str(R.string.study_progress_follows_your_turns_on_the),size=14,color=ink.muted)
             course.plan.forEachIndexed { i,item ->
                 val tint=when { i<course.index -> ink.good; i==course.index -> ink.blue; else -> ink.muted }
                 Column(Modifier.fillMaxWidth().clip(tileShape).background(tint.copy(alpha=.08f))
                     .clickable(enabled=s.virtual) { course.restart(i); roadmap=false }.padding(10.dp)) {
-                    Label((if(i<course.index) "✓ " else "${i+1}. ")+item.title,15,tint,true)
-                    Label(item.turns.joinToString(" "),13,ink.text,mono=true)
+                    Label((if(i<course.index) "✓ " else "${i+1}. ")+item.title,size=15,color=tint,bold=true)
+                    Label(item.turns.joinToString(" "),size=13,color=ink.text,mono=true)
                 }
             }
         }
@@ -79,14 +79,14 @@ import androidx.compose.ui.res.stringResource as str
     }
     if(help) AppDialog(onDismissRequest={ help=false }) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
-            Label(str(R.string.notation_help),18,bold=true)
+            Label(str(R.string.notation_help),size=18,bold=true)
             Label(str(R.string.notation_detail))
             Action(str(R.string.close)) { help=false }
         }
     }
     preview?.let { item -> AppDialog(onDismissRequest={ preview=null }) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
-            Label(item.title,18,bold=true)
+            Label(item.title,size=18,bold=true)
             CaseDiagram(item.previewFaces,p,item.stage,Modifier.width(164.dp))
             Label(item.reason)
             Label(item.turns.joinToString(" "),mono=true)
@@ -96,61 +96,71 @@ import androidx.compose.ui.res.stringResource as str
     CardBox {
         when {
             course.noShortPath -> {
-                Label(str(R.string.no_short),15,ink.warn)
+                Label(str(R.string.no_short),size=15,color=ink.warn)
                 Action(str(R.string.replan_skip)) { course.analyze() }
             }
             !ready -> {
-                Label(str(R.string.study_waiting_for_6_faces),18,bold=true)
+                Label(str(R.string.study_waiting_for_6_faces),size=18,bold=true)
                 Action(str(R.string.study_connection_details)) { s.bluetoothOpen=true }
             }
             course.busy -> {
-                Label(str(R.string.study_analyzing_the_cube),16,bold=true)
+                Label(str(R.string.study_analyzing_the_cube),size=16,bold=true)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             course.invalid -> {
-                Label(str(R.string.study_could_not_plan_this_state_check),15,ink.warn)
+                Label(str(R.string.study_could_not_plan_this_state_check),size=15,color=ink.warn)
                 Action(str(R.string.study_retry)) { if(s.virtual) course.analyze() else s.ble.readFaces() }
             }
             step!=null && g!=null -> {
                 val left=course.plan.size-course.index-1
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Label(step.title,18,bold=true,modifier=Modifier.weight(1f))
-                    Label(str(R.string.study_more_steps,left),12,ink.muted)
+                    Label(step.title,size=18,bold=true,modifier=Modifier.weight(1f))
+                    Label(str(R.string.study_more_steps,left),size=12,color=ink.muted)
                 }
                 val rotation=course.pendingRotation
+                HandGuide(s,p,g)
                 if(rotation!=null) {
-                    if(g.wrong) Label(str(R.string.flip_slip,rotation,g.hint ?: ""),15,ink.bad,true)
-                    Action(str(R.string.confirm_flip,rotation),Modifier.fillMaxWidth()) { course.confirmFlip() }
+                    if(course.faceDuringSetup) Label(str(R.string.face_during_flip),size=14,color=ink.muted)
+                    if(g.wrong) Label(str(R.string.flip_slip,rotation,g.hint ?: ""),size=15,color=ink.bad,bold=true)
+                    if(course.canRoll) {
+                        val held=requireNotNull(s.held)
+                        for(turn in listOf(rotation,Move('z',2))) {
+                            val front=held.centers.turn(turn).faces[22]
+                            Action(str(R.string.confirm_front,centerName(p,front),turn),Modifier.fillMaxWidth()) {
+                                course.confirmFlip(roll=turn.face=='z')
+                            }
+                        }
+                    } else Action(str(R.string.confirm_flip,rotation),Modifier.fillMaxWidth()) { course.confirmFlip() }
                     Action(str(R.string.replan_grip),Modifier.fillMaxWidth()) { course.replanGrip() }
                 } else if(g.wrong) Action(str(R.string.replan_skip),tint=ink.bad) { course.analyze() }
                 GuideStrip(g)
                 val hint=g.hint
                 if(hint!=null) {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        val context=androidx.compose.ui.platform.LocalContext.current
-                        Label(direction(hint,context::getString),14,if(g.wrong) ink.bad else ink.text,true,Modifier.weight(1f))
+                        val resources=androidx.compose.ui.platform.LocalResources.current
+                        Label(direction(hint,resources::getString),size=14,color=if(g.wrong) ink.bad else ink.text,bold=true,modifier=Modifier.weight(1f))
                         if(s.virtual) Action(str(R.string.study_turn)+" "+hint,primary=true) { s.data.mock.turn(hint) }
                     }
                 }
                 HorizontalDivider(color=ink.border)
-                Label(str(R.string.study_at_the_start_of_this_step),13,ink.blue,true)
+                Label(str(R.string.study_at_the_start_of_this_step),size=13,color=ink.blue,bold=true)
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                     CaseDiagram(course.preview(step),p,step.stage,Modifier.weight(1f).heightIn(max=160.dp))
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                        Label(str(R.string.goal_caption),13,ink.good,true)
+                        Label(str(R.string.goal_caption),size=13,color=ink.good,bold=true)
                         val target=remember(step) { CubeState(step.previewFaces).apply(step.turns).faces }
                         CaseDiagram(target,p,step.stage,Modifier.fillMaxWidth().heightIn(max=136.dp))
                     }
                 }
-                Label(str(R.string.study_goal_and_reason),13,ink.blue,true)
-                Label(step.reason,15)
-                if(!s.virtual && step.standard!=step.turns && step.stage!="LSE") Label(str(R.string.ghost_note),13,ink.muted)
-                if(rotation!=null) Label(str(R.string.no_gyro_note),13,ink.muted)
+                Label(str(R.string.study_goal_and_reason),size=13,color=ink.blue,bold=true)
+                Label(step.reason,size=15)
+                if(!s.virtual && step.standard!=step.turns && step.stage!="LSE") Label(str(R.string.ghost_note),size=13,color=ink.muted)
+                if(rotation!=null) Label(str(R.string.no_gyro_note),size=13,color=ink.muted)
                 if(!s.virtual && g.steps.getOrNull(g.index)?.face?.let { it in "MES" }==true)
-                    Label(str(R.string.slice_gan),13,ink.muted)
+                    Label(str(R.string.slice_gan),size=13,color=ink.muted)
                 if(step.standard!=step.turns && step.stage=="LSE") {
-                    Label(str(R.string.study_equivalent_m_u_notation_follow_the),13,ink.muted)
-                    Label(step.standard.joinToString(" "),14,mono=true)
+                    Label(str(R.string.study_equivalent_m_u_notation_follow_the),size=13,color=ink.muted)
+                    Label(step.standard.joinToString(" "),size=14,mono=true)
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(s.virtual) Action(str(R.string.study_retry_step)) { course.restart(course.index) }
@@ -159,12 +169,12 @@ import androidx.compose.ui.res.stringResource as str
             }
             else -> {
                 Label(if(course.stageDone || course.complete && course.options.stage!="ALL") str(R.string.stage_done) else if(course.complete) str(R.string.study_all_six_faces_solved)
-                    else str(R.string.study_start_from_any_scramble),19,
-                    if(course.complete) ink.good else ink.text,true)
-                if(course.complete) Label(str(R.string.study_completed_steps_with,course.plan.size,course.method.title(vi)),14,ink.muted)
-                Label(methodInfo(course.method),14,ink.muted)
+                    else str(R.string.study_start_from_any_scramble),size=19,
+                    color=if(course.complete) ink.good else ink.text,bold=true)
+                if(course.complete) Label(str(R.string.study_completed_steps_with,course.plan.size,course.method.title(vi)),size=14,color=ink.muted)
+                Label(methodInfo(course.method),size=14,color=ink.muted)
                 Label(if(s.virtual) str(R.string.study_shuffle_or_use_the_keypad_below)
-                    else str(R.string.study_scramble_your_gan_and_pause_use),14)
+                    else str(R.string.study_scramble_your_gan_and_pause_use),size=14)
                 if(s.virtual) Action(str(R.string.study_shuffle_and_learn),Modifier.fillMaxWidth(),true) { course.shuffle() }
                 else Action(str(R.string.study_refresh_faces)) { s.ble.readFaces() }
             }
@@ -209,18 +219,18 @@ internal fun direction(m: Move,label: (Int)->String): String {
     AppDialog(onDismissRequest=close) {
         CardBox {
             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                Label(str(R.string.study_methods),18,bold=true,modifier=Modifier.weight(1f))
+                Label(str(R.string.study_methods),size=18,bold=true,modifier=Modifier.weight(1f))
                 Action(str(R.string.study_done),primary=true) { course.choose(chosen,settings); close() }
             }
             Segments(listOf(str(R.string.study_options),str(R.string.stage_custom)),if(options) 1 else 0) { options=it==1 }
             if(options) {
                 Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                    Label(chosen.first().title(vi),16,ink.blue,true)
+                    Label(chosen.first().title(vi),size=16,color=ink.blue,bold=true)
                     StudyOptions(chosen.first(),settings) { settings=it }
                 }
                 return@CardBox
             }
-            Label(str(R.string.study_check_several_to_save_tap_a),13,ink.muted)
+            Label(str(R.string.study_check_several_to_save_tap_a),size=13,color=ink.muted)
             Column(Modifier.weight(1f,fill=false).verticalScroll(rememberScrollState())) {
                 Method.entries.forEach { m ->
                     val active=m==chosen.first()
@@ -228,9 +238,9 @@ internal fun direction(m: Move,label: (Int)->String): String {
                         Checkbox(checked=m in chosen,enabled=m !in chosen || chosen.size>1,
                             onCheckedChange={ on -> chosen=if(on) listOf(m)+chosen else chosen-m })
                         Column(Modifier.weight(1f).clickable { course.choose(listOf(m)+(chosen-m)); close() }.padding(vertical=5.dp)) {
-                            Label(m.title(vi)+(if(active) "  ●" else ""),16,if(active) ink.blue else ink.text,true)
-                            Label(m.path,12,ink.blue)
-                            Label(methodInfo(m),13,ink.muted)
+                            Label(m.title(vi)+(if(active) "  ●" else ""),size=16,color=if(active) ink.blue else ink.text,bold=true)
+                            Label(m.path,size=12,color=ink.blue)
+                            Label(methodInfo(m),size=13,color=ink.muted)
                         }
                     }
                     HorizontalDivider(color=ink.border)

@@ -107,7 +107,7 @@ class AuditTest {
         gyro.capture()
         val turn=Move('x',2)
         assertFalse(gyro.gyroStep(turn))
-        gyro.sample(Quaternion.angle(Z,32f)*Quaternion.angle(X,-180f)*wrist)
+        gyro.sample(wrist*Quaternion.angle(Z,32f)*Quaternion.angle(X,-180f))
         assertTrue(gyro.gyroStep(turn))
         assertEquals(1000L,inspectionClock(14000))
         assertEquals(15000L,inspectionClock(15000))

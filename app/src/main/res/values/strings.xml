@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="vi">
     <string name="learn">Học công thức</string>
     <string name="solve">Tráo &amp; Giải</string>
     <string name="history">Phân tích</string>
@@ -12,30 +12,24 @@
     <string name="custom">Tùy chỉnh</string>
     <string name="gloss">Nhựa trong suốt / UV bóng</string>
     <string name="badge">Huy hiệu mặt U</string>
-    <string name="lang">Ngôn ngữ</string>
     <string name="vibrate">Rung phản hồi</string>
     <string name="sound">Âm báo</string>
     <string name="inspect">Quan sát 15 giây</string>
     <string name="turn">Bàn phím ảo</string>
-    <string name="tilt">Nghiêng</string>
     <string name="sync">Đồng bộ mặt đã giải</string>
     <string name="start">Bắt đầu</string>
     <string name="next">Tiếp theo</string>
     <string name="again">Làm lại</string>
     <string name="empty">Chưa có lượt giải</string>
-    <string name="home">Khởi động</string>
     <string name="apply">Áp dụng</string>
     <string name="pad1">Mặt</string>
     <string name="pad2">Rộng</string>
     <string name="pad3">Lớp giữa</string>
-    <string name="more">Tất cả</string>
     <string name="success">Hoàn thành</string>
     <string name="minions">GAN 16 UI Minions</string>
     <string name="cancel">Hủy</string>
-    <string name="pair_info">Xoay một mặt để đánh thức GAN, sau đó quét thiết bị.</string>
     <string name="scanning">Đang tìm GAN ở gần…</string>
     <string name="connecting">Đang đồng bộ trạng thái…</string>
-    <string name="paired">Đã kết nối</string>
     <string name="scan_error">Không thể kết nối. Kiểm tra Bluetooth, quyền truy cập và đánh thức cube.</string>
     <string name="permissions">Cần quyền thiết bị ở gần hoặc vị trí trên Android 8–11. Kiểm tra quyền trong Cài đặt.</string>
     <string name="scan">Quét thiết bị</string>
@@ -56,7 +50,6 @@
     <string name="missed">Đã đồng bộ lại. Hãy bắt đầu lại lượt tập.</string>
     <string name="physical_tip">Nếu cube đã giải, ứng dụng sẽ hướng dẫn tạo thế. Nếu chưa, hãy đặt cube đúng thế trước khi bắt đầu.</string>
     <string name="watch">Xoay cả khối theo ký hiệu</string>
-    <string name="full">Toàn bộ</string>
     <string name="scramble">Tráo mới</string>
     <string name="ready">Xoay để bắt đầu</string>
     <string name="running">Đang giải</string>
@@ -73,8 +66,6 @@
     <string name="trend">Thời gian gần đây</string>
     <string name="back">Danh sách</string>
     <string name="no_solve">Hoàn thành một lượt tại Tráo &amp; Giải để xem các mốc CFOP và phát lại.</string>
-    <string name="previous">Trước</string>
-    <string name="scramble_title">Chuỗi tráo</string>
     <string name="abandon">Dừng lượt giải?</string>
     <string name="leave">Dừng lượt</string>
     <string name="leave_info">Lượt giải đang diễn ra sẽ không được lưu.</string>
@@ -99,7 +90,6 @@
     <string name="ble_failed">Mất kết nối · Thử lại</string>
     <string name="ble_busy">Hãy kết thúc lượt giải trước khi đổi thiết bị.</string>
     <string name="gyro_help">Giữ Trắng trên, Xanh lá trước rồi nhấn Định tâm.</string>
-    <string name="scan_again">Quét lại</string>
     <string name="arrow_style">Mũi tên mặt sau</string>
     <string name="arrow_modes">Nét đứt / Mờ / Ẩn</string>
     <string name="badge_move">Nhãn nước xoay</string>
@@ -143,11 +133,15 @@
     <string name="pick_case">Tìm tên hoặc công thức</string>
     <string name="srs_options">Tất cả / Chưa học / Cần ôn / Đã thuộc</string>
     <string name="no_cases">Không tìm thấy trường hợp phù hợp.</string>
-    <string name="remaining_cases">Còn %1$d/%2$d trường hợp chưa đạt trong nhóm</string>
+    <plurals name="remaining_cases">
+        <item quantity="other">Còn %1$d/%2$d trường hợp chưa đạt trong nhóm</item>
+    </plurals>
     <string name="hist_export">Xuất</string>
     <string name="hist_import">Nhập</string>
     <string name="hist_saved">Đã xuất lịch sử.</string>
-    <string name="hist_loaded">Đã nhập %1$d lượt giải mới.</string>
+    <plurals name="hist_loaded">
+        <item quantity="other">Đã nhập %1$d lượt giải mới.</item>
+    </plurals>
     <string name="hist_bad">Không thể đọc hoặc lưu tệp. Kiểm tra định dạng và quyền truy cập.</string>
     <string name="hist_delete">Xóa lượt</string>
     <string name="hist_confirm">Xóa vĩnh viễn lượt này?</string>
@@ -155,7 +149,7 @@
     <string name="generating">Đang tạo thế xáo…</string>
     <string name="beginner_phase">Dấu cộng / Góc / Tầng giữa / Hướng cạnh / Hướng góc / Đổi góc / Đổi cạnh</string>
     <string name="ghost_note">GAN đang dùng các nước mặt ngoài tương đương.</string>
-    <string name="no_gyro_note">Cần tín hiệu gyro để hướng dẫn xoay khối. Khi mất tín hiệu, hãy phân tích lại.</string>
+    <string name="no_gyro_note">Gyro tự nhận hướng lật. Chỉ cần bấm xác nhận nếu đã lật xong mà bài chưa chuyển bước.</string>
     <string name="study_solve_my_cube">Học từ khối đã xáo</string>
     <string name="study_case_drills">Luyện công thức</string>
     <string name="study_steps">Lộ trình</string>
@@ -190,7 +184,6 @@
     <string name="study_back">sau</string>
     <string name="study_90_clockwise">90° theo chiều kim đồng hồ</string>
     <string name="study_90_counterclockwise">90° ngược chiều kim đồng hồ</string>
-    <string name="study_from_the_left_turn_the_middle">Nhìn từ bên trái, xoay lớp giữa %1$s.</string>
     <string name="study_look_at_the_face_and_turn">Nhìn thẳng mặt %1$s, xoay %2$s.</string>
     <string name="study_methods">Chọn cách học</string>
     <string name="study_check_several_to_save_tap_a">Tích để lưu nhiều cách. Chạm tên để học ngay theo cách đó.</string>
@@ -214,7 +207,20 @@
     <string name="invert_axis">Đảo trục %1$s</string>
     <string name="gan_default">Khôi phục trục GAN</string>
     <string name="flip_slip">Đang cần xoay CẢ KHỐI %1$s, không xoay lớp giữa! Hoàn tác %2$s.</string>
-    <string name="confirm_flip">Bỏ qua / Đã lật xong (%1$s)</string>
+    <string-array name="center_names">
+        <item>Trắng</item>
+        <item>Đỏ</item>
+        <item>Xanh lá</item>
+        <item>Vàng</item>
+        <item>Cam</item>
+        <item>Xanh dương</item>
+    </string-array>
+    <string name="confirm_front">Đã lật · %1$s ở trước (%2$s)</string>
+    <string name="whole_cube">⟳ Xoay cả khối theo mũi tên kép. Giữ các lớp cố định, kể cả L và R.</string>
+    <string name="face_during_flip">Đã ghi nhận nước xoay mặt. Lật xong, bài học sẽ tự tính lại theo 6 mặt.</string>
+    <string name="hold_centers">Trên %1$s · Trước %2$s · Phải %3$s</string>
+    <string name="correct_grip">Ngược hai mặt? Đồng bộ theo hướng cầm</string>
+    <string name="confirm_flip">Đã xoay cả khối (%1$s)</string>
     <string name="replan_grip">Phân tích lại từ góc cầm hiện tại</string>
     <string name="flip_x2">Lật CẢ KHỐI ngược 180° từ trước ra sau. Giữ các lớp cố định.</string>
     <string name="turn_x">Xoay CẢ KHỐI như mặt phải (R), %1$s khi nhìn từ phải. Giữ các lớp cố định.</string>
@@ -223,6 +229,6 @@
     <string name="slice_gan">Với GAN, giữ hai mặt ngoài cùng lúc hoặc làm theo hướng dẫn M/U. Hai mặt ngoài có thể xoay theo thứ tự bất kỳ.</string>
     <string name="slice_m">Xoay lớp giữa hai mặt trái và phải như L, %1$s khi nhìn từ trái.</string>
     <string name="slice_e">Xoay lớp giữa hai mặt trên và dưới như D, %1$s khi nhìn từ dưới.</string>
-    <string name="slice_s">Xoay lớp giữa song song với mặt trước như F, %1$s khi nhìn từ trước.</string>
+    <string name="slice_s">Nhìn từ mặt trước, xoay lớp giữa %1$s theo chiều của F.</string>
     <string name="turn_wide">Xoay 2 lớp mặt %1$s cùng nhau, %2$s khi nhìn thẳng mặt đó.</string>
 </resources>

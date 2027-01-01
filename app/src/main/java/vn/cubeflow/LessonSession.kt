@@ -14,17 +14,54 @@ class LessonSession(private val s: Session) {
         private set
     var rotations=emptyList<Move>()
         private set
-    val expectedRotation get()=engine?.next?.takeIf { it.face in "xyz" }
+    internal val trainer get()=engine
+    private var slipped by mutableStateOf(false)
+    val faceDuringSetup get()=slipped
+    private data class Landing(val origin: Quaternion,val grip: Grip,val until: Long)
+    private var landing: Landing?=null
+    // Only pure setup rotations allow the solver to choose a new front.
+    // A slice or a rotation inside an algorithm must preserve the original target.
+    internal val setupBottom: Char? get() {
+        val t=engine ?: return null
+        if(s.virtual || active?.stage!="SETUP" || t.target.any { it.face !in "xyz" }) return null
+        return t.held.centers.apply(t.target.drop(t.index)).faces[31]
+    }
+    val canRoll get()=pendingRotation==Move('x',2) && setupBottom!=null
     val pendingRotation get()=engine?.expected?.takeIf { it.face in "xyz" && !s.virtual }
-    fun confirmFlip() {
+    fun confirmFlip(roll: Boolean=false) {
         val rotation=pendingRotation ?: return
-        s.captureAnchor()
+        if(roll && !canRoll) return
+        val held=gripFor('=',rotations+if(roll) Move('z',2) else rotation)
+        s.align(held)
         s.gl?.confirmRotation()
-        // A slipped face is still part of the real cube. Rebuild from its actual stickers.
-        if(engine?.wrong==true) analyze(grip=rotations+rotation)
+        if(setupBottom!=null) land(held,s.live*held.pose.inverse())
+        else if(engine?.wrong==true) analyze(grip=held.turns)
         else turn(rotation,s.frame.state,true)
     }
-    fun replanGrip()=analyze(grip=s.calibrated.value.grip())
+    fun replanGrip()=analyze(grip=s.calibrated.value.grip(),keepBase=false)
+
+    internal fun land(held: Grip,origin: Quaternion) {
+        val t=engine ?: return
+        val next=t.next ?: return
+        val exact=t.index==t.target.lastIndex && t.held.centers.turn(next)==held.centers
+        if(exact && !slipped) turn(next,s.frame.state,true)
+        else analyze(grip=held.turns)
+        // Allow the last part of a flip (including a change of front) to arrive
+        // in a different notification than the first sample inside tolerance.
+        landing=Landing(origin,held,now()+550)
+    }
+    private fun recentLanding(): Landing? {
+        if((landing?.until ?: 0)<now()) landing=null
+        return landing
+    }
+    internal fun settle(live: Quaternion) {
+        val last=recentLanding() ?: return
+        val actual=allGrips.firstOrNull {
+            it.bottom==last.grip.bottom && it!=last.grip && live.similarity(last.origin*it.pose)>.94f
+        } ?: return
+        analyze(grip=actual.turns)
+        landing=last.copy(grip=actual)
+    }
     fun configure(p: Study) {
         changed=true
         options=p
@@ -82,6 +119,8 @@ class LessonSession(private val s: Session) {
         noShortPath=false
         stageDone=false
         rotations=emptyList()
+        slipped=false
+        landing=null
         busy=false
         plan=emptyList()
         index=0
@@ -92,7 +131,8 @@ class LessonSession(private val s: Session) {
         s.show(if(s.data.settings.value.randomState) randomState() else CubeState().apply(scramble(24)))
         analyze(isolate=true)
     }
-    fun analyze(wait: Long=0,optimal: Boolean=false,isolate: Boolean=false,grip: List<Move>?=null) {
+    fun analyze(wait: Long=0,optimal: Boolean=false,isolate: Boolean=false,
+                grip: List<Move>?=null,keepBase: Boolean=true) {
         if(!open) return
         s.releaseGuide()
         if(!s.virtual && (!s.ble.synced.value || s.ble.connectionState.value!=ConnectionState.CONNECTED)) return
@@ -101,7 +141,7 @@ class LessonSession(private val s: Session) {
         val vi=s.data.settings.value.language=="vi"
         val physical=!s.virtual
         val selected=method
-        val study=if(grip==null) options else options.copy(base='=',cross=if(options.cross==1) 2 else options.cross)
+        val study=if(keepBase) options else options.copy(base='=',cross=if(options.cross==1) 2 else options.cross)
         busy=true
         work=s.viewModelScope.launch {
             delay(wait)
@@ -110,7 +150,7 @@ class LessonSession(private val s: Session) {
                 val gyro=physical && s.ble.gyroActive.value
                 val holding=when {
                     grip!=null -> grip
-                    gyro && study.base=='=' -> s.calibrated.value.grip()
+                    gyro -> s.calibrated.value.grip()
                     else -> emptyList()
                 }
                 val result=withContext(Dispatchers.Default) {
@@ -149,7 +189,8 @@ class LessonSession(private val s: Session) {
     private fun update(state: CubeState,animated: Move?) {
         val g=engine?.guide()
         s.guide=g
-        s.show(state,animated,g?.hint?.let { engine?.toPhysical(it) },g?.wrong==true,active?.focus.orEmpty())
+        s.show(state,animated,g?.hint?.let { engine?.renderHint(it) },g?.wrong==true,
+            active?.focus.orEmpty(),label=g?.hint)
     }
     fun preview(step: LessonStep)=step.previewFaces
     fun restart(i: Int) {
@@ -159,12 +200,31 @@ class LessonSession(private val s: Session) {
     }
     fun turn(move: Move,next: CubeState,rotation: Boolean=false) {
         val t=engine
+        if(!rotation && !s.virtual && setupBottom!=null) {
+            // A real layer turn changes the stickers, never the gyro target.
+            // Wait for the flip and solve the new state instead of demanding an undo.
+            slipped=true
+            update(next,move)
+            return
+        }
+        val last=recentLanding()
         if(t==null) {
             s.show(next,move)
-            analyze(650)
+            analyze(650,grip=last?.grip?.turns)
+            landing=last
             return
         }
         val logical=if(s.virtual || rotation) move else t.fromPhysical(move)
+        if(!rotation && last!=null) {
+            landing=null
+            val wanted=t.expected
+            if(logical.face in "LR" && logical!=wanted && !(wanted?.q==2 && logical.face==wanted.face)) {
+                s.show(next,move)
+                analyze(250,grip=last.grip.turns)
+                landing=last
+                return
+            }
+        }
         val before=t.index
         s.feedback(t.input(logical))
         if(t.index!=before) s.captureAnchor()

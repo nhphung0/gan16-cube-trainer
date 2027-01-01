@@ -33,8 +33,8 @@ val cardShape=RoundedCornerShape(18.dp)
         background=c.bg, onSurface=c.text, onBackground=c.text, outline=c.border, error=c.bad)
     CompositionLocalProvider(LocalInk provides c) { MaterialTheme(colorScheme=colors,content=content) }
 }
-@Composable fun Label(s: String, size: Int=15, color: Color=ink.text, bold: Boolean=false,
-    modifier: Modifier=Modifier, mono: Boolean=false, lines: Int=Int.MAX_VALUE, strike: Boolean=false) {
+@Composable fun Label(s: String, modifier: Modifier=Modifier, size: Int=15, color: Color=ink.text,
+    bold: Boolean=false, mono: Boolean=false, lines: Int=Int.MAX_VALUE, strike: Boolean=false) {
     Text(s,modifier, color=color, fontSize=size.sp, maxLines=lines, overflow=TextOverflow.Ellipsis,
         style=TextStyle(fontFeatureSettings="tnum",fontFamily=if (mono) FontFamily.Monospace else FontFamily.SansSerif,
             fontWeight=when { mono && bold -> FontWeight.Bold; bold -> FontWeight.SemiBold; else -> FontWeight.Medium },
@@ -49,7 +49,7 @@ val cardShape=RoundedCornerShape(18.dp)
     tint: Color=ink.blue, onClick: () -> Unit) {
     Box(modifier.heightIn(min=42.dp).clip(tileShape).background(if(primary) tint else tint.copy(alpha=.10f))
         .clickable(onClick=onClick).padding(horizontal=12.dp, vertical=7.dp),contentAlignment=Alignment.Center) {
-        Label(s,14,if(primary) Color.White else tint,true)
+        Label(s,size=14,color=if(primary) Color.White else tint,bold=true)
     }
 }
 @Composable fun Segments(options: List<String>, index: Int, select: (Int) -> Unit) {

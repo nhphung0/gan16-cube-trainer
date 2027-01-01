@@ -14,7 +14,8 @@ import javax.microedition.khronos.opengles.GL10
 import kotlin.math.*
 
 data class Frame(val state: CubeState, val move: Move? = null, val hint: Move? = null,
-    val wrong: Boolean = false, val sequence: Long = 0, val focus: Set<String> = emptySet())
+    val wrong: Boolean = false, val sequence: Long = 0, val focus: Set<String> = emptySet(),
+    val label: Move? = hint)
 
 private object CubeConfig : GLSurfaceView.EGLConfigChooser {
     override fun chooseConfig(egl: EGL10,display: EGLDisplay): EGLConfig {
@@ -43,9 +44,10 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
         preserveEGLContextOnPause = true
         setRenderer(scene)
     }
+    private var tapped=false
     private val gestures = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent)=true
-        override fun onSingleTapConfirmed(e: MotionEvent)=performClick()
+        override fun onSingleTapUp(e: MotionEvent): Boolean { tapped=true; return true }
         override fun onDoubleTap(e: MotionEvent): Boolean { home(); return true }
         override fun onScroll(e1: MotionEvent?, e2: MotionEvent, dx: Float, dy: Float): Boolean {
             val scale = 175f/width.coerceAtLeast(1)
@@ -100,7 +102,10 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
                 previous=current
             }
         }
-        return multi || gestures.onTouchEvent(event)
+        if(multi) return true
+        tapped=false
+        val handled=gestures.onTouchEvent(event)
+        return if(tapped && event.actionMasked==MotionEvent.ACTION_UP) performClick() else handled
     }
     private fun pair(e: MotionEvent): FingerPair {
         val i=if(e.getPointerId(0)<e.getPointerId(1)) 0 else 1
@@ -342,7 +347,7 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
         glDisable(GL_STENCIL_TEST)
         if(prefs.moveBadge && !(rear && prefs.rearStyle==2 && hint.depth()>0f)) {
             val accent=if(rear) secondary else if(frame.wrong) prefs.undoColor else prefs.hintColor
-            sprite.bind(hint,rear,accent)
+            sprite.bind(frame.label ?: hint,rear,accent)
             val axis=hint.axis
             val depth=hint.depth()
             fun project(row: Int)=depth*(mvp[row]*axis.x+mvp[row+4]*axis.y+mvp[row+8]*axis.z)

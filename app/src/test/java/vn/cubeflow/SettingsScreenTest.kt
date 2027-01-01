@@ -61,6 +61,117 @@ class SettingsScreenTest {
     }
     private fun back()=ui.runOnIdle { ui.activity.onBackPressedDispatcher.onBackPressed() }
 
+    private fun physicalLesson(s: Session) {
+        val heading=Quaternion.angle(Y,-96f)
+        val start=CubeState().apply(moves("R U F' L2 D B'"))
+        val course=s.lessons
+        fun pose(turns: String) {
+            check(s.ble.gyro.tryEmit(heading*gripFor('=',moves(turns)).pose))
+        }
+        var serial=0
+        fun packet(m: Move) {
+            check(s.ble.moves.tryEmit(CubeMoveEvent(m,now(),++serial)))
+        }
+        fun advance(ms: Long) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(ms,java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+        fun ready() {
+            awaitUi { !course.busy && s.guide!=null }
+            check(!course.invalid && !s.guide!!.wrong)
+            check(s.frame.label==s.guide!!.hint)
+        }
+        fun prepare() {
+            ui.runOnIdle {
+                pose("")
+                s.show(start)
+                course.analyze(grip=emptyList())
+            }
+            ready()
+            check(course.canRoll)
+        }
+        fun verify(grip: String,state: CubeState) {
+            ready()
+            check(s.held==gripFor('=',moves(grip)))
+            check(s.frame.state==state)
+            val route=course.plan.drop(course.index).flatMap { it.turns }
+            check(state.apply(course.rotations).apply(route).isSolved())
+            check(s.frame.hint!!.face==s.held!!.physical(s.frame.label!!.face))
+        }
+
+        ui.runOnIdle {
+            s.switch(0)
+            course.mode(true)
+            s.scan()
+            s.ble.connectionState.value=ConnectionState.CONNECTED
+            s.ble.gyroActive.value=true
+            s.ble.synced.value=true
+        }
+        ui.waitForIdle()
+        ui.runOnIdle {
+            pose("")
+            check(s.ble.facelets.tryEmit(start.faces))
+        }
+        ui.runOnIdle { advance(700) }
+        ready()
+        check(course.canRoll)
+        ui.onNodeWithText("Đã lật · Xanh dương ở trước (x2)").assertExists()
+        ui.onNodeWithText("Đã lật · Xanh lá ở trước (z2)").assertExists()
+        // Face first. A physical L is still part of the six faces, never an
+        // instruction to turn L' while the user is flipping the cube.
+        ui.runOnIdle { packet(Move('L')) }
+        awaitUi { course.faceDuringSetup }
+        check(s.frame.label==Move('x',2) && !s.guide!!.wrong)
+        ui.runOnIdle { pose("x2") }
+        verify("x2",start.turn(Move('L')))
+
+        // Gyro first, then an unexpected quarter turn in the same BLE burst.
+        prepare()
+        ui.runOnIdle {
+            pose("x2")
+            advance(20)
+            val face=if(s.frame.hint?.face=='R') 'L' else 'R'
+            packet(Move(face))
+            advance(900)
+        }
+        ready()
+        val late=start.singleTurnTo(s.frame.state.faces)
+        check(late!=null && late.face in "LR")
+        verify("x2",start.turn(late))
+
+        // A roll, and a change of front just as the flip finishes.
+        prepare()
+        ui.runOnIdle { pose("z2") }
+        verify("z2",start)
+        prepare()
+        ui.runOnIdle {
+            pose("x2")
+            advance(20)
+            pose("x2 y")
+        }
+        verify("x2 y",start)
+
+        // Manual confirmation works with a stalled gyro. A later opposite
+        // face offers resync without rewriting the real stickers.
+        prepare()
+        ui.onNodeWithText("Đã lật · Xanh lá ở trước (z2)").performScrollTo().performClick()
+        verify("z2",start)
+        val expected=requireNotNull(s.frame.label)
+        val opposite=Move(FACES[(FACES.indexOf(expected.face)+3)%6])
+        val physical=Move(s.held!!.physical(opposite.face))
+        ui.runOnIdle {
+            advance(900)
+            packet(physical)
+        }
+        awaitUi { s.guide?.wrong==true }
+        ui.onNodeWithText("Ngược hai mặt? Đồng bộ theo hướng cầm").performScrollTo().performClick()
+        ready()
+        check(s.frame.state==start.turn(physical))
+        check(course.rotations.isNotEmpty() || course.canRoll)
+        ui.runOnIdle { s.simulate() }
+        ui.waitForIdle()
+    }
+
     private fun timerAndReplay(s: Session) {
         ui.runOnIdle {
             s.switch(1)
@@ -189,6 +300,7 @@ class SettingsScreenTest {
         ui.onNodeWithText("Góc nghiêng",substring=true).assertExists()
         ui.onNodeWithText("Xong").performClick()
         val session=androidx.lifecycle.ViewModelProvider(ui.activity)[Session::class.java]
+        physicalLesson(session)
         timerAndReplay(session)
         portraitStageAndExpiredInspection(session)
         barsAndLanguage(session)

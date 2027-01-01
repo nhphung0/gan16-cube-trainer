@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.*
 import java.util.UUID
+import androidx.core.util.size
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -58,7 +59,7 @@ class GanBleScanner(val context: Context) {
                     record.serviceUuids.orEmpty().none { u -> services.any { it.id==u.uuid } }) return
                 val data=record.manufacturerSpecificData
                 val mac=data?.let {
-                    (0 until it.size()).firstNotNullOfOrNull { i -> ganAddress(it.keyAt(i),it.valueAt(i)) }
+                    (0 until it.size).firstNotNullOfOrNull { i -> ganAddress(it.keyAt(i),it.valueAt(i)) }
                 }
                 found(Nearby(name.ifBlank { "GAN" },result.device.address,mac,result.device))
             }

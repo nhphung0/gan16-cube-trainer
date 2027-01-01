@@ -67,6 +67,19 @@ class ProtocolTest {
         assertEquals(1f,Quaternion.angle(Z,90f).ganToScene()!!.similarity(Quaternion.angle(Y,90f)),.00001f)
         assertEquals(1f,Quaternion.angle(Y,90f).ganToScene()!!.similarity(Quaternion.angle(Z,-90f)),.00001f)
     }
+    @Test fun gan16WristBeforeRightTurn() {
+        fun at(t: Int): Quaternion {
+            val event=doc.getValue("events").jsonArray.first { it.jsonObject.str("t")==t.toString() }
+            return json.decodeFromJsonElement<Quaternion>(event.jsonObject.getValue("event").jsonObject
+                .getValue("quaternion")).ganToScene()!!
+        }
+        // Actual samples preceding R. At this heading, right-multiplying
+        // the calibration would make a wrist tilt about X appear on Z.
+        val delta=at(24589).roomPose(at(23733).inverse())
+        assertEquals(-.247f,delta.x,.003f)
+        assertEquals(-.036f,delta.y,.003f)
+        assertEquals(.041f,delta.z,.003f)
+    }
     @Test fun roomFrameFromGan16() {
         val events=doc.getValue("events").jsonArray.map { it.jsonObject.getValue("event").jsonObject }
         val poses=events.filter { it.str("type")=="GYRO" }
@@ -80,7 +93,7 @@ class ProtocolTest {
                 assertEquals(origin,sensor.anchor)
                 assertEquals(origin.inverse(),sensor.offset)
                 val room=Quaternion.angle(move.axis,-90f*move.q)
-                val next=room*origin
+                val next=origin*room
                 assertFalse(sensor.gyroStep(move))
                 assertFalse(sensor.sample(next))
                 assertTrue(sensor.goal(move).similarity(next)>.999f)

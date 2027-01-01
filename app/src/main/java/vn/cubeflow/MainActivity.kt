@@ -1,5 +1,7 @@
 package vn.cubeflow
 
+import androidx.core.graphics.toColorInt
+
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.*
@@ -113,8 +115,8 @@ class MainActivity: ComponentActivity() {
     }
     if(destination>=0) AppDialog(onDismissRequest={ destination=-1 }) {
         CardBox {
-            Label(str(R.string.abandon),20,bold=true)
-            Label(str(R.string.leave_info),14,ink.muted)
+            Label(str(R.string.abandon),size=20,bold=true)
+            Label(str(R.string.leave_info),size=14,color=ink.muted)
             Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Action(str(R.string.cancel)) { destination=-1 }
                 Action(str(R.string.leave),tint=ink.bad) {
@@ -149,13 +151,13 @@ class MainActivity: ComponentActivity() {
         }
         ConnectionBadge(s,Modifier.align(Alignment.TopStart).padding(start=8.dp,top=6.dp,end=if(s.frame.hint!=null) 76.dp else 8.dp))
         val g=if(s.tab==0) s.guide else s.race.guide
-        val hint=s.frame.hint
+        val hint=s.frame.label
         if(hint!=null && s.replayFrame==null) {
             Column(Modifier.align(Alignment.TopEnd).padding(6.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Label((if(s.frame.wrong) "↶ " else "")+hint.badgeText()+(if(g?.half==true) " ½" else ""),16,
-                    Color.White,true,Modifier.background(if(s.frame.wrong) ink.bad else ink.blue,pill)
+                Label((if(s.frame.wrong) "↶ " else "")+hint.badgeText()+(if(g?.half==true) " ½" else ""),size=16,
+                    color=Color.White,bold=true,modifier=Modifier.background(if(s.frame.wrong) ink.bad else ink.blue,pill)
                         .padding(horizontal=9.dp,vertical=5.dp),mono=true)
-                if(behind) Label(str(R.string.back_side),11,ink.muted,true)
+                if(behind) Label(str(R.string.back_side),size=11,color=ink.muted,bold=true)
             }
         }
         StageControls(p,Modifier.align(Alignment.BottomCenter)) { index ->
@@ -178,10 +180,10 @@ class MainActivity: ComponentActivity() {
             val m=s.frame.hint
             if(m!=null) Action(str(R.string.next_move)+"  "+m.badgeText(),Modifier.weight(1f),true,
                 if(s.frame.wrong) ink.bad else ink.blue) { s.data.mock.turn(m) }
-            else Label(str(R.string.turn),13,ink.muted,true,Modifier.weight(1f))
+            else Label(str(R.string.turn),size=13,color=ink.muted,bold=true,modifier=Modifier.weight(1f))
             if(expanded && m==null) {
                 listOf("X" to X,"Y" to Y,"Z" to Z).forEach { (text,axis) ->
-                    Label("↻$text",12,ink.blue,true,Modifier.clickable {
+                    Label("↻$text",size=12,color=ink.blue,bold=true,modifier=Modifier.clickable {
                         val mock=s.data.mock
                         mock.gyro.value=Quaternion.angle(axis,15f)*mock.gyro.value
                     }.padding(vertical=11.dp))
@@ -201,7 +203,7 @@ class MainActivity: ComponentActivity() {
                     val tint=if(active && s.frame.wrong) ink.bad else if(active) ink.good else ink.blue
                     Box(Modifier.weight(1f).height(33.dp).clip(tileShape).background(tint.copy(alpha=.1f))
                         .clickable { s.data.mock.turn(m) },contentAlignment=Alignment.Center) {
-                        Label(m.toString(),15,tint,true,mono=true)
+                        Label(m.toString(),size=15,color=tint,bold=true,mono=true)
                     }
                 }
             }
@@ -210,7 +212,7 @@ class MainActivity: ComponentActivity() {
 }
 @Composable private fun Preferences(s: Session,p: Settings,colors: ()->Unit) {
     CardBox {
-        Label(str(R.string.settings),20,bold=true)
+        Label(str(R.string.settings),size=20,bold=true)
         Segments(listOf("Tiếng Việt","English"),if(p.language=="vi") 0 else 1) { i ->
             s.data.edit { it.copy(language=if(i==0) "vi" else "en") }
         }
@@ -231,7 +233,7 @@ class MainActivity: ComponentActivity() {
     }
     AppDialog(onDismissRequest=close) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
-            Label(str(R.string.colors),20,bold=true)
+            Label(str(R.string.colors),size=20,bold=true)
             Segments(listOf(str(R.string.standard),str(R.string.minions),str(R.string.custom)),p.scheme) { i ->
                 s.data.edit { it.copy(scheme=i) }
             }
@@ -239,8 +241,8 @@ class MainActivity: ComponentActivity() {
                 p.palette.forEachIndexed { i,h ->
                     Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.clickable { face=i }) {
                         Box(Modifier.size(38.dp).border(if(face==i) 2.dp else 1.dp,if(face==i) ink.blue else ink.border,CircleShape)
-                            .padding(4.dp).background(Color(android.graphics.Color.parseColor("#$h")),CircleShape))
-                        Label(FACES[i].toString(),12)
+                            .padding(4.dp).background(Color("#$h".toColorInt()),CircleShape))
+                        Label(FACES[i].toString(),size=12)
                     }
                 }
             }
@@ -251,7 +253,7 @@ class MainActivity: ComponentActivity() {
             }
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 (gan+listOf("FFFFFF","BF5AF2","FF2D55","28CCDD","151518")).forEach { h ->
-                    Box(Modifier.size(34.dp).clip(CircleShape).background(Color(android.graphics.Color.parseColor("#$h")))
+                    Box(Modifier.size(34.dp).clip(CircleShape).background(Color("#$h".toColorInt()))
                         .border(1.dp,ink.border,CircleShape).clickable { choose(h) })
                 }
             }

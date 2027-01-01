@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource as str
 import androidx.compose.ui.unit.dp
 import java.util.Locale
@@ -21,8 +22,8 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
         stats.forEach { (title,value) ->
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-                Label(title.uppercase(),12,ink.muted,lines=2)
-                Label(value,18,bold=true)
+                Label(title.uppercase(),size=12,color=ink.muted,lines=2)
+                Label(value,size=18,bold=true)
             }
         }
     }
@@ -59,8 +60,8 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
     CardBox {
         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f).clickable { picker=true }) {
-                Label((if(a.category=="LBL") str(R.string.basic) else a.category)+"  /  "+str(R.string.library)+"  ▾",12,ink.blue,true)
-                Label(if(vi) a.name else a.english,20,bold=true)
+                Label((if(a.category=="LBL") str(R.string.basic) else a.category)+"  /  "+str(R.string.library)+"  ▾",size=12,color=ink.blue,bold=true)
+                Label(if(vi) a.name else a.english,size=20,bold=true)
             }
             Action(if(g==null && r==null) str(R.string.start) else str(R.string.again),primary=g==null) { s.practice(a) }
             if(r!=null) Action(str(R.string.next),primary=true) { s.nextCase() }
@@ -68,14 +69,15 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
         val records by s.mastery.collectAsStateWithLifecycle()
         val group=remember(a.category,available) { available.filter { it.category==a.category } }
         val left=group.count { c -> records.none { it.id==c.id && it.reps>0 } }
-        Label(str(R.string.remaining_cases,left,group.size),13,ink.blue,true)
-        Label(if(vi) a.tip else a.tipEn,14,ink.muted)
+        Label(pluralStringResource(R.plurals.remaining_cases,left,left,group.size),size=13,color=ink.blue,bold=true)
+        Label(if(vi) a.tip else a.tipEn,size=14,color=ink.muted)
         if(s.level==0) {
             val start=remember(a,grip) { a.preview(grip) }
             CaseDiagram(start.faces,p,a.category,Modifier.width(162.dp))
-            Label(drillGoal(a),14)
-            a.alts.forEach { seq -> Label("≡  "+seq,14,ink.blue,mono=true) }
+            Label(drillGoal(a),size=14)
+            a.alts.forEach { seq -> Label("≡  "+seq,size=14,color=ink.blue,mono=true) }
         }
+        if(g!=null) HandGuide(s,p,g)
         if(g!=null) s.drillRotation?.let { move ->
             Action(str(R.string.confirm_flip,move),Modifier.fillMaxWidth()) { s.confirmDrillRotation() }
         }
@@ -84,17 +86,17 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
             Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.horizontalScroll(rememberScrollState())) {
                 g.steps.forEachIndexed { i,_ ->
                     Box(Modifier.size(34.dp,31.dp).background(if(i<g.index) ink.good.copy(.3f) else ink.second,tileShape),
-                        contentAlignment=Alignment.Center) { Label(if(i<g.index) "✓" else "•",14,ink.muted,true) }
+                        contentAlignment=Alignment.Center) { Label(if(i<g.index) "✓" else "•",size=14,color=ink.muted,bold=true) }
                 }
             }
         } else if(g!=null) GuideStrip(g,if(g.setup) emptyList() else a.triggers)
         if(r!=null) {
-            Label(str(R.string.success),15,ink.good,true)
+            Label(str(R.string.success),size=15,color=ink.good,bold=true)
             Metrics(str(R.string.recognize) to seconds(r.recognition),str(R.string.execution) to seconds(r.execution),
                 "TPS" to decimal(r.tps),str(R.string.accuracy) to (r.accuracy.toString()+"%"))
         }
-        if(s.interrupted) Label(str(R.string.missed),14,ink.warn)
-        if(!s.virtual && g==null && r==null) Label(str(R.string.physical_tip),14,ink.muted)
+        if(s.interrupted) Label(str(R.string.missed),size=14,color=ink.warn)
+        if(!s.virtual && g==null && r==null) Label(str(R.string.physical_tip),size=14,color=ink.muted)
     }
     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         Action(str(R.string.library)+"  ·  "+available.size,Modifier.weight(1f)) { picker=true }
@@ -128,7 +130,7 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
                 }
             }
             Segments(str(R.string.srs_options).split(" / "),status) { status=it }
-            if(results.isEmpty()) Label(str(R.string.no_cases),14,ink.muted)
+            if(results.isEmpty()) Label(str(R.string.no_cases),size=14,color=ink.muted)
             key(category,status,query) {
                 LazyColumn(Modifier.weight(1f,fill=false)) {
                     items(results,key={ it.id }) { case ->
@@ -139,8 +141,8 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
                             val faces=remember(case,grip) { case.preview(grip).faces }
                             CaseDiagram(faces,p,case.category,Modifier.width(65.dp))
                             Column(Modifier.weight(1f)) {
-                                Label(if(vi) case.name else case.english,16,if(a.id==case.id) ink.blue else ink.text,true)
-                                Label(case.moves,13,ink.muted,mono=true)
+                                Label(if(vi) case.name else case.english,size=16,color=if(a.id==case.id) ink.blue else ink.text,bold=true)
+                                Label(case.moves,size=13,color=ink.muted,mono=true)
                             }
                         }
                         HorizontalDivider(color=ink.border)
@@ -150,35 +152,56 @@ fun decimal(value: Double)="%.1f".format(Locale.US,value)
         }
     }
 }
+@Composable internal fun centerName(p: Settings,face: Char): String {
+    val i=FACES.indexOf(face)
+    return if(p.scheme==2 && !p.contrast) "#"+p.palette[i]
+        else androidx.compose.ui.res.stringArrayResource(R.array.center_names)[i]
+}
+
+@Composable internal fun HandGuide(s: Session,p: Settings,g: Guidance) {
+    if(s.virtual || !g.visible) return
+    val held=s.held ?: return
+    if(g.hint?.band==Band.ORBIT) {
+        Label(str(R.string.whole_cube),size=15,color=ink.text,bold=true,
+            modifier=Modifier.fillMaxWidth().background(ink.warn.copy(.16f),tileShape).padding(10.dp))
+    } else {
+        Label(str(R.string.hold_centers,centerName(p,held.physical('U')),
+            centerName(p,held.physical('F')),centerName(p,held.physical('R'))),size=13,color=ink.muted,bold=true)
+    }
+    if(g.wrong && s.oppositeAxis!=null) {
+        Action(str(R.string.correct_grip),Modifier.fillMaxWidth(),onClick=s::syncOppositeGrip)
+    }
+}
+
 @Composable fun GuideStrip(g: Guidance,triggers: List<String> = emptyList()) {
     if(!g.visible) {
-        Label(str(R.string.drill),15,ink.muted,true)
+        Label(str(R.string.drill),size=15,color=ink.muted,bold=true)
         return
     }
     val color by animateColorAsState(if(g.wrong) ink.bad else ink.blue,
         spring(Spring.DampingRatioNoBouncy,Spring.StiffnessMediumLow),label="feedback")
-    if(g.wrong) Label(str(R.string.wrong,g.hint.toString()),16,ink.bad,true,
-        Modifier.fillMaxWidth().background(ink.bad.copy(.1f),tileShape).padding(10.dp))
+    if(g.wrong) Label(str(R.string.wrong,g.hint.toString()),size=16,color=ink.bad,bold=true,
+        modifier=Modifier.fillMaxWidth().background(ink.bad.copy(.1f),tileShape).padding(10.dp))
     val list=rememberLazyListState()
     LaunchedEffect(g.index,g.steps) { list.animateScrollToItem(maxOf(0,g.index-1)) }
     val groups=remember(triggers) { triggers.flatMapIndexed { i,t -> List(moves(t).size) { i } } }
     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(74.dp,58.dp).background(color,tileShape),contentAlignment=Alignment.Center) {
-            Label(g.hint.toString(),34,Color.White,true,mono=true)
+            Label(g.hint.toString(),size=34,color=Color.White,bold=true,mono=true)
         }
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 val info=when { g.hint?.face in listOf('x','y','z') -> R.string.watch
                     g.setup -> R.string.prepare; else -> R.string.next_move }
-                Label(str(info).uppercase(),12,ink.muted,true,Modifier.weight(1f))
-                Label((if(g.half) "½   " else "")+(g.index+1)+"/"+g.steps.size,12,color,true)
+                Label(str(info).uppercase(),size=12,color=ink.muted,bold=true,modifier=Modifier.weight(1f))
+                Label((if(g.half) "½   " else "")+(g.index+1)+"/"+g.steps.size,size=12,color=color,bold=true)
             }
             LazyRow(state=list,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                 itemsIndexed(g.steps) { i,m ->
                     val active=i==g.index
                     val past=i<g.index
                     val tint=when { past -> ink.good; active -> color; groups.getOrNull(i)?.rem(2)==1 -> ink.blue; else -> ink.muted }
-                    Label(m.toString(),16,tint,true,Modifier.background(tint.copy(alpha=.10f),tileShape)
+                    Label(m.toString(),size=16,color=tint,bold=true,modifier=Modifier.background(tint.copy(alpha=.10f),tileShape)
                         .then(if(active) Modifier.border(1.dp,color,tileShape) else Modifier)
                         .padding(horizontal=10.dp,vertical=6.dp),mono=true,strike=past)
                 }

@@ -19,6 +19,8 @@ android {
         buildConfigField("String", "GITHUB_OWNER", "\"$owner\"")
         buildConfigField("String", "GITHUB_REPO", "\"$repo\"")
     }
+    // Both UI languages must remain available offline when switching inside the app.
+    bundle { language { enableSplit = false } }
     buildFeatures { compose = true; buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -48,17 +50,30 @@ kotlin { jvmToolchain(17) }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2025.04.01"))
+    // Keep transitive upgrades inside the compileSdk 35 / AGP 8.9 toolchain.
+    implementation(platform("androidx.compose:compose-bom"))
+    constraints {
+        implementation("androidx.compose:compose-bom") {
+            version { strictly("2026.02.01") }
+            because("Compose BOM 2026.12.00 requires SDK 37.1 and AGP 9.1")
+        }
+    }
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui")
-    implementation("androidx.activity:activity-compose:1.10.1")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.datastore:datastore-preferences:1.1.4")
-    implementation("androidx.room:room-runtime:2.7.1")
-    implementation("androidx.room:room-ktx:2.7.1")
-    ksp("androidx.room:room-compiler:2.7.1")
+    implementation("androidx.activity:activity-compose") {
+        version { strictly("1.10.1") }
+        because("Activity 1.11 and newer require at least SDK 36")
+    }
+    for (module in listOf("lifecycle-runtime-compose", "lifecycle-viewmodel-compose")) {
+        implementation("androidx.lifecycle:$module") {
+            version { strictly("2.10.0") }
+            because("Lifecycle 2.11 requires SDK 37 and AGP 9.1")
+        }
+    }
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
+    implementation("androidx.room:room-runtime:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation("junit:junit:4.13.2")

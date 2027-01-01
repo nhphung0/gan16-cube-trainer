@@ -1,7 +1,7 @@
 package vn.cubeflow
 
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.Settings as SystemSettings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,13 +41,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
         verticalArrangement=Arrangement.Center) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             Box(Modifier.size(8.dp).background(accent,CircleShape))
-            Label(title,13,if(connected) ink.text else accent,true,Modifier.weight(1f,fill=false),lines=1)
-            if(connected) Label(str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),12,
-                if((power ?: 100)<=15) ink.bad else ink.muted,lines=1)
-            Label("›",16,ink.blue,true)
+            Label(title,size=13,color=if(connected) ink.text else accent,bold=true,modifier=Modifier.weight(1f,fill=false),lines=1)
+            if(connected) Label(str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),size=12,
+                color=if((power ?: 100)<=15) ink.bad else ink.muted,lines=1)
+            Label("›",size=16,color=ink.blue,bold=true)
         }
         if(connected) Label(str(if(synced) R.string.face_status else R.string.face_wait)+"  ·  "+
-            str(if(gyro) R.string.gyro_on else R.string.gyro_wait),12,ink.muted,lines=1)
+            str(if(gyro) R.string.gyro_on else R.string.gyro_wait),size=12,color=ink.muted,lines=1)
     }
 }
 
@@ -73,33 +73,33 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
     AppDialog(onDismissRequest=::close) {
         CardBox(Modifier.verticalScroll(rememberScrollState())) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Label(if(connected) name else str(R.string.connect_gan),19,bold=true,modifier=Modifier.weight(1f))
+                Label(if(connected) name else str(R.string.connect_gan),size=19,bold=true,modifier=Modifier.weight(1f))
                 Action(str(R.string.close)) { close() }
             }
             if(connected) {
-                Label("Gen $generation  ·  "+str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),14,ink.muted)
-                if(synced) UnfoldedNet(s.frame.state.faces,p,Modifier.width(180.dp)) else Label(str(R.string.face_wait),14,ink.warn)
-                Label(str(R.string.gyro_help),14,ink.blue,true)
+                Label("Gen $generation  ·  "+str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),size=14,color=ink.muted)
+                if(synced) UnfoldedNet(s.frame.state.faces,p,Modifier.width(180.dp)) else Label(str(R.string.face_wait),size=14,color=ink.warn)
+                Label(str(R.string.gyro_help),size=14,color=ink.blue,bold=true)
                 GyroStatus(s,p,locked)
             }
             if(locked) {
-                Label(str(R.string.ble_busy),14,ink.warn)
+                Label(str(R.string.ble_busy),size=14,color=ink.warn)
                 return@CardBox
             }
             if(!connected) {
-                Label(str(R.string.pair_steps),14,ink.muted)
+                Label(str(R.string.pair_steps),size=14,color=ink.muted)
                 val status=problem ?: when(state) {
                     ConnectionState.SCANNING -> R.string.scanning
                     ConnectionState.CONNECTING -> R.string.connecting
                     ConnectionState.ERROR -> R.string.scan_error
                     else -> null
                 }
-                if(status!=null) Label(str(status),14,if(problem!=null || state==ConnectionState.ERROR) ink.warn else ink.blue)
+                if(status!=null) Label(str(status),size=14,color=if(problem!=null || state==ConnectionState.ERROR) ink.warn else ink.blue)
                 if(problem!=null && problem!=R.string.ble_missing) Action(str(R.string.device_settings)) {
                     val intent=when(problem) {
                         R.string.ble_off -> Intent(SystemSettings.ACTION_BLUETOOTH_SETTINGS)
                         R.string.location_off -> Intent(SystemSettings.ACTION_LOCATION_SOURCE_SETTINGS)
-                        else -> Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+context.packageName))
+                        else -> Intent(SystemSettings.ACTION_APPLICATION_DETAILS_SETTINGS,("package:"+context.packageName).toUri())
                     }
                     runCatching { context.startActivity(intent) }
                 }
@@ -119,7 +119,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                 if(!confirm) Action(str(R.string.sync),tint=ink.warn) {
                     if(s.virtual) { s.reset(); close() } else confirm=true
                 } else {
-                    Label(str(R.string.sync_info),14,ink.warn)
+                    Label(str(R.string.sync_info),size=14,color=ink.warn)
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         Action(str(R.string.cancel)) { confirm=false }
                         Action(str(R.string.sync),tint=ink.bad) { s.reset(); confirm=false }
@@ -133,19 +133,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable private fun GyroStatus(s: Session,p: Settings,locked: Boolean) {
     val active by s.ble.gyroActive.collectAsStateWithLifecycle()
     if(!active) {
-        Label(str(R.string.gyro_wait),13,ink.muted)
+        Label(str(R.string.gyro_wait),size=13,color=ink.muted)
         return
     }
     val q by s.calibrated.collectAsStateWithLifecycle()
     val tilt=Math.toDegrees(kotlin.math.acos((1f-2f*(q.x*q.x+q.z*q.z)).coerceIn(-1f,1f).toDouble()))
     Label("qx %+.3f   qy %+.3f\nqz %+.3f   qw %+.3f".format(java.util.Locale.US,q.x,q.y,q.z,q.w),
-        13,ink.text,mono=true)
-    Label(str(R.string.gyro_tilt,tilt),13,ink.muted)
+        size=13,color=ink.text,mono=true)
+    Label(str(R.string.gyro_tilt,tilt),size=13,color=ink.muted)
     if(!locked) {
         var adjust by remember { mutableStateOf(false) }
         Action(str(R.string.gyro_axes)) { adjust=!adjust }
         if(adjust) {
-            Label(str(R.string.gyro_axes_help),13,ink.muted)
+            Label(str(R.string.gyro_axes_help),size=13,color=ink.muted)
             listOf("X","Y","Z","Y ↔ Z").forEachIndexed { i,axis ->
                 val flag=1 shl i
                 Option(if(i==3) axis else str(R.string.invert_axis,axis),p.gyroAxes and flag!=0) {

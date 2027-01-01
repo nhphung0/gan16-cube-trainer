@@ -1,12 +1,13 @@
 package vn.cubeflow
 
 import android.graphics.*
+import androidx.core.graphics.createBitmap
 import android.opengl.GLES30.*
 import android.opengl.GLUtils
 
 /** Generated on the GL thread. No bitmap allocation or upload on ordinary animation frames. */
 internal class BadgeSprite {
-    private val bitmap=Bitmap.createBitmap(256,144,Bitmap.Config.ARGB_8888)
+    private val bitmap=createBitmap(256,144)
     private val canvas=Canvas(bitmap)
     private val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign=Paint.Align.CENTER

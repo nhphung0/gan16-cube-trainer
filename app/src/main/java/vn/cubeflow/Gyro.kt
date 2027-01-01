@@ -21,12 +21,28 @@ internal class GyroReference {
         capture()
     }
     fun capture() { anchor=live }
-    fun goal(next: Move)=Quaternion.angle(next.axis,-90f*next.q)*anchor
-    fun gyroStep(next: Move): Boolean {
-        val target=goal(next)
+    fun align(held: Quaternion) {
+        first=false
+        offset=held*live.inverse()
+        capture()
+    }
+    // IMU samples include the startup heading on the left. Express the
+    // requested hand-axis rotation in the cube's local axes before applying it.
+    fun goal(next: Move,held: Quaternion=Quaternion())=
+        anchor*held.inverse()*Quaternion.angle(next.axis,-90f*next.q)*held
+    fun gyroStep(next: Move,held: Quaternion=Quaternion()): Boolean {
+        val target=goal(next,held)
         if(live.similarity(target)<=.94f) return false
         anchor=target
         return true
+    }
+
+    // Only a center-placement step allows a free choice of front face.
+    fun matchingSetupGrip(held: Grip,targetBottom: Char): Grip? {
+        val origin=anchor*held.pose.inverse()
+        return allGrips.firstOrNull {
+            it.bottom==targetBottom && live.similarity(origin*it.pose)>.94f
+        }
     }
 }
 
@@ -38,6 +54,6 @@ internal fun Quaternion.axes(flags: Int): Quaternion {
 }
 
 internal fun Quaternion.roomPose(offset: Quaternion,replaying: Boolean=false)=
-    if(replaying) this else this*offset
+    if(replaying) this else offset*this
 
 internal fun Quaternion.grip()=allGrips.maxBy { similarity(it.pose) }.turns

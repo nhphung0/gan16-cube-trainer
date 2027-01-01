@@ -12,30 +12,24 @@
     <string name="custom">Custom</string>
     <string name="gloss">Translucent / UV gloss</string>
     <string name="badge">Top center badge</string>
-    <string name="lang">Language</string>
     <string name="vibrate">Haptics</string>
     <string name="sound">Sound</string>
     <string name="inspect">15 s inspection</string>
     <string name="turn">Virtual turns</string>
-    <string name="tilt">Tilt</string>
     <string name="sync">Sync solved</string>
     <string name="start">Start</string>
     <string name="next">Next</string>
     <string name="again">Restart</string>
     <string name="empty">No solves yet</string>
-    <string name="home">Warm-up</string>
     <string name="apply">Apply</string>
     <string name="pad1">Faces</string>
     <string name="pad2">Wide</string>
     <string name="pad3">Slices</string>
-    <string name="more">All</string>
     <string name="success">Complete</string>
     <string name="minions">GAN 16 UI Minions</string>
     <string name="cancel">Cancel</string>
-    <string name="pair_info">Turn a face to wake your GAN, then scan.</string>
     <string name="scanning">Looking for nearby cubes…</string>
     <string name="connecting">Syncing state…</string>
-    <string name="paired">Connected</string>
     <string name="scan_error">Cannot connect. Check Bluetooth and permissions, then wake the cube.</string>
     <string name="permissions">Nearby devices permission is required, or location on Android 8–11. Check system settings.</string>
     <string name="scan">Scan</string>
@@ -56,7 +50,6 @@
     <string name="missed">State resynced. Restart this attempt.</string>
     <string name="physical_tip">Start solved for guided setup. Otherwise set up the case before starting.</string>
     <string name="watch">Rotate the whole cube as shown</string>
-    <string name="full">Full</string>
     <string name="scramble">New scramble</string>
     <string name="ready">Turn to start</string>
     <string name="running">Solving</string>
@@ -73,8 +66,6 @@
     <string name="trend">Recent times</string>
     <string name="back">All solves</string>
     <string name="no_solve">Finish a timed solve for CFOP splits and replay.</string>
-    <string name="previous">Previous</string>
-    <string name="scramble_title">Scramble</string>
     <string name="abandon">End attempt?</string>
     <string name="leave">End attempt</string>
     <string name="leave_info">This attempt will not be saved.</string>
@@ -99,7 +90,6 @@
     <string name="ble_failed">Offline · Retry</string>
     <string name="ble_busy">Finish the solve before changing devices.</string>
     <string name="gyro_help">Hold white on top and green in front, then tap Center.</string>
-    <string name="scan_again">Scan again</string>
     <string name="arrow_style">Hidden arrows</string>
     <string name="arrow_modes">Dashed / Faded / Hide</string>
     <string name="badge_move">Move label</string>
@@ -143,11 +133,17 @@
     <string name="pick_case">Search name or moves</string>
     <string name="srs_options">All / New / Due / Learned</string>
     <string name="no_cases">No matching cases.</string>
-    <string name="remaining_cases">%1$d/%2$d cases still to pass in this group</string>
+    <plurals name="remaining_cases">
+        <item quantity="one">%1$d of %2$d cases left in this group</item>
+        <item quantity="other">%1$d of %2$d cases left in this group</item>
+    </plurals>
     <string name="hist_export">Export</string>
     <string name="hist_import">Import</string>
     <string name="hist_saved">History exported.</string>
-    <string name="hist_loaded">Imported %1$d new solves.</string>
+    <plurals name="hist_loaded">
+        <item quantity="one">Imported %1$d new solve.</item>
+        <item quantity="other">Imported %1$d new solves.</item>
+    </plurals>
     <string name="hist_bad">Could not read or save the file. Check its format and permissions.</string>
     <string name="hist_delete">Delete solve</string>
     <string name="hist_confirm">Permanently delete this solve?</string>
@@ -155,7 +151,7 @@
     <string name="generating">Generating scramble…</string>
     <string name="beginner_phase">Cross / Corners / Middle / Orient edges / Orient corners / Permute corners / Permute edges</string>
     <string name="ghost_note">GAN is using equivalent outer turns.</string>
-    <string name="no_gyro_note">A live gyro is needed for cube rotations. Replan if the signal is lost.</string>
+    <string name="no_gyro_note">The gyro detects the flip automatically. Confirm manually only if the step stays here.</string>
     <string name="study_solve_my_cube">Solve my cube</string>
     <string name="study_case_drills">Case drills</string>
     <string name="study_steps">Steps</string>
@@ -190,7 +186,6 @@
     <string name="study_back">back</string>
     <string name="study_90_clockwise">90° clockwise</string>
     <string name="study_90_counterclockwise">90° counterclockwise</string>
-    <string name="study_from_the_left_turn_the_middle">From the left, turn the middle slice %1$s.</string>
     <string name="study_look_at_the_face_and_turn">Look at the %1$s face and turn %2$s.</string>
     <string name="study_methods">Methods</string>
     <string name="study_check_several_to_save_tap_a">Check several to save. Tap a name to use that method now.</string>
@@ -214,7 +209,20 @@
     <string name="invert_axis">Invert %1$s</string>
     <string name="gan_default">Restore GAN axes</string>
     <string name="flip_slip">Rotate the WHOLE CUBE %1$s, avoid turning a layer. Undo with %2$s.</string>
-    <string name="confirm_flip">Skip / Already rotated (%1$s)</string>
+    <string-array name="center_names">
+        <item>White</item>
+        <item>Red</item>
+        <item>Green</item>
+        <item>Yellow</item>
+        <item>Orange</item>
+        <item>Blue</item>
+    </string-array>
+    <string name="confirm_front">Done · %1$s in front (%2$s)</string>
+    <string name="whole_cube">⟳ Rotate the whole cube along the double arrows. Hold all layers together.</string>
+    <string name="face_during_flip">Layer turn recorded. Finish the flip and the lesson will adapt to the six faces.</string>
+    <string name="hold_centers">Top %1$s · Front %2$s · Right %3$s</string>
+    <string name="correct_grip">Opposite face? Sync to my grip</string>
+    <string name="confirm_flip">Already rotated (%1$s)</string>
     <string name="replan_grip">Replan from current grip</string>
     <string name="flip_x2">Flip the WHOLE CUBE 180° front to back. Keep all layers together.</string>
     <string name="turn_x">Rotate the WHOLE CUBE like R, %1$s viewed from the right. Keep all layers together.</string>

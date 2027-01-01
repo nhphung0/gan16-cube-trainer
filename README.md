@@ -17,6 +17,10 @@
 
 Trong **Học công thức → Học từ khối đã xáo**, mở **Cơ bản ▾** để tích các phương pháp muốn lưu. Chạm tên để chọn cách đang học. Với Rubik ảo, nhấn **Xáo và học** hoặc dùng bàn phím. Với GAN, đồng bộ 6 mặt rồi xáo tùy ý và dừng tay để CubeFlow nhận diện. Khi đang theo một bài mà muốn đổi thế, chọn **Phân tích lại**. Ứng dụng lập bài từ 54 ô hiện tại, không cần biết chuỗi xáo ban đầu.
 
+**Nếu bài mở đầu bằng x2**, giữ các lớp cố định và lật cả khối 180°. Từ tư thế trắng trên, xanh lá trước, lật theo x2 sẽ đưa trắng xuống đáy và xanh dương ra trước. Nếu bạn lật ngang theo z2 để giữ xanh lá ở trước, bước đặt tâm cũng nhận tư thế đó. Chờ gyro chuyển bước hoặc chọn nút xác nhận đúng màu tâm phía trước. Nước xoay mặt vô tình phát sinh lúc lật được giữ lại để tính lại bài.
+
+Sau khi lật, **R** luôn chỉ mặt bên tay phải theo hướng cầm đang học. Với z2 đó là tâm cam trên bảng màu mặc định. Đối chiếu dòng màu tâm trên, trước và phải. Nếu bạn xoay đúng tay mà ứng dụng nhận mặt đối diện, chạm **Ngược hai mặt? Đồng bộ theo hướng cầm**. Nếu hướng ban đầu đã lệch, đặt trắng trên, xanh lá trước rồi nhấn **Định tâm**.
+
 | Cách học | Lộ trình |
 | --- | --- |
 | Cơ bản | Dấu cộng D, từng góc dưới, từng cạnh giữa, OLL và PLL hai bước |

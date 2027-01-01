@@ -3,7 +3,7 @@ package vn.cubeflow
 
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.Settings as AndroidSettings
 import androidx.compose.runtime.*
 import androidx.core.content.FileProvider
@@ -135,7 +135,7 @@ class GitHubUpdateManager(private val data: AppContainer) {
             if(!app.packageManager.canRequestPackageInstalls()) {
                 pending=true
                 message=R.string.allow_install
-                app.startActivity(Intent(AndroidSettings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+app.packageName))
+                app.startActivity(Intent(AndroidSettings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,("package:"+app.packageName).toUri())
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return
             }

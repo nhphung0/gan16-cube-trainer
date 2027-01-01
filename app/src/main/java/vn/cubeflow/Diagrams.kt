@@ -1,5 +1,7 @@
 package vn.cubeflow
 
+import androidx.core.graphics.toColorInt
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -11,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.*
 
 @Composable private fun colors(p: Settings)=remember(p.palette) {
-    p.palette.map { Color(android.graphics.Color.parseColor("#$it")) }
+    p.palette.map { Color("#$it".toColorInt()) }
 }
 private fun DrawScope.sticker(x: Float,y: Float,w: Float,h: Float,color: Color) {
     val gap=min(w,h)*.055f

@@ -91,10 +91,32 @@ class Session(app: Application): AndroidViewModel(app) {
         }
         return gripFor(lessons.options.base,current)
     }
+    private val currentTrainer get()=if(lessons.enabled) lessons.trainer else engine
+    internal val held get()=currentTrainer?.held
+    internal val oppositeAxis get()=currentTrainer?.oppositeAxis
+    internal fun align(held: Grip) {
+        sensor.align(held.pose)
+        publishPose(false)
+    }
+    fun syncOppositeGrip() {
+        val t=currentTrainer ?: return
+        val axis=t.oppositeAxis ?: return
+        val adjusted=gripFor('=',t.held.turns+Move(axis,2))
+        align(adjusted)
+        if(lessons.enabled) {
+            lessons.analyze(grip=adjusted.turns)
+        } else {
+            // Reinterpret the one outstanding turn in the corrected frame.
+            // Its physical stickers have already been updated by accept().
+            val physical=t.toPhysical(t.undoStack.removeFirst().inverse())
+            t.setGrip(adjusted.turns)
+            train(t.fromPhysical(physical),frame.state,null)
+        }
+    }
     val drillRotation get()=engine?.next?.takeIf { !virtual && it.face in "xyz" }
     fun confirmDrillRotation() {
         val m=drillRotation ?: return
-        captureAnchor()
+        align(gripFor('=',requireNotNull(engine).held.turns+m))
         gl?.confirmRotation()
         train(m,frame.state,null)
     }
@@ -199,15 +221,28 @@ class Session(app: Application): AndroidViewModel(app) {
     }
     private fun gyroStep() {
         if(ble.connectionState.value!=ConnectionState.CONNECTED) return
-        val next=(if(lessons.enabled) lessons.expectedRotation else engine?.next) ?: return
+        if(lessons.enabled) lessons.settle(live)
+        val t=currentTrainer ?: return
+        val next=t.next ?: return
         if(next.face !in "xyz") return
-        if(sensor.gyroStep(next)) {
+        val held=t.held
+        val bottom=if(lessons.enabled) lessons.setupBottom else null
+        if(bottom!=null && bottom!=held.bottom) {
+            val actual=sensor.matchingSetupGrip(held,bottom)
+            if(actual!=null) {
+                gl?.confirmRotation()
+                lessons.land(actual,sensor.anchor*held.pose.inverse())
+                return
+            }
+        }
+        if(sensor.gyroStep(next,held.pose)) {
             gl?.confirmRotation()
             if(lessons.enabled) lessons.turn(next,frame.state,true) else train(next,frame.state,null)
         }
     }
-    fun show(state: CubeState, move: Move?=null, hint: Move?=null, wrong: Boolean=false,focus: Set<String> = emptySet()) {
-        frame=Frame(state,move,hint,wrong,frame.sequence+1,focus)
+    fun show(state: CubeState, move: Move?=null, hint: Move?=null, wrong: Boolean=false,
+             focus: Set<String> = emptySet(),label: Move?=hint) {
+        frame=Frame(state,move,hint,wrong,frame.sequence+1,focus,label)
         if(replayFrame==null) gl?.enqueue(frame)
     }
     fun beep(wrong: Boolean=false) {
@@ -234,6 +269,7 @@ class Session(app: Application): AndroidViewModel(app) {
         if(!virtual && !ble.gyroActive.value) return
         sensor.center()
         publishPose(true)
+        if(!virtual && lessons.enabled && tab==0) lessons.analyze()
     }
     fun reset() {
         releaseGuide()
@@ -292,7 +328,7 @@ class Session(app: Application): AndroidViewModel(app) {
         fun display(visible: Boolean,animate: Move?) {
             val g=t.guide(visible,setup)
             guide=g
-            show(state,animate,g.hint?.let(t::toPhysical),g.wrong,algorithm.maskPieces(drillGrip.centers))
+            show(state,animate,g.hint?.let(t::renderHint),g.wrong,algorithm.maskPieces(drillGrip.centers),label=g.hint)
         }
         display(level==0 || setup,move)
         if(level==1 && !setup && !t.wrong) peek=viewModelScope.launch {

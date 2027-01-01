@@ -44,6 +44,14 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
     val next get() = undoStack.firstOrNull() ?: expected
     // Track the center colors in the new notation frame after a gyro rotation.
     private var reference=CubeState()
+    internal val held get()=allGrips.first { it.centers==reference }
+    internal val oppositeAxis: Char? get() {
+        if(!hardware || undoStack.size!=1 || half || pending.size!=1) return null
+        val want=expected?.face ?: return null
+        val got=undoStack.first().face
+        if(want !in FACES || got !in FACES || kotlin.math.abs(FACES.indexOf(want)-FACES.indexOf(got))!=3) return null
+        return if(want in "UD") 'x' else 'y'
+    }
     fun setGrip(rotations: List<Move>) { reference=CubeState().apply(rotations) }
     fun inheritReference(previous: AlgorithmTrainerEngine) { reference=previous.reference }
     fun toPhysical(m: Move): Move = if(m.face in FACES)
@@ -51,6 +59,15 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
     fun fromPhysical(m: Move): Move = if(m.face in FACES)
         m.copy(face=FACES.first { toPhysical(Move(it)).face==m.face }) else m
 
+    // The renderer is attached to physical stickers, including its orbit arrows.
+    // Keep the displayed notation in the hand frame even when the axis is reversed.
+    internal fun renderHint(m: Move): Move {
+        if(m.face !in "xyz") return toPhysical(m)
+        val positive="RUF"["xyz".indexOf(m.face)]
+        val face=toPhysical(Move(positive)).face
+        val axis="yxz"[FACES.indexOf(face)%3]
+        return Move(axis,if(face in "LDB") 4-m.q else m.q)
+    }
     fun input(move: Move): Boolean {
         if(done) return false
         // Both outer turns of a slice commute. Track each half turn independently
@@ -58,6 +75,12 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
         val commuting=hardware && target[index].face in "MES" && pending.size==3
         val slot=if(commuting && pending[1].face==move.face) 1 else 0
         val want=pending[slot]
+        if(!wrong && want.face in halves && move==want.inverse()) {
+            pending[slot]=Move(want.face,2)
+            halves-=want.face
+            mistakes++
+            return false
+        }
         if(wrong || (move!=want && !(want.q==2 && move.face==want.face))) {
             val top=undoStack.firstOrNull()
             val recovering=top!=null && move.face==top.face && (move==top || top.q==2)
