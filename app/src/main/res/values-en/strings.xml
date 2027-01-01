@@ -35,7 +35,7 @@
     <string name="pair_info">Turn a face to wake your GAN, then scan.</string>
     <string name="scanning">Looking for nearby cubes…</string>
     <string name="connecting">Syncing state…</string>
-    <string name="paired">Connected · Turn U four times to calibrate</string>
+    <string name="paired">Connected</string>
     <string name="scan_error">Cannot connect. Check Bluetooth and permissions, then wake the cube.</string>
     <string name="permissions">Nearby devices permission is required, or location on Android 8–11. Check system settings.</string>
     <string name="scan">Scan</string>
@@ -98,7 +98,7 @@
     <string name="pair_steps">Turn on Bluetooth and disconnect from CubeStation. Turn a face to wake the cube, tap Scan and select your GAN.</string>
     <string name="ble_failed">Offline · Retry</string>
     <string name="ble_busy">Finish the solve before changing devices.</string>
-    <string name="gyro_help">Hold the cube in its home orientation and tap Center. Tilt it to check the gyroscope.</string>
+    <string name="gyro_help">Hold white on top and green in front, then tap Center.</string>
     <string name="scan_again">Scan again</string>
     <string name="arrow_style">Hidden arrows</string>
     <string name="arrow_modes">Dashed / Faded / Hide</string>
@@ -113,7 +113,7 @@
     <string name="allow_portrait">Allow portrait</string>
     <string name="contrast">High contrast</string>
     <string name="base_color">Base color</string>
-    <string name="base_options">White / Yellow / Neutral</string>
+    <string name="base_options">White / Yellow / Neutral / Current grip</string>
     <string name="arrow_colors">Hint and undo colors</string>
     <string name="arrow_parts">Hint / Undo / Hidden / Hidden undo</string>
     <string name="uniform_state">Random-state scrambles</string>
@@ -206,4 +206,23 @@
     <string name="study_solve_the_four_u_corners_and">Solve the four U corners and keep both side blocks.</string>
     <string name="study_use_m_and_u_to_finish">Use M and U to finish the last six edges.</string>
     <string name="study_keep_d_down_and_f_in">Keep D down and F in front. Check moved stickers against their centers when done.</string>
+    <string name="keep_screen">Keep screen on</string>
+    <string name="four_u">Center after four consecutive U turns</string>
+    <string name="gyro_tilt">Tilt %1$.1f°</string>
+    <string name="gyro_axes">Adjust gyro axes</string>
+    <string name="gyro_axes_help">Only adjust if the firmware uses different axes. Hold the home pose while changing axes to recenter.</string>
+    <string name="invert_axis">Invert %1$s</string>
+    <string name="gan_default">Restore GAN axes</string>
+    <string name="flip_slip">Rotate the WHOLE CUBE %1$s, avoid turning a layer. Undo with %2$s.</string>
+    <string name="confirm_flip">Skip / Already rotated (%1$s)</string>
+    <string name="replan_grip">Replan from current grip</string>
+    <string name="flip_x2">Flip the WHOLE CUBE 180° front to back. Keep all layers together.</string>
+    <string name="turn_x">Rotate the WHOLE CUBE like R, %1$s viewed from the right. Keep all layers together.</string>
+    <string name="turn_y">Rotate the WHOLE CUBE sideways like U, %1$s viewed from above.</string>
+    <string name="turn_z">Roll the WHOLE CUBE like F, %1$s viewed from the front.</string>
+    <string name="slice_gan">On GAN, hold the two outer faces together or follow the M/U guide. Either outer face can turn first.</string>
+    <string name="slice_m">Turn the middle layer between left and right like L, %1$s viewed from the left.</string>
+    <string name="slice_e">Turn the middle layer between top and bottom like D, %1$s viewed from below.</string>
+    <string name="slice_s">Turn the middle layer parallel to the front like F, %1$s viewed from the front.</string>
+    <string name="turn_wide">Turn the 2 layers on the %1$s together, %2$s viewed from that side.</string>
 </resources>

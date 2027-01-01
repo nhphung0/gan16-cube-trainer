@@ -42,11 +42,13 @@ class LessonCatalog(val library: List<Algorithm>) {
         if(start.isSolved()) return emptyList()
         val target=study.base
         val rotations=listOf(emptyList(),moves("x"),moves("x'"),moves("x2"),moves("z"),moves("z'"))
-        val pre=if(target=='*') rotations.maxBy { r ->
+        val top=method==Method.BASIC && study.cross==1
+        val pre=if(target=='=') {
+            if(top) moves("x2") else emptyList()
+        } else if(target=='*') rotations.maxBy { r ->
             val cube=start.apply(r).centered()
             (if(method==Method.ROUX) firstBlock else crossPieces).count(cube::fixed)
         } else rotations.first { start.apply(it).faces[31]==target }
-        val top=method==Method.BASIC && study.cross==1
         val half=Move('x',2)
         val planned=solve(start.apply(pre).centered(),method,vi,physical && !(gyro && study.gyroLse),study,optimal)
         val result=mutableListOf<LessonStep>()

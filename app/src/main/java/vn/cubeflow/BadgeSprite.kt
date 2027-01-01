@@ -45,6 +45,7 @@ internal class BadgeSprite {
         paint.pathEffect=null
         paint.style=Paint.Style.FILL
         paint.color=Color.WHITE
+        paint.textSize=if(m.band==Band.ORBIT) 68f else 83f
         canvas.drawText(m.badgeText(),128f,72f-(paint.ascent()+paint.descent())/2,paint)
         GLUtils.texImage2D(GL_TEXTURE_2D,0,bitmap,0)
     }

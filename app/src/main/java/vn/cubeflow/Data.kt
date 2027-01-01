@@ -47,7 +47,8 @@ data class Settings(
     val turnMs: Int=200, val hintColor: Int=0x34C759, val undoColor: Int=0xFF3B30,
     val rearColor: Int=0x5AC8FA, val rearUndo: Int=0xFF8A80,
     val theme: Int=0, val portrait: Boolean=false, val contrast: Boolean=false,
-    val study: Study=Study(), val randomState: Boolean=true
+    val study: Study=Study(), val randomState: Boolean=true,
+    val keepScreenOn: Boolean=true, val centerFourU: Boolean=false, val gyroAxes: Int=0
 ) {
     val palette get() = if(contrast) listOf("FFFFFF","D40026","00A54F","FFED00","FF7900","0049E6") else when(scheme) { 0 -> wca; 1 -> gan; else -> custom }
 }

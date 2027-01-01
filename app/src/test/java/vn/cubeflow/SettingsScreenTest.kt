@@ -39,7 +39,7 @@ class SettingsScreenTest {
         }
         check(session.lessons.active!=null) { "No lesson: ${session.lessons.invalid} / ${session.frame.state}" }
         ui.onNodeWithText("Nhận diện lúc đầu bước").assertExists()
-        ui.onNodeWithText("Peek").performClick()
+        ui.onNodeWithText("Nhìn gợi ý").performClick()
         ui.onNodeWithText("Góc nhìn").performClick()
         ui.onNodeWithText("Bàn phím").performClick()
         ui.onNodeWithText("Thu gọn").performClick()
@@ -53,6 +53,9 @@ class SettingsScreenTest {
     }
     @Test fun learnThenOpenSettingsAndBluetooth() {
         // Exercise navigation on one Activity with one application-scoped Room/DataStore instance.
+        ui.runOnIdle {
+            check(ui.activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON!=0)
+        }
         learnFromCurrentState()
         ui.onNodeWithText("Phân tích").performClick()
         ui.onNodeWithText("Nhập").assertExists()
@@ -60,6 +63,8 @@ class SettingsScreenTest {
         ui.onAllNodesWithText("Cài đặt")[0].performClick()
         ui.onNodeWithText("English").assertExists()
         ui.onNodeWithText("Nhãn nước xoay").assertExists()
+        ui.onNodeWithText("Giữ màn hình luôn sáng").assertExists()
+        ui.onNodeWithText("Định tâm khi xoay U 4 lần liên tiếp").assertExists()
         ui.onNodeWithText("Học công thức").performClick()
         ui.onNodeWithText("Kết nối GAN").performClick()
         ui.onNodeWithText("Quét thiết bị").assertIsDisplayed()
@@ -80,6 +85,8 @@ class SettingsScreenTest {
         ui.onNodeWithText("6 mặt ✓  ·  Gyro ✓").assertIsDisplayed()
         ui.onNodeWithText("GAN16ui").performClick()
         ui.onNodeWithText("Đọc lại 6 mặt").assertExists()
+        ui.onNodeWithText("Giữ Trắng trên",substring=true).assertExists()
+        ui.onNodeWithText("Góc nghiêng",substring=true).assertExists()
         ui.onNodeWithText("Xong").performClick()
     }
 }

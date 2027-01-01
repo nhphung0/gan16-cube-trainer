@@ -35,7 +35,7 @@
     <string name="pair_info">Xoay một mặt để đánh thức GAN, sau đó quét thiết bị.</string>
     <string name="scanning">Đang tìm GAN ở gần…</string>
     <string name="connecting">Đang đồng bộ trạng thái…</string>
-    <string name="paired">Đã kết nối · Xoay U 4 lần để định tâm</string>
+    <string name="paired">Đã kết nối</string>
     <string name="scan_error">Không thể kết nối. Kiểm tra Bluetooth, quyền truy cập và đánh thức cube.</string>
     <string name="permissions">Cần quyền thiết bị ở gần hoặc vị trí trên Android 8–11. Kiểm tra quyền trong Cài đặt.</string>
     <string name="scan">Quét thiết bị</string>
@@ -98,7 +98,7 @@
     <string name="pair_steps">Bật Bluetooth và ngắt kết nối trong CubeStation. Xoay một mặt để đánh thức Rubik, nhấn Quét thiết bị rồi chọn tên GAN của bạn.</string>
     <string name="ble_failed">Mất kết nối · Thử lại</string>
     <string name="ble_busy">Hãy kết thúc lượt giải trước khi đổi thiết bị.</string>
-    <string name="gyro_help">Giữ Rubik theo hướng chuẩn rồi nhấn Định tâm. Nghiêng khối để kiểm tra con quay.</string>
+    <string name="gyro_help">Giữ Trắng trên, Xanh lá trước rồi nhấn Định tâm.</string>
     <string name="scan_again">Quét lại</string>
     <string name="arrow_style">Mũi tên mặt sau</string>
     <string name="arrow_modes">Nét đứt / Mờ / Ẩn</string>
@@ -113,7 +113,7 @@
     <string name="allow_portrait">Cho phép xoay dọc</string>
     <string name="contrast">Màu tương phản cao</string>
     <string name="base_color">Màu đáy</string>
-    <string name="base_options">Trắng / Vàng / Tự chọn tốt nhất</string>
+    <string name="base_options">Trắng / Vàng / Tối ưu / Đang cầm</string>
     <string name="arrow_colors">Màu gợi ý và sửa sai</string>
     <string name="arrow_parts">Gợi ý / Sửa sai / Khuất / Sửa khuất</string>
     <string name="uniform_state">Xáo ngẫu nhiên theo trạng thái</string>
@@ -206,4 +206,23 @@
     <string name="study_solve_the_four_u_corners_and">Đặt đúng bốn góc U và giữ hai khối bên.</string>
     <string name="study_use_m_and_u_to_finish">Dùng M và U để hoàn tất sáu cạnh còn lại.</string>
     <string name="study_keep_d_down_and_f_in">Giữ D ở dưới và F ở trước. So lại các ô vừa di chuyển với màu tâm khi kết thúc.</string>
+    <string name="keep_screen">Giữ màn hình luôn sáng</string>
+    <string name="four_u">Định tâm khi xoay U 4 lần liên tiếp</string>
+    <string name="gyro_tilt">Góc nghiêng %1$.1f°</string>
+    <string name="gyro_axes">Chỉnh trục gyro</string>
+    <string name="gyro_axes_help">Chỉ chỉnh khi firmware dùng trục khác. Giữ nguyên tư thế chuẩn khi đổi trục để định tâm lại.</string>
+    <string name="invert_axis">Đảo trục %1$s</string>
+    <string name="gan_default">Khôi phục trục GAN</string>
+    <string name="flip_slip">Đang cần xoay CẢ KHỐI %1$s, không xoay lớp giữa! Hoàn tác %2$s.</string>
+    <string name="confirm_flip">Bỏ qua / Đã lật xong (%1$s)</string>
+    <string name="replan_grip">Phân tích lại từ góc cầm hiện tại</string>
+    <string name="flip_x2">Lật CẢ KHỐI ngược 180° từ trước ra sau. Giữ các lớp cố định.</string>
+    <string name="turn_x">Xoay CẢ KHỐI như mặt phải (R), %1$s khi nhìn từ phải. Giữ các lớp cố định.</string>
+    <string name="turn_y">Xoay CẢ KHỐI sang ngang như mặt trên (U), %1$s khi nhìn từ trên.</string>
+    <string name="turn_z">Nghiêng CẢ KHỐI như mặt trước (F), %1$s khi nhìn từ trước.</string>
+    <string name="slice_gan">Với GAN, giữ hai mặt ngoài cùng lúc hoặc làm theo hướng dẫn M/U. Hai mặt ngoài có thể xoay theo thứ tự bất kỳ.</string>
+    <string name="slice_m">Xoay lớp giữa hai mặt trái và phải như L, %1$s khi nhìn từ trái.</string>
+    <string name="slice_e">Xoay lớp giữa hai mặt trên và dưới như D, %1$s khi nhìn từ dưới.</string>
+    <string name="slice_s">Xoay lớp giữa song song với mặt trước như F, %1$s khi nhìn từ trước.</string>
+    <string name="turn_wide">Xoay 2 lớp mặt %1$s cùng nhau, %2$s khi nhìn thẳng mặt đó.</string>
 </resources>

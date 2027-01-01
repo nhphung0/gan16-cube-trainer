@@ -103,6 +103,7 @@ class GanProtocol(private val gen: Int) {
     private var stamp=0L
     private var host=0L
     private var epoch=0L
+    fun confirmState(packet: Packet.State) { last=packet.serial }
     fun parse(bytes: ByteArray, now: Long): List<Packet> {
         if(bytes.size<16) return emptyList()
         val b=Bits(bytes)
@@ -111,7 +112,8 @@ class GanProtocol(private val gen: Int) {
         val out=mutableListOf<Packet>()
         fun state(off: Int,serial: Int) {
             val decoded=b.state(off,serial,gen)
-            last=serial
+            // Periodic FACELETS can precede the MOVE with this serial.
+            if(last<0) confirmState(decoded)
             out+=decoded
         }
         fun battery(level: Int) { if (level in 0..100) out+=Packet.Power(level) }

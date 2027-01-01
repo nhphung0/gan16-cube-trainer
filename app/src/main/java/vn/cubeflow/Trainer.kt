@@ -26,8 +26,13 @@ fun Move.components(): List<Move> {
 class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolean=false) {
     var index=0
         private set
-    private var part=0
-    private var partial: Move?=null
+    private fun components()=when {
+        index>=target.size -> emptyList()
+        hardware -> target[index].components()
+        else -> listOf(target[index])
+    }.toMutableList()
+    private var pending=components()
+    private val halves=mutableSetOf<Char>()
     var mistakes=0
         private set
     var correct=0
@@ -35,11 +40,12 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
     val undoStack=ArrayDeque<Move>()
     val done get() = index==target.size
     val wrong get() = undoStack.isNotEmpty()
-    val half get() = partial!=null
-    private val step get() = if(hardware) target[index].components() else listOf(target[index])
-    val next get() = undoStack.firstOrNull() ?: partial ?: if(done) null else step[part]
+    val half get() = expected?.face?.let { it in halves }==true
+    val expected get() = pending.firstOrNull()
+    val next get() = undoStack.firstOrNull() ?: expected
     // Track the center colors in the new notation frame after a gyro rotation.
     private var reference=CubeState()
+    fun setGrip(rotations: List<Move>) { reference=CubeState().apply(rotations) }
     fun inheritReference(previous: AlgorithmTrainerEngine) { reference=previous.reference }
     fun toPhysical(m: Move): Move = if(m.face in FACES)
         m.copy(face=reference.faces[FACES.indexOf(m.face)*9+4]) else m
@@ -47,7 +53,12 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
         m.copy(face=FACES.first { toPhysical(Move(it)).face==m.face }) else m
 
     fun input(move: Move): Boolean {
-        val want=next ?: return false
+        if(done) return false
+        // Both outer turns of a slice commute. Track each half turn independently
+        // for GANs reporting R L R L as four quarter turns. Gyro always comes last.
+        val commuting=hardware && target[index].face in "MES" && pending.size==3
+        val slot=if(commuting && pending[1].face==move.face) 1 else 0
+        val want=pending[slot]
         if(wrong || (move!=want && !(want.q==2 && move.face==want.face))) {
             val top=undoStack.firstOrNull()
             val recovering=top!=null && move.face==top.face && (move==top || top.q==2)
@@ -60,10 +71,15 @@ class AlgorithmTrainerEngine(val target: List<Move>,private val hardware: Boolea
         correct++
         if(hardware && move.face in "xyz") reference=reference.turn(move)
         if(want.q==2 && move.q!=2) {
-            partial=move
+            pending[slot]=move
+            halves+=move.face
         } else {
-            partial=null
-            if(part+1<step.size) part++ else { part=0; index++ }
+            halves-=move.face
+            pending.removeAt(slot)
+            if(pending.isEmpty()) {
+                index++
+                pending=components()
+            }
         }
         return true
     }

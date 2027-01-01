@@ -15,6 +15,16 @@ class LessonSession(private val s: Session) {
     var rotations=emptyList<Move>()
         private set
     val expectedRotation get()=engine?.next?.takeIf { it.face in "xyz" }
+    val pendingRotation get()=engine?.expected?.takeIf { it.face in "xyz" && !s.virtual }
+    fun confirmFlip() {
+        val rotation=pendingRotation ?: return
+        s.captureAnchor()
+        s.gl?.confirmRotation()
+        // A slipped face is still part of the real cube. Rebuild from its actual stickers.
+        if(engine?.wrong==true) analyze(grip=rotations+rotation)
+        else turn(rotation,s.frame.state,true)
+    }
+    fun replanGrip()=analyze(grip=s.calibrated.value.grip())
     fun configure(p: Study) {
         changed=true
         options=p
@@ -36,7 +46,6 @@ class LessonSession(private val s: Session) {
         private set
     val active get()=plan.getOrNull(index)
     val complete get()=plan.isNotEmpty() && index==plan.size
-    val hardwareRotation get()=expectedRotation!=null && !s.virtual
     private var work: Job?=null
     private var engine: AlgorithmTrainerEngine?=null
     private var changed=false
@@ -83,7 +92,7 @@ class LessonSession(private val s: Session) {
         s.show(if(s.data.settings.value.randomState) randomState() else CubeState().apply(scramble(24)))
         analyze(isolate=true)
     }
-    fun analyze(wait: Long=0,optimal: Boolean=false,isolate: Boolean=false) {
+    fun analyze(wait: Long=0,optimal: Boolean=false,isolate: Boolean=false,grip: List<Move>?=null) {
         if(!open) return
         s.releaseGuide()
         if(!s.virtual && (!s.ble.synced.value || s.ble.connectionState.value!=ConnectionState.CONNECTED)) return
@@ -92,19 +101,28 @@ class LessonSession(private val s: Session) {
         val vi=s.data.settings.value.language=="vi"
         val physical=!s.virtual
         val selected=method
-        val study=options
-        val gyro=physical && s.ble.gyroActive.value
+        val study=if(grip==null) options else options.copy(base='=',cross=if(options.cross==1) 2 else options.cross)
         busy=true
         work=s.viewModelScope.launch {
             delay(wait)
             try {
-                val result=withContext(Dispatchers.Default) { catalog.plan(state,selected,vi,physical,study,gyro,optimal) }
+                // The first gyro sample often follows the initial six-face snapshot.
+                val gyro=physical && s.ble.gyroActive.value
+                val holding=when {
+                    grip!=null -> grip
+                    gyro && study.base=='=' -> s.calibrated.value.grip()
+                    else -> emptyList()
+                }
+                val result=withContext(Dispatchers.Default) {
+                    catalog.plan(state.apply(holding),selected,vi,physical,study,gyro,optimal)
+                }
                 ensureActive()
                 if(!open || s.frame.state!=state) return@launch
                 val strip=isolate && study.stage!="ALL" && result.firstOrNull()?.stage=="SETUP"
                 initial=if(strip) state.apply(result.first().turns) else state
                 plan=if(strip) result.drop(1) else result
                 stageDone=plan.isEmpty()
+                rotations=holding
                 s.captureAnchor()
                 begin(0,initial,null)
             } catch(e: NoShortPath) {
@@ -124,6 +142,7 @@ class LessonSession(private val s: Session) {
         val previous=engine
         engine=active?.let { step -> AlgorithmTrainerEngine(step.turns,!s.virtual).also { t ->
             if(previous!=null && !s.virtual) t.inheritReference(previous)
+            else if(!s.virtual) t.setGrip(rotations)
         } }
         update(state,animated)
     }
@@ -155,7 +174,7 @@ class LessonSession(private val s: Session) {
                 s.show(next,move)
                 analyze(300)
             }
-        } else if(next.isSolved()) {
+        } else if(next.isSolved() && !t.wrong && pendingRotation==null) {
             begin(plan.size,next,move)
         } else update(next,animation)
     }

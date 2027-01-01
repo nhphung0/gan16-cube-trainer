@@ -14,13 +14,15 @@ import androidx.compose.ui.unit.dp
     Segments(str(options).split(" / "),index,change)
 }
 @Composable private fun BaseChoice(p: Study,set: (Study)->Unit) =
-    Choice(R.string.base_color,R.string.base_options,"UD*".indexOf(p.base)) { set(p.copy(base="UD*"[it])) }
+    Choice(R.string.base_color,R.string.base_options,"UD*=".indexOf(p.base)) { set(p.copy(base="UD*="[it])) }
 
 @Composable fun VisualPreferences(s: Session,p: Settings) {
     val data=s.data
     CardBox {
         Label(str(R.string.appearance),20,bold=true)
         Segments(str(R.string.theme_modes).split(" / "),p.theme) { k -> data.edit { it.copy(theme=k) } }
+        Option(str(R.string.keep_screen),p.keepScreenOn) { b -> data.edit { it.copy(keepScreenOn=b) } }
+        Option(str(R.string.four_u),p.centerFourU) { b -> data.edit { it.copy(centerFourU=b) } }
         Option(str(R.string.allow_portrait),p.portrait) { b -> data.edit { it.copy(portrait=b) } }
         Option(str(R.string.contrast),p.contrast) { b -> data.edit { it.copy(contrast=b) } }
         Option(str(R.string.uniform_state),p.randomState) { b -> data.edit { it.copy(randomState=b) } }

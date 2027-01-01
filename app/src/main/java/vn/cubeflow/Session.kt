@@ -15,7 +15,31 @@ class Session(app: Application): AndroidViewModel(app) {
     val library=json.decodeFromString<List<Algorithm>>(app.assets.open("algorithms.json").bufferedReader().use { it.readText() })
     val catalog by lazy { LessonCatalog(library) }
     fun drillSet()=library.filtered(lessons.method,lessons.options)
-    fun captureAnchor() { anchor=live }
+    fun captureAnchor() = sensor.capture()
+    private var sensor=GyroReference()
+    val live get()=sensor.live
+    val liveOffset get()=sensor.offset
+    private var rawPose=Quaternion()
+    private var axes=0
+    val calibrated=MutableStateFlow(Quaternion())
+    private fun publishPose(save: Boolean) {
+        val offset=liveOffset
+        calibrated.value=live.roomPose(offset)
+        gl?.gyro(live,offset)
+        if(save) data.edit { it.copy(offset=offset) }
+    }
+    fun changeAxes(flags: Int) {
+        axes=flags
+        data.edit { it.copy(gyroAxes=flags) }
+        sensor.sample(rawPose.axes(flags))
+        calibrate()
+    }
+    private fun resetPose() {
+        sensor=GyroReference()
+        rawPose=Quaternion()
+        uCount=0
+        publishPose(false)
+    }
     fun selectDrill() {
         releaseGuide()
         weak.clear()
@@ -27,11 +51,26 @@ class Session(app: Application): AndroidViewModel(app) {
     val solves=data.history.solves().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val race=Race(this,viewModelScope)
     var replayFrame by mutableStateOf<Frame?>(null)
+        private set
+    private var playback=Quaternion()
+    fun replayPose(q: Quaternion) {
+        playback=q
+        gl?.replayPose(q)
+    }
+    fun displayReplay(next: Frame?) {
+        replayFrame=next
+        gl?.enqueue(next ?: frame,next!=null)
+    }
+    fun bind(surface: CubeGLSurfaceView) {
+        gl=surface
+        surface.gyro(live,liveOffset)
+        surface.replayPose(playback)
+        surface.enqueue(replayFrame ?: frame,replayFrame!=null)
+    }
     var requestedUpdate=false
     var tab by mutableIntStateOf(0)
         private set
     var frame by mutableStateOf(Frame(CubeState()))
-    var live=Quaternion()
     var gl: CubeGLSurfaceView? = null
     var source by mutableStateOf<SmartCubeConnection>(data.mock)
     val virtual get() = source===data.mock
@@ -51,7 +90,6 @@ class Session(app: Application): AndroidViewModel(app) {
     private var first=0L
     private var peek: Job?=null
     private var setup=false
-    private var anchor=Quaternion()
     private var weak=ArrayDeque<Algorithm>()
     var interrupted by mutableStateOf(false)
     val lessons=LessonSession(this)
@@ -86,56 +124,65 @@ class Session(app: Application): AndroidViewModel(app) {
     private fun attach(connection: SmartCubeConnection) {
         streams?.cancel()
         source=connection
-        live=Quaternion()
-        gl?.gyro(live)
+        resetPose()
+        axes=if(virtual) 0 else data.settings.value.gyroAxes
         streams=viewModelScope.launch {
             launch { connection.moves.collect(::accept) }
             if(connection===ble) launch {
                 connection.synced.collect { ready ->
-                    if(lessons.enabled && tab==0) {
-                        if(ready && lessons.active==null) lessons.analyze(400)
-                        if(!ready) releaseGuide()
-                    }
+                    if(ready && lessons.enabled && tab==0 && lessons.active==null) lessons.analyze(400)
                 }
             }
             if(connection===ble) launch {
                 connection.connectionState.collect { state ->
                     if(state!=ConnectionState.CONNECTED && !virtual) {
+                        resetPose()
                         if(tab==1 && race.mode !in listOf(StageMode.IDLE,StageMode.FINISHED)) race.stop(true)
-                        if(engine!=null) { interrupted=true; releaseGuide() }
+                        if(engine!=null || lessons.active!=null || lessons.busy) {
+                            interrupted=engine!=null
+                            releaseGuide()
+                        }
                     }
                 }
             }
             launch { connection.facelets.collect { faces ->
-                if(faces!=frame.state.faces) {
+                if(faces==frame.state.faces) return@collect
+                // BLE publishes only confirmed snapshots. Recover a single lost MOVE
+                // through the lesson engine, without inventing a timed race sample.
+                val missing=frame.state.singleTurnTo(faces)
+                val state=CubeState(faces)
+                if(tab==0 && missing!=null && guide!=null) {
+                    if(lessons.enabled) lessons.turn(missing,state)
+                    else engine?.let { train(it.fromPhysical(missing),state,missing) }
+                } else {
                     if(tab==1) race.stop(true)
-                    interrupted=engine!=null && engine?.done==false
+                    interrupted=engine?.done==false
                     releaseGuide()
-                    show(CubeState(faces))
+                    show(state,missing)
                     lessons.analyze(400)
                 }
             } }
-            launch { connection.gyro.collect { q ->
-                live=q
-                if(replayFrame==null) gl?.gyro(q)
-                race.sample(q)
-                if(!virtual && tab==0) gyroStep(q)
+            launch { connection.gyro.collect { raw ->
+                rawPose=raw
+                val first=sensor.sample(raw.axes(axes))
+                publishPose(first && !virtual)
+                race.sample(live)
+                if(!virtual && tab==0 && !first) gyroStep()
             } }
         }
     }
-    private fun gyroStep(q: Quaternion) {
+    private fun gyroStep() {
         if(ble.connectionState.value!=ConnectionState.CONNECTED) return
         val next=(if(lessons.enabled) lessons.expectedRotation else engine?.next) ?: return
         if(next.face !in "xyz") return
-        val basis=data.settings.value.offset
-        val goal=basis.inverse()*Quaternion.angle(next.axis,-90f*next.q)*basis*anchor
-        if(q.similarity(goal)>.976f) {
-            anchor=goal
+        if(sensor.gyroStep(next)) {
+            gl?.confirmRotation()
             if(lessons.enabled) lessons.turn(next,frame.state,true) else train(next,frame.state,null)
         }
     }
     fun show(state: CubeState, move: Move?=null, hint: Move?=null, wrong: Boolean=false,focus: Set<String> = emptySet()) {
         frame=Frame(state,move,hint,wrong,frame.sequence+1,focus)
+        if(replayFrame==null) gl?.enqueue(frame)
     }
     fun beep(wrong: Boolean=false) {
         if(data.settings.value.sound) tone?.startTone(if(wrong) ToneGenerator.TONE_PROP_NACK else ToneGenerator.TONE_PROP_BEEP,100)
@@ -148,7 +195,7 @@ class Session(app: Application): AndroidViewModel(app) {
             VibrationEffect.createWaveform(longArrayOf(0,32,46,32),-1))
     }
     private fun accept(e: CubeMoveEvent) {
-        uCount=if(e.move==Move('U')) (if(e.time-lastU in 0..1000) uCount+1 else 1) else 0
+        uCount=if(data.settings.value.centerFourU && e.move==Move('U')) (if(e.time-lastU in 0..1000) uCount+1 else 1) else 0
         lastU=e.time
         if(uCount==4) { calibrate(); uCount=0 }
         val next=frame.state.turn(e.move)
@@ -159,9 +206,8 @@ class Session(app: Application): AndroidViewModel(app) {
     }
     fun calibrate() {
         if(!virtual && !ble.gyroActive.value) return
-        anchor=live
-        val ref=live.inverse()
-        data.edit { it.copy(offset=ref) }
+        sensor.center()
+        publishPose(true)
     }
     fun reset() {
         releaseGuide()
@@ -173,14 +219,13 @@ class Session(app: Application): AndroidViewModel(app) {
         guide=null
         engine=null
         result=null
-        frame=frame.copy(hint=null,wrong=false,focus=emptySet())
+        show(frame.state)
     }
     fun switch(i: Int) {
         if(i==tab) return
         releaseGuide()
         race.stop()
-        replayFrame=null
-        gl?.gyro(live)
+        displayReplay(null)
         tab=i
         if(i==1) race.start(when(lessons.method) { Method.BASIC -> Target.BASIC; Method.ROUX -> Target.ROUX; else -> Target.FULL })
         if(i==0) {
@@ -205,7 +250,7 @@ class Session(app: Application): AndroidViewModel(app) {
         algorithm=a
         interrupted=false
         setup=!virtual && frame.state.isSolved()
-        anchor=live
+        captureAnchor()
         val initial=if(virtual) CubeState().apply(moves(a.setupMoves)) else frame.state
         engine=AlgorithmTrainerEngine(moves(if(setup) a.setupMoves else a.moves),!virtual)
         start=now()

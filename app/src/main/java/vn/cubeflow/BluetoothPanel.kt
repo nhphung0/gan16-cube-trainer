@@ -79,7 +79,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
             if(connected) {
                 Label("Gen $generation  ·  "+str(R.string.power_label)+" "+(power?.let { "$it%" } ?: "—"),14,ink.muted)
                 if(synced) UnfoldedNet(s.frame.state.faces,p,Modifier.width(180.dp)) else Label(str(R.string.face_wait),14,ink.warn)
-                Label(str(R.string.gyro_help),14,ink.muted)
+                Label(str(R.string.gyro_help),14,ink.blue,true)
+                GyroStatus(s,p,locked)
             }
             if(locked) {
                 Label(str(R.string.ble_busy),14,ink.warn)
@@ -111,7 +112,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                     }
             } else {
                 Action(str(R.string.read_faces),Modifier.fillMaxWidth(),true) { ble.readFaces() }
-                Action(str(R.string.center),Modifier.fillMaxWidth()) { s.calibrate(); close() }
+                Action(str(R.string.center),Modifier.fillMaxWidth()) { s.calibrate() }
             }
             if(!s.virtual) Action(str(R.string.virtual),Modifier.fillMaxWidth()) { s.simulate(); close() }
             if(connected || s.virtual) {
@@ -125,6 +126,33 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable private fun GyroStatus(s: Session,p: Settings,locked: Boolean) {
+    val active by s.ble.gyroActive.collectAsStateWithLifecycle()
+    if(!active) {
+        Label(str(R.string.gyro_wait),13,ink.muted)
+        return
+    }
+    val q by s.calibrated.collectAsStateWithLifecycle()
+    val tilt=Math.toDegrees(kotlin.math.acos((1f-2f*(q.x*q.x+q.z*q.z)).coerceIn(-1f,1f).toDouble()))
+    Label("qx %+.3f   qy %+.3f\nqz %+.3f   qw %+.3f".format(java.util.Locale.US,q.x,q.y,q.z,q.w),
+        13,ink.text,mono=true)
+    Label(str(R.string.gyro_tilt,tilt),13,ink.muted)
+    if(!locked) {
+        var adjust by remember { mutableStateOf(false) }
+        Action(str(R.string.gyro_axes)) { adjust=!adjust }
+        if(adjust) {
+            Label(str(R.string.gyro_axes_help),13,ink.muted)
+            listOf("X","Y","Z","Y ↔ Z").forEachIndexed { i,axis ->
+                val flag=1 shl i
+                Option(if(i==3) axis else str(R.string.invert_axis,axis),p.gyroAxes and flag!=0) {
+                    s.changeAxes(p.gyroAxes xor flag)
+                }
+            }
+            Action(str(R.string.gan_default)) { s.changeAxes(0) }
         }
     }
 }

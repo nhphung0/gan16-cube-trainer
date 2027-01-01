@@ -117,12 +117,18 @@ import androidx.compose.ui.res.stringResource as str
                     Label(step.title,18,bold=true,modifier=Modifier.weight(1f))
                     Label(str(R.string.study_more_steps,left),12,ink.muted)
                 }
-                if(g.wrong) Action(str(R.string.replan_skip),tint=ink.bad) { course.analyze() }
+                val rotation=course.pendingRotation
+                if(rotation!=null) {
+                    if(g.wrong) Label(str(R.string.flip_slip,rotation,g.hint ?: ""),15,ink.bad,true)
+                    Action(str(R.string.confirm_flip,rotation),Modifier.fillMaxWidth()) { course.confirmFlip() }
+                    Action(str(R.string.replan_grip),Modifier.fillMaxWidth()) { course.replanGrip() }
+                } else if(g.wrong) Action(str(R.string.replan_skip),tint=ink.bad) { course.analyze() }
                 GuideStrip(g)
                 val hint=g.hint
                 if(hint!=null) {
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        Label(direction(hint),14,if(g.wrong) ink.bad else ink.text,true,Modifier.weight(1f))
+                        val context=androidx.compose.ui.platform.LocalContext.current
+                        Label(direction(hint,context::getString),14,if(g.wrong) ink.bad else ink.text,true,Modifier.weight(1f))
                         if(s.virtual) Action(str(R.string.study_turn)+" "+hint,primary=true) { s.data.mock.turn(hint) }
                     }
                 }
@@ -139,7 +145,9 @@ import androidx.compose.ui.res.stringResource as str
                 Label(str(R.string.study_goal_and_reason),13,ink.blue,true)
                 Label(step.reason,15)
                 if(!s.virtual && step.standard!=step.turns && step.stage!="LSE") Label(str(R.string.ghost_note),13,ink.muted)
-                if(course.hardwareRotation) Label(str(R.string.no_gyro_note),13,ink.muted)
+                if(rotation!=null) Label(str(R.string.no_gyro_note),13,ink.muted)
+                if(!s.virtual && g.steps.getOrNull(g.index)?.face?.let { it in "MES" }==true)
+                    Label(str(R.string.slice_gan),13,ink.muted)
                 if(step.standard!=step.turns && step.stage=="LSE") {
                     Label(str(R.string.study_equivalent_m_u_notation_follow_the),13,ink.muted)
                     Label(step.standard.joinToString(" "),14,mono=true)
@@ -164,23 +172,33 @@ import androidx.compose.ui.res.stringResource as str
     }
 }
 
-@Composable private fun direction(m: Move): String {
-    val face=when(m.face) {
-        'U' -> str(R.string.study_top)
-        'D' -> str(R.string.study_bottom)
-        'R' -> str(R.string.study_right)
-        'L' -> str(R.string.study_left)
-        'F' -> str(R.string.study_front)
-        'M' -> str(R.string.study_left)
-        else -> str(R.string.study_back)
-    }
+internal fun direction(m: Move,label: (Int)->String): String {
     val how=when(m.q) {
-        1 -> str(R.string.study_90_clockwise)
+        1 -> label(R.string.study_90_clockwise)
         2 -> "180°"
-        else -> str(R.string.study_90_counterclockwise)
+        else -> label(R.string.study_90_counterclockwise)
     }
-    return if(m.face=='M') str(R.string.study_from_the_left_turn_the_middle,how)
-        else str(R.string.study_look_at_the_face_and_turn,face,how)
+    fun format(id: Int,vararg args: String)=label(id).format(*args)
+    return when(m.face) {
+        'x' -> if(m.q==2) label(R.string.flip_x2) else format(R.string.turn_x,how)
+        'y' -> format(R.string.turn_y,how)
+        'z' -> format(R.string.turn_z,how)
+        'M' -> format(R.string.slice_m,how)
+        'E' -> format(R.string.slice_e,how)
+        'S' -> format(R.string.slice_s,how)
+        else -> {
+            val face=when(m.face.uppercaseChar()) {
+                'U' -> R.string.study_top
+                'D' -> R.string.study_bottom
+                'R' -> R.string.study_right
+                'L' -> R.string.study_left
+                'F' -> R.string.study_front
+                'B' -> R.string.study_back
+                else -> error("Unsupported turn $m")
+            }
+            format(if(m.band==Band.WIDE) R.string.turn_wide else R.string.study_look_at_the_face_and_turn,label(face),how)
+        }
+    }
 }
 
 @Composable private fun MethodPicker(course: LessonSession,vi: Boolean,close: ()->Unit) {

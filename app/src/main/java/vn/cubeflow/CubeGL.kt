@@ -90,8 +90,11 @@ class CubeGLSurfaceView(context: Context) : GLSurfaceView(context) {
         return FingerPair(e.getX(i),e.getY(i),e.getX(1-i),e.getY(1-i))
     }
     fun home() = queueEvent { scene.camera=Quaternion.defaultOrbit; scene.vx=0f; scene.vy=0f }
-    fun gyro(q: Quaternion) { scene.live=q }
-    fun present(frame: Frame, prefs: Settings, dark: Boolean) = queueEvent { scene.present(frame,prefs,dark) }
+    fun gyro(q: Quaternion,offset: Quaternion) { scene.live=Pose(q,offset) }
+    fun replayPose(q: Quaternion) { scene.replay=q }
+    fun confirmRotation()=queueEvent { scene.confirmed=System.nanoTime() }
+    fun enqueue(frame: Frame,replaying: Boolean=false)=queueEvent { scene.present(frame,replaying) }
+    fun style(prefs: Settings,dark: Boolean)=queueEvent { scene.style(prefs,dark) }
 }
 
 
@@ -137,18 +140,24 @@ private class Mesh {
     }
 }
 
+private data class Pose(val q: Quaternion=Quaternion(),val offset: Quaternion=Quaternion())
 private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
     var camera=Quaternion.defaultOrbit
     var vx=0f
     var vy=0f
-    @Volatile var live=Quaternion()
+    @Volatile var live=Pose()
+    @Volatile var replay=Quaternion()
+    var confirmed=0L
+    private var replaying=false
+    private var resetPose=true
+    private var offset=Quaternion()
     private var smooth=Quaternion()
     private var frame=Frame(CubeState())
     private var prefs=Settings()
     private var dark=false
-    private var start=0L
     private var last=0L
-    private var turn: Move?=null
+    private val turns=TurnQueue()
+    private val turn get()=turns.move
     private var dirty=true
     private var program=0
     private val sprite=BadgeSprite()
@@ -156,7 +165,7 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
     fun peek() {
         val m=frame.hint ?: return
         vx=0f; vy=0f
-        camera=m.peekRotation()*(prefs.offset*smooth).inverse()
+        camera=m.peekRotation()*smooth.roomPose(offset,replaying).inverse()
     }
     private val body=Mesh()
     private val arrow=Mesh()
@@ -167,18 +176,23 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
     fun orbit(x: Float,y: Float) {
         camera=Quaternion.angle(X,y)*Quaternion.angle(Y,x)*camera
     }
-    fun present(next: Frame, settings: Settings, night: Boolean) {
-        if (next.sequence != frame.sequence || next.state != frame.state) {
-            turn=next.move?.takeIf { frame.state.turn(it) == next.state }
-            start=System.nanoTime()
-        }
-        dirty = dirty || next != frame || settings != prefs || night != dark
-        frame=next; prefs=settings; dark=night
+    fun present(next: Frame,playback: Boolean) {
+        val switched=playback!=replaying
+        turns.offer(next,switched)
+        resetPose=resetPose || switched
+        dirty=dirty || switched || next!=frame
+        frame=next
+        replaying=playback
+    }
+    fun style(settings: Settings,night: Boolean) {
+        dirty=dirty || settings!=prefs || night!=dark
+        prefs=settings
+        dark=night
     }
     private fun mesh() {
         body.buf.clear()
         arrow.buf.clear()
-        val faces=frame.state.faces
+        val faces=turns.state.faces
         val colors=prefs.palette.map { it.toInt(16) }
         for (i in -1..1) for (j in -1..1) for (k in -1..1) {
             val p=V(i,j,k)
@@ -228,7 +242,7 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
     override fun onSurfaceChanged(gl: GL10?, width: Int,height: Int) {
         glViewport(0,0,width,height)
         val a=width.coerceAtLeast(1).toFloat()/height.coerceAtLeast(1)
-        val r=3.15f*max(1f,1/a.coerceAtLeast(.01f))
+        val r=FRUSTUM*max(1f,1/a.coerceAtLeast(.01f))
         Matrix.orthoM(projection,0,-r*a,r*a,-r,r,-8f,8f)
     }
     override fun onDrawFrame(gl: GL10?) {
@@ -239,12 +253,21 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
             orbit(vx*dt,vy*dt)
             vx*=exp(-7f*dt); vy*=exp(-7f*dt)
         }
-        smooth=smooth.slerp(live,1-exp(-32f*dt))
-        val rotation=camera*prefs.offset*smooth
+        val pose=live
+        val target=if(replaying) replay else pose.q
+        smooth=if(resetPose || offset!=pose.offset && !replaying) target else smooth.slerp(target,1-exp(-32f*dt))
+        offset=pose.offset
+        resetPose=false
+        val rotation=camera*smooth.roomPose(offset,replaying)
         rotation.matrix().copyInto(model)
         Matrix.multiplyMM(mvp,0,projection,0,model,0)
-        val t=((now-start)/(prefs.turnMs.coerceIn(120,320)*1000000f)).coerceIn(0f,1f)
-        if (turn!=null && t>=1f) { turn=null; dirty=true }
+        val pulse=(now-confirmed)/240_000_000f
+        if(pulse in 0f..1f) {
+            val scale=1f+.045f*sin(PI.toFloat()*pulse)
+            Matrix.scaleM(mvp,0,scale,scale,scale)
+        }
+        if(turns.advance(now,prefs.turnMs)) dirty=true
+        val t=turns.progress
         if (dirty) mesh()
         val layer=turn?.let { m ->
             // Vertices already carry destination stickers. Start with the inverse transform.
@@ -269,7 +292,8 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
         glStencilOp(GL_KEEP,GL_KEEP,GL_REPLACE)
         arrow.draw()
         glStencilFunc(GL_EQUAL,0,0xff)
-        glStencilOp(GL_KEEP,GL_KEEP,GL_KEEP)
+        // Fill is submitted first. Blend each hidden pixel only once.
+        glStencilOp(GL_KEEP,GL_KEEP,GL_INCR)
         val secondary=if(frame.wrong) prefs.rearUndo else prefs.rearColor
         glDepthMask(false)
         glEnable(GL_BLEND)
@@ -287,7 +311,7 @@ private class Scene(val rearChanged:(Boolean)->Unit) : GLSurfaceView.Renderer {
             val axis=hint.axis
             val depth=hint.depth()
             fun project(row: Int)=depth*(mvp[row]*axis.x+mvp[row+4]*axis.y+mvp[row+8]*axis.z)
-            glUniform4f(locs[6],project(0),if(depth==0f) 2.56f*projection[5] else project(1),
+            glUniform4f(locs[6],project(0),if(depth==0f) 2.82f*projection[5] else project(1),
                 .58f*projection[0],.32625f*projection[5])
             glUniform1i(locs[7],0)
             glUniform1i(locs[4],3)
@@ -327,7 +351,7 @@ void main(){
     gl_Position=vp*m*vec4(pos,1.0);
     // Separate coplanar outline and fill by several 16-bit depth units.
     // Bias the occlusion test toward the eye to avoid dashing a visible fill.
-    if(mode>2.5) gl_Position.z-=passType==0 ? (mode<3.5 ? .0005 : 0.) : .001;
+    if(mode>2.5) gl_Position.z-=passType==0 ? (mode<3.5 ? .0005 : 0.) : (mode<3.5 ? .0015 : .001);
     n=mat3(model)*mat3(m)*normal;
     uv=localPos; color=tint; kind=mode;
 }
@@ -350,6 +374,7 @@ void main(){
         float x=v_arc/0.38;
         float aa=clamp(fwidth(x),0.01,0.18);
         float dash=1.-smoothstep(.29-aa,.29+aa,abs(fract(x)-.5));
+        if(passType==1 && dash<=0.) discard;
         pixel=vec4(kind>3.5 ? vec3(.055,.09,.15) : rearTint,
             (passType==1 ? dash : 1.)*(kind>3.5 ? .46 : .68));
         return;

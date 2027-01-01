@@ -55,7 +55,7 @@ class ProtocolTest {
             is Packet.Tilt -> {
                 val pose=requireNotNull(packet.q.ganToScene())
                 if(reference==null) reference=pose.inverse()
-                val calibrated=reference*pose
+                val calibrated=pose.roomPose(reference)
                 if(poses++==0) assertEquals(1f,calibrated.similarity(Quaternion()),.00001f)
                 assertEquals(1f,calibrated.similarity(calibrated),.00001f)
             }
@@ -66,6 +66,46 @@ class ProtocolTest {
         assertNull(Quaternion(0f,0f,0f,0f).ganToScene())
         assertEquals(1f,Quaternion.angle(Z,90f).ganToScene()!!.similarity(Quaternion.angle(Y,90f)),.00001f)
         assertEquals(1f,Quaternion.angle(Y,90f).ganToScene()!!.similarity(Quaternion.angle(Z,-90f)),.00001f)
+    }
+    @Test fun roomFrameFromGan16() {
+        val events=doc.getValue("events").jsonArray.map { it.jsonObject.getValue("event").jsonObject }
+        val poses=events.filter { it.str("type")=="GYRO" }
+        assertEquals(271,poses.size)
+        val actual=json.decodeFromJsonElement<Quaternion>(poses.first().getValue("quaternion")).ganToScene()!!
+        assertTrue(actual.similarity(Quaternion.angle(Y,-60f))>.999f)
+        for(origin in listOf(actual,Quaternion.angle(Y,-60f),Quaternion.angle(Y,-90f),Quaternion.angle(Z,180f))) {
+            for(move in moves("x x' x2 y y' y2 z z' z2")) {
+                val sensor=GyroReference()
+                assertTrue(sensor.sample(origin))
+                assertEquals(origin,sensor.anchor)
+                assertEquals(origin.inverse(),sensor.offset)
+                val room=Quaternion.angle(move.axis,-90f*move.q)
+                val next=room*origin
+                assertFalse(sensor.gyroStep(move))
+                assertFalse(sensor.sample(next))
+                assertTrue(sensor.goal(move).similarity(next)>.999f)
+                assertTrue(sensor.gyroStep(move))
+                assertTrue(sensor.anchor.similarity(next)>.999f)
+                val sample=next.roomPose(sensor.offset)
+                assertTrue(sample.similarity(room)>.999f)
+                assertEquals(CubeState().turn(move),CubeState().apply(sample.grip()))
+                sensor.center()
+                assertTrue(sensor.live.roomPose(sensor.offset).similarity(Quaternion())>.999f)
+                assertEquals(sample,sample.roomPose(sensor.offset,replaying=true))
+            }
+        }
+    }
+    @Test fun snapshotBeforeMoveDoesNotConsumeSerial() {
+        val all=packets()
+        val first=all.first { it[0]==0xed.toByte() }
+        val turn=all.first { it[0]==1.toByte() }
+        val protocol=GanProtocol(4)
+        val initial=protocol.parse(first,0).single() as Packet.State
+        val future=first.copyOf()
+        future[2]=(initial.serial+1).toByte()
+        protocol.parse(future,1)
+        assertTrue(protocol.parse(turn,2).first() is Packet.Twist)
+        assertTrue(protocol.parse(turn,3).isEmpty())
     }
     @Test fun advertisedAddress() {
         val bytes=byteArrayOf(1,2,3,6,5,4,3,2,1,7)

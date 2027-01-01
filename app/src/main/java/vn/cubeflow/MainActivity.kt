@@ -28,6 +28,11 @@ class MainActivity: ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val p by session.data.settings.collectAsStateWithLifecycle()
+            DisposableEffect(p.keepScreenOn) {
+                val flag=android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if(p.keepScreenOn) window.addFlags(flag) else window.clearFlags(flag)
+                onDispose { window.clearFlags(flag) }
+            }
             LaunchedEffect(p.portrait) {
                 requestedOrientation=if(p.portrait) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
                     else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
@@ -114,15 +119,14 @@ class MainActivity: ComponentActivity() {
     val gl=remember(context) { CubeGLSurfaceView(context) }
     DisposableEffect(gl) {
         gl.onRear={ behind=it }
-        s.gl=gl
-        gl.gyro(s.live)
+        s.bind(gl)
         onDispose { gl.onRear={}; if(s.gl===gl) s.gl=null }
     }
     LifecycleResumeEffect(gl) { gl.onResume(); onPauseOrDispose { gl.onPause() } }
     Box(Modifier.fillMaxSize().background(ink.stage)) {
         key(gl) {
             AndroidView(factory={ gl }, modifier=Modifier.fillMaxSize().padding(top=if(state==ConnectionState.CONNECTED) 60.dp else 48.dp,bottom=47.dp),
-                update={ it.present(s.replayFrame ?: s.frame,p,dark) })
+                update={ it.style(p,dark) })
         }
         ConnectionBadge(s,Modifier.align(Alignment.TopStart).padding(start=8.dp,top=6.dp,end=if(s.frame.hint!=null) 76.dp else 8.dp))
         val g=if(s.tab==0) s.guide else s.race.guide
@@ -139,7 +143,7 @@ class MainActivity: ComponentActivity() {
         val maskDescription=str(R.string.mask_lesson)
         Row(Modifier.align(Alignment.BottomCenter).padding(6.dp).background(ink.card,pill).border(1.dp,ink.border,pill)
             .horizontalScroll(rememberScrollState()).padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically) {
-            listOf("Peek",str(R.string.reset),str(R.string.center),str(R.string.colors),if(p.masking) "◉" else "◎").forEachIndexed { i,name ->
+            listOf(peekDescription,str(R.string.reset),str(R.string.center),str(R.string.colors),if(p.masking) "◉" else "◎").forEachIndexed { i,name ->
                 if(i>0) Box(Modifier.width(1.dp).height(15.dp).background(ink.border))
                 Label(name,12,ink.blue,true, Modifier.clip(pill).semantics {
                     if(i==0) contentDescription=peekDescription

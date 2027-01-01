@@ -73,10 +73,14 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
     fun sample(q: Quaternion) {
         if(mode!=StageMode.RUNNING) return
         val ms=now()-began
-        if(trajectory.isEmpty() || ms-trajectory.last().at>=32) trajectory+=Sample(ms,q)
+        if(trajectory.isEmpty() || ms-trajectory.last().at>=32) trajectory+=Sample(ms,q.roomPose(s.liveOffset))
     }
     fun turn(e: CubeMoveEvent,state: CubeState) {
-        if(mode==StageMode.GENERATING) stop(true)
+        if(mode==StageMode.GENERATING) {
+            s.show(state,e.move)
+            stop(true)
+            return
+        }
         if(mode==StageMode.SCRAMBLING) {
             val t=engine!!
             s.feedback(t.input(e.move))
@@ -91,7 +95,7 @@ class Race(private val s: Session,private val scope: CoroutineScope) {
             if(mode==StageMode.INSPECTION) penalty=inspectionPenalty(now()-began)
             began=now()
             mode=StageMode.RUNNING
-            trajectory+=Sample(0,s.live)
+            trajectory+=Sample(0,s.live.roomPose(s.liveOffset))
         }
         if(mode!=StageMode.RUNNING) return
         if(turns.isNotEmpty() && e.time<turns.last().stamp) return stop(true)

@@ -83,7 +83,11 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     val synced=MutableStateFlow(false)
     val gyroActive=MutableStateFlow(false)
     private var lastTilt=0L
-    private var firstTilt=true
+    private val sync=FaceSync(scope) { packet ->
+        parser.confirmState(packet)
+        synced.value=facelets.tryEmit(packet.faces)
+        if(!synced.value) requestSnapshot()
+    }
     private var refresh: Job?=null
     override val facelets=MutableSharedFlow<String>(extraBufferCapacity=16)
     override val battery=MutableStateFlow<Int?>(null)
@@ -109,7 +113,7 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
         generation.value=null
         synced.value=false
         gyroActive.value=false
-        firstTilt=true
+        sync.clear()
         val old=gatt
         gatt=null
         runCatching { old?.disconnect(); old?.close() }
@@ -177,6 +181,7 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
     private fun requestSnapshot() {
         if(refresh?.isActive==true) return
         synced.value=false
+        sync.clear()
         refresh=scope.launch {
             repeat(3) {
                 enqueue(Request.STATE)
@@ -271,16 +276,14 @@ class GanBleCubeConnection(val data: AppContainer): SmartCubeConnection {
                     }
                 }
                 refresh?.cancel()
-                synced.value=facelets.tryEmit(e.faces)
-                if(!synced.value) requestSnapshot()
+                sync.snapshot(e,force=!synced.value)
             }
-            is Packet.Twist -> if(!moves.tryEmit(e.event)) requestSnapshot()
+            is Packet.Twist -> {
+                sync.turn(e.event)
+                if(!moves.tryEmit(e.event)) requestSnapshot()
+            }
             is Packet.Tilt -> if(connectionState.value==ConnectionState.CONNECTED) {
                 val pose=e.q.ganToScene() ?: continue
-                if(firstTilt) {
-                    firstTilt=false
-                    data.edit { it.copy(offset=pose.inverse()) }
-                }
                 lastTilt=now()
                 gyroActive.value=true
                 gyro.tryEmit(pose)

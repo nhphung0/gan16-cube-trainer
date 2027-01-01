@@ -170,12 +170,12 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
         val old=index
         index=i.coerceIn(0,end)
         val move=if(animate && index==old+1) replay.turns[old].move else null
-        s.replayFrame=Frame(replay.states[index],move,sequence=index.toLong())
-        s.gl?.gyro(replay.pose(replay.at(index)))
+        s.replayPose(replay.pose(replay.at(index)))
+        s.displayReplay(Frame(replay.states[index],move,sequence=index.toLong()))
     }
     DisposableEffect(solve) {
         seek(0)
-        onDispose { s.replayFrame=null; s.gl?.gyro(s.live) }
+        onDispose { s.displayReplay(null) }
     }
     LaunchedEffect(playing,speed) {
         if(playing) {
@@ -184,7 +184,7 @@ private fun Solve.display() = if(penalty<0) "DNF" else seconds(total!!)+if(penal
             while(index<end) {
                 val at=initial+((now()-started)*rates[speed]).toLong()
                 while(index<end && replay.at(index+1)<=at) seek(index+1,true)
-                s.gl?.gyro(replay.pose(at))
+                s.replayPose(replay.pose(at))
                 delay(16)
             }
             playing=false

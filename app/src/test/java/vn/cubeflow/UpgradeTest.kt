@@ -19,7 +19,8 @@ class UpgradeTest {
             var radius=0f
             MoveArrowOverlay.build(m) { x,y,z,arc,_ ->
                 assertTrue(x.isFinite() && y.isFinite() && z.isFinite() && arc.isFinite())
-                assertTrue(abs(z-m.depth())<=if(m.depth()==0f) .33f else .001f)
+                val depth=if(m.band==Band.ORBIT) .8f else m.depth()
+                assertTrue(abs(abs(z)-depth)<=if(m.depth()==0f) .33f else .001f)
                 if(count<36) assertTrue(arc>=0)
                 if(count==1) assertTrue(arc>last)
                 if(count==2) assertEquals(last,arc,0f)
@@ -28,7 +29,7 @@ class UpgradeTest {
                 count++
             }
             assertTrue(count in 3..MAX_VERTICES && count%3==0)
-            assertTrue(radius<3.15f)
+            assertTrue(radius<FRUSTUM)
             assertFalse(m.axis.backFacing(m.peekRotation().matrix()))
         }
         assertTrue((X*-1).backFacing(Quaternion.defaultOrbit.matrix()))
@@ -36,6 +37,29 @@ class UpgradeTest {
         assertEquals("Rw",Move('r').badgeText())
         for(f in "MES") assertEquals(Band.SLICE,Move(f).band)
         assertEquals(Band.ORBIT,Move('x').band)
+    }
+    @Test fun orbitIsNotASlice() {
+        for(m in moves("x x2 y z M M2 E S")) {
+            val planes=mutableSetOf<Float>()
+            MoveArrowOverlay.build(m) { x,y,z,_,_ ->
+                assertTrue(x*x+y*y+z*z<FRUSTUM*FRUSTUM)
+                if(z in listOf(-.8f,0f,.8f)) planes.add(z)
+            }
+            if(m.band==Band.ORBIT) {
+                assertEquals(setOf(-.8f,.8f),planes)
+                assertTrue(m.badgeText().startsWith("⟳"))
+            } else assertEquals(setOf(0f),planes)
+        }
+    }
+
+    @Test fun preserveCurrentGrip()=runBlocking {
+        val start=CubeState().apply(moves("R F U B L D"))
+        for(grip in listOf("", "x2","z y","y2 x")) {
+            val held=start.apply(moves(grip))
+            val plan=catalog.plan(held,Method.BASIC,physical=true,study=Study(base='='),gyro=true)
+            assertFalse(plan.first().turns.first().face in "xyz")
+            assertTrue(held.apply(plan.flatMap { it.turns }).isSolved())
+        }
     }
     @Test fun casesAndFilters() {
         assertEquals(42,library.count { it.category=="CMLL" })
@@ -126,6 +150,30 @@ class UpgradeTest {
                 assertEquals(step.finish,actual.apply(rotations).centered())
             }
             assertTrue(actual.isSolved())
+        }
+    }
+}
+
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk=[34])
+class DirectionTest {
+    @Test fun directionsInBothLanguages() {
+        val app=org.robolectric.RuntimeEnvironment.getApplication()
+        for(lang in listOf("vi","en")) {
+            val config=android.content.res.Configuration(app.resources.configuration)
+            config.setLocale(java.util.Locale.forLanguageTag(lang))
+            val ctx=app.createConfigurationContext(config)
+            for(face in "xyzrludfMES") for(q in 1..3) {
+                val m=Move(face,q)
+                val instruction=direction(m,ctx::getString)
+                assertFalse(instruction,instruction.contains("mặt sau",true) || instruction.contains("back face",true))
+                val keyword=when(m.band) {
+                    Band.ORBIT -> if(lang=="vi") "CẢ KHỐI" else "WHOLE CUBE"
+                    Band.SLICE -> if(lang=="vi") "lớp giữa" else "middle layer"
+                    else -> if(lang=="vi") "2 lớp" else "2 layers"
+                }
+                assertTrue(instruction,instruction.contains(keyword))
+            }
         }
     }
 }
